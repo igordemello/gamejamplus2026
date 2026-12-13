@@ -23,6 +23,8 @@ var primeiro_susto: bool = false
 @export var nivel_fraco: int = 2
 @export var pontos_susto_fraco: int = 3
 @export var intervalo_susto: float = 1.0
+# fora de cômodo (no corredor): assusta quem estiver dentro desse polígono, em vez do cômodo mais perto
+@export var area_susto: Polygon2D
 
 var tempo_susto: float = 0.0
 
@@ -234,16 +236,16 @@ func get_region_at_position(pos: Vector2) -> NavigationRegion2D:
 				#npc.tomar_susto(tipo_susto, pontos_susto)
 
 func aplicar_susto() -> void:
-	var regiao_objeto = get_region_at_position(global_position)
-
-	if regiao_objeto == null:
-		return
-
 	for npc in get_tree().get_nodes_in_group("npc"):
-		if npc is Npc:
-			# só quem está de fato dentro do cômodo do objeto (no corredor, fora de cômodo, não conta)
-			if GameManager.house.comodo_em(npc.global_position) == regiao_objeto.name:
-				npc.tomar_susto(tipo_susto, pontos_susto if npc.nivel_medo < nivel_fraco else pontos_susto_fraco)
+		if na_area(npc.global_position):
+			npc.tomar_susto(tipo_susto, pontos_susto if npc.nivel_medo < nivel_fraco else pontos_susto_fraco)
+
+# quem está aqui leva susto quando ele levita: dentro da area_susto ou, sem ela, no cômodo dele
+func na_area(pos: Vector2) -> bool:
+	if area_susto:
+		return Geometry2D.is_point_in_polygon(area_susto.to_local(pos), area_susto.polygon)
+	var regiao = get_region_at_position(global_position)
+	return regiao != null and GameManager.house.comodo_em(pos) == regiao.name
 
 #func aplicar_susto() -> void:
 	#print("Posição do objeto: ", global_position)

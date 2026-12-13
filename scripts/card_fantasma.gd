@@ -50,9 +50,10 @@ func _ready() -> void:
 	# uma palavra por linha ("Geleia / Roxa")
 	$nome.text = fantasma.name.replace(" ", "\n")
 	caber($nome, area_nome, 32)
-	# tipo e tier numa linha discreta logo abaixo do nome, de uma ou duas linhas
+	# faixa do tipo, na cor dele, logo abaixo do nome (de uma ou duas linhas; nunca em cima do custo)
 	$tipo.text = "%s - tier %d" % [Fantasma.NOME_TIPO[tipo], tier]
-	$tipo.position.y = $nome.position.y + $nome.get_minimum_size().y - 6.0
+	$tipo.get_theme_stylebox("normal").bg_color = Fantasma.COR_TIPO[tipo]
+	$tipo.position.y = maxf($tipo.position.y, $nome.position.y + $nome.get_minimum_size().y - 4.0)
 	# nome de duas linhas: a arte desce pra não bater na linha do tipo
 	$arte.offset_top = maxf($arte.offset_top, $tipo.position.y + $tipo.get_minimum_size().y)
 	$custo.text = str(custo)

@@ -11,6 +11,8 @@
 [ext_resource type="Texture2D" uid="uid://bo8l8fhjk7etr" path="res://assets/menu/3chao.png" id="9_dyuxe"]
 [ext_resource type="Texture2D" uid="uid://chofpnvu0t1j6" path="res://assets/menu/2detalhes.png" id="10_8of67"]
 [ext_resource type="Texture2D" uid="uid://bcnno0ewke5un" path="res://assets/menu/1casa.png" id="11_pgh6j"]
+[ext_resource type="Texture2D" uid="uid://mooqr3e50uvj" path="res://assets/fases/festa.png" id="12_festa"]
+[ext_resource type="Texture2D" uid="uid://dl6adwchuqlcd" path="res://assets/UI/cadeado.png" id="13_cadeado"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_neblina"]
 frequency = 0.012
@@ -178,7 +180,103 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 43
 text = "Sair"
 
+[node name="fases" type="Control" parent="." unique_id=1071477686]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="escuro" type="ColorRect" parent="fases" unique_id=1959167398]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.01, 0.06, 0.6)
+
+[node name="titulo" type="Label" parent="fases" unique_id=1302102035]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 90.0
+offset_bottom = 190.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 80
+text = "Escolha a fase"
+horizontal_alignment = 1
+
+[node name="lista" type="HBoxContainer" parent="fases" unique_id=1940099285]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -700.0
+offset_top = -260.0
+offset_right = 700.0
+offset_bottom = 230.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 60
+alignment = 1
+
+[node name="fase_festa" type="Button" parent="fases/lista" unique_id=2084727110]
+custom_minimum_size = Vector2(620, 490)
+layout_mode = 2
+theme_override_font_sizes/font_size = 43
+text = "Festa de Halloween"
+icon = ExtResource("12_festa")
+icon_alignment = 1
+vertical_icon_alignment = 0
+metadata/cena = "res://scene/house.tscn"
+
+[node name="em_breve" type="Button" parent="fases/lista" unique_id=1777652994]
+custom_minimum_size = Vector2(620, 490)
+layout_mode = 2
+theme_override_font_sizes/font_size = 43
+disabled = true
+
+[node name="cadeado" type="TextureRect" parent="fases/lista/em_breve" unique_id=1842209517]
+modulate = Color(1, 1, 1, 0.45)
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -245.0
+offset_top = -245.0
+offset_right = 245.0
+offset_bottom = 245.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("13_cadeado")
+expand_mode = 1
+
+[node name="voltar" type="Button" parent="fases" unique_id=1099975904]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -120.0
+offset_top = -190.0
+offset_right = 120.0
+offset_bottom = -110.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 43
+text = "Voltar"
+
 [connection signal="button_down" from="VBoxContainer/btn_play" to="." method="_on_btn_play_button_down"]
 [connection signal="button_down" from="VBoxContainer/btn_config" to="." method="_on_btn_config_button_down"]
 [connection signal="button_down" from="VBoxContainer/btn_credits" to="." method="_on_btn_credits_button_down"]
 [connection signal="button_down" from="VBoxContainer/btn_sair" to="." method="_on_btn_sair_button_down"]
+[connection signal="pressed" from="fases/voltar" to="." method="voltar"]

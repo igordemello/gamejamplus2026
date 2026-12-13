@@ -80,6 +80,7 @@ func comecar(casa, comeco_da_partida: bool = false) -> void:
 			"fazendo": func(): return get_tree().get_nodes_in_group("levitavel").any(func(o): return o.segurando),
 			"texto_fazendo": "Isso! Continue segurando até a barra de medo em cima deles encher.",
 			"trancar": true,
+			"aproximar": true,
 			"feito": func(): return total_de_niveis() > niveis_inicial},
 		{"texto": "Cada nível de medo rende 1 susto, a sua moeda. Olhe o contador subir!",
 			"destaque": house.ui.get_node("contadores/sustos"), "auto": 4.0},
@@ -93,7 +94,7 @@ func comecar(casa, comeco_da_partida: bool = false) -> void:
 		{"texto": "Cada convidado morre de medo de um fantasma. Clique em quem tem a caveira e leia as pistas.",
 			"alvo": marcado_vivo,
 			"feito": func(): return viu_lore and not house.get_node("lore").aberto},
-		{"texto": "Com a vítima apavorada (nível %d de medo), um susto do fantasma certo mata do coração!" % Npc.NIVEL_INFARTO},
+		{"texto": "Com o medo no nível %d (%d dos 5 quadradinhos acesos), o fantasma certo mata do coração!" % [Npc.NIVEL_INFARTO, Npc.NIVEL_INFARTO]},
 		{"texto": "Pra vencer: casa vazia e pelo menos um objetivo cumprido. Eles ficam aqui no canto.",
 			"destaque": house.ui.get_node("objetivos"), "abrir_objetivos": true},
 		{"texto": "Difícil alcançar alguém? O ímã puxa um convidado pra onde quiser e prende ele lá por %d s." % house.ui.poder.tempo_preso,
@@ -181,6 +182,9 @@ func _process(delta: float) -> void:
 	if novo != alvo:
 		tirar_brilho(alvo)
 		alvo = novo
+		# com a câmera do começo o vaso fica lá em cima, embaixo do painel: chega perto dele rapidinho
+		if passo.get("aproximar", false) and is_instance_valid(alvo):
+			house.camera.aproximar_de(alvo.global_position, 3.0)
 	if is_instance_valid(alvo):
 		brilho.a = alvo.modulate.a
 		alvo.modulate = brilho
@@ -239,11 +243,8 @@ func trancar_quem_assusta() -> void:
 			vaso = candidato
 	if vaso == null:
 		return
-	var regiao = vaso.get_region_at_position(vaso.global_position)
-	if regiao == null:
-		return
 	var livres = get_tree().get_nodes_in_group("npc").filter(func(n): return n.pode_ser_atraido())
-	var no_comodo = livres.filter(func(n): return house.comodo_em(n.global_position) == String(regiao.name))
+	var no_comodo = livres.filter(func(n): return vaso.na_area(n.global_position))
 	var perto = func(a, b): return a.global_position.distance_to(vaso.global_position) < b.global_position.distance_to(vaso.global_position)
 	var lugar = Vector2.INF
 	if not no_comodo.is_empty():
@@ -253,12 +254,12 @@ func trancar_quem_assusta() -> void:
 	elif not livres.is_empty():
 		livres.sort_custom(perto)
 		npc_trancado = livres[0]
-		# um ponto do cômodo do vaso, o melhor entre alguns sorteados: perto dele, mas sem ficar em cima
+		# um ponto da área do vaso, o melhor entre alguns sorteados: perto dele, mas sem ficar em cima
 		var melhor = INF
 		for i in 12:
-			var ponto = house.ponto_na_casa(npc_trancado.get_random_point_in_region(regiao))
+			var ponto = house.ponto_na_casa(vaso.global_position + Vector2.from_angle(randf() * TAU) * 90.0)
 			var distancia = absf(ponto.distance_to(vaso.global_position) - 90.0)
-			if distancia < melhor and house.comodo_em(ponto) == String(regiao.name):
+			if distancia < melhor and vaso.na_area(ponto):
 				melhor = distancia
 				lugar = ponto
 	if npc_trancado == null or lugar == Vector2.INF:
@@ -276,26 +277,23 @@ func soltar_trancado() -> void:
 func rodando() -> bool:
 	return visible and atual >= 0 and atual < passos.size()
 
-# o vaso do cômodo com mais gente, pra segurar ele já assustar alguém. segurando ou com gente, não troca
+# o vaso com mais gente na área, pra segurar ele já assustar alguém. segurando ou com gente, não troca
 func levitavel_com_gente() -> Node:
 	var vasos = get_tree().get_nodes_in_group("levitavel")
-	if is_instance_valid(vaso_atual) and vaso_atual.is_in_group("levitavel") and (vaso_atual.segurando or gente_no_comodo_de(vaso_atual) > 0):
+	if is_instance_valid(vaso_atual) and vaso_atual.is_in_group("levitavel") and (vaso_atual.segurando or gente_na_area_de(vaso_atual) > 0):
 		return vaso_atual
 	var melhor = objeto_levitavel if is_instance_valid(objeto_levitavel) and objeto_levitavel.is_in_group("levitavel") else null
 	var mais = -1
 	for vaso in vasos:
-		var quantos = gente_no_comodo_de(vaso)
+		var quantos = gente_na_area_de(vaso)
 		if quantos > mais:
 			mais = quantos
 			melhor = vaso
 	vaso_atual = melhor
 	return melhor
 
-func gente_no_comodo_de(vaso: Node2D) -> int:
-	var comodo = house.comodo_em(vaso.global_position)
-	if comodo == "":
-		return 0
-	return get_tree().get_nodes_in_group("npc").filter(func(n): return house.comodo_em(n.global_position) == comodo).size()
+func gente_na_area_de(vaso: Node2D) -> int:
+	return get_tree().get_nodes_in_group("npc").filter(func(n): return vaso.na_area(n.global_position)).size()
 
 # quem o jogador tem que matar, pra seta mostrar onde clicar: o mais embaixo na tela, longe do painel
 func marcado_vivo() -> Node:

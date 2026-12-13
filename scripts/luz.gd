@@ -58,3 +58,7 @@ func _process(delta: float) -> void:
 
 func piscar(duracao: float) -> void:
 	tempo_piscando = maxf(tempo_piscando, duracao)
+
+# apaga de vez por um tempo (o interruptor chama a cada quadro em que a lâmpada dele está apagada)
+func apagar(duracao: float) -> void:
+	tempo_apagada = maxf(tempo_apagada, duracao)

@@ -24,6 +24,14 @@ const NOME_TIPO = {
 	Tipo.Demonio: "Demônio"
 }
 
+# cor da faixa do tipo na carta (a única cor da interface fora o preto, o branco e o papel)
+const COR_TIPO = {
+	Tipo.Aparicao: Color(0.27, 0.45, 0.55),
+	Tipo.Poltergeist: Color(0.45, 0.28, 0.55),
+	Tipo.Espectro: Color(0.27, 0.47, 0.3),
+	Tipo.Demonio: Color(0.6, 0.18, 0.15)
+}
+
 @export var custo: int = 5
 @export var tier: int = 1
 @export var tipo: Tipo = Tipo.Aparicao

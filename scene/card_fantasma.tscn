@@ -9,6 +9,14 @@ Label/colors/font_color = Color(0.08, 0.08, 0.08, 1)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_carta"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tipo"]
+resource_local_to_scene = true
+content_margin_left = 12.0
+content_margin_top = 2.0
+content_margin_right = 12.0
+content_margin_bottom = 2.0
+bg_color = Color(0.3, 0.3, 0.3, 1)
+
 [node name="card_fantasma" type="Button" unique_id=581921413]
 custom_minimum_size = Vector2(392, 540)
 offset_right = 392.0
@@ -49,13 +57,15 @@ autowrap_mode = 2
 
 [node name="tipo" type="Label" parent="." unique_id=1418613167]
 layout_mode = 0
-offset_left = 20.0
-offset_top = 76.0
-offset_right = 290.0
-offset_bottom = 98.0
-theme_override_colors/font_color = Color(0.36, 0.34, 0.3, 1)
-theme_override_font_sizes/font_size = 20
-text = "Tipo · tier 1"
+offset_left = 18.0
+offset_top = 92.0
+offset_right = 306.0
+offset_bottom = 132.0
+theme_override_colors/font_color = Color(0.96, 0.94, 0.88, 1)
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxFlat_tipo")
+text = "Tipo - tier 1"
+vertical_alignment = 1
 
 [node name="custo" type="Label" parent="." unique_id=1260809526]
 layout_mode = 0

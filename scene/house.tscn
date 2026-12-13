@@ -87,6 +87,7 @@
 [ext_resource type="SpriteFrames" uid="uid://b6uf8awim6umn" path="res://assets/npc/crianca_catarrenta.tres" id="npc_crianca_catarrenta"]
 [ext_resource type="SpriteFrames" uid="uid://cusyb1q5jcg1p" path="res://assets/npc/idoso.tres" id="npc_idoso"]
 [ext_resource type="SpriteFrames" uid="uid://ts4girjdxpvk" path="res://assets/npc/religioso.tres" id="npc_religioso"]
+[ext_resource type="Script" path="res://scripts/interruptor.gd" id="81_interruptor"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_morc0"]
 atlas = ExtResource("11_morc")
@@ -167,29 +168,29 @@ offsets = PackedFloat32Array(0, 0.4, 1)
 colors = PackedColorArray(1, 0.9, 0.45, 1, 1, 0.45, 0.1, 0.9, 0.6, 0.1, 0.05, 0)
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_d0u6y"]
-vertices = PackedVector2Array(516.1172, 241.88281, 521.8594, 677.7578, 279.09375, 672.21875, 282, 355.04688, 282, 239.10938)
-polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3), PackedInt32Array(4, 0, 3)])
-outlines = Array[PackedVector2Array]([PackedVector2Array(272, 355, 272, 229, 526, 232, 532, 688, 269, 682)])
+vertices = PackedVector2Array(240, 199, 559, 199, 559, 690, 240, 690)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(240, 199, 559, 199, 559, 690, 240, 690)])
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_3gngh"]
-vertices = PackedVector2Array(610.9922, 161.61719, 609.3125, 108.97656, 1144.8672, 108.00781, 1141.1172, 415, 999.7578, 415, 936.3672, 418.02344, 849.1094, 424.95313, 751.39844, 414.9922, 620.6328, 416, 703.78906, 416)
-polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3, 4), PackedInt32Array(0, 4, 5), PackedInt32Array(0, 5, 6, 7), PackedInt32Array(8, 0, 7, 9)])
-outlines = Array[PackedVector2Array]([PackedVector2Array(599, 99, 1155, 98, 1151, 425, 1000, 425, 937, 428, 849, 435, 751, 425, 704, 426, 611, 426, 601, 162)])
+vertices = PackedVector2Array(576, 71, 1183, 71, 1183, 434, 576, 434)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(576, 71, 1183, 71, 1183, 434, 576, 434)])
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_fcnqv"]
-vertices = PackedVector2Array(1336.6719, 485.97656, 1237.7813, 495.96094, 1231.2031, 171.89844, 1331.0078, 171, 1478.3906, 175.6875, 1484.9766, 332.75, 1470.8828, 490.67188)
-polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3, 4, 5), PackedInt32Array(0, 5, 6)])
-outlines = Array[PackedVector2Array]([PackedVector2Array(1331, 161, 1488, 166, 1495, 333, 1480, 501, 1337, 496, 1228, 507, 1221, 162)])
+vertices = PackedVector2Array(1200, 135, 1519, 135, 1519, 504, 1200, 504)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(1200, 135, 1519, 135, 1519, 504, 1200, 504)])
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_7numd"]
-vertices = PackedVector2Array(639.8125, 992, 527.2031, 994.7422, 530.8125, 808.53125, 582.9531, 806.0078, 761.7031, 815.52344, 767.96875, 897.03125, 717.1172, 991, 761.64844, 992.64844)
-polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3, 4, 5), PackedInt32Array(6, 0, 5), PackedInt32Array(6, 5, 7)])
-outlines = Array[PackedVector2Array]([PackedVector2Array(583, 796, 771, 806, 778, 897, 771, 1003, 717, 1001, 640, 1002, 517, 1005, 521, 799)])
+vertices = PackedVector2Array(496, 775, 800, 775, 800, 1014, 496, 1014)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(496, 775, 800, 775, 800, 1014, 496, 1014)])
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_p1u0y"]
-vertices = PackedVector2Array(1414, 945.15625, 1416.5234, 999.0625, 1122, 1000.9297, 1122, 925.22656, 1415, 874, 1124.7734, 804.89844, 1216.1875, 804, 1287.2813, 802, 1323.7969, 802, 1412.3594, 803.7969)
-polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3), PackedInt32Array(4, 0, 3, 5, 6), PackedInt32Array(4, 6, 7, 8, 9)])
-outlines = Array[PackedVector2Array]([PackedVector2Array(1324, 792, 1422, 794, 1425, 874, 1424, 945, 1427, 1009, 1112, 1011, 1112, 925, 1115, 795, 1216, 794, 1287, 792)])
+vertices = PackedVector2Array(1087, 775, 1455, 775, 1455, 1014, 1087, 1014)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(1087, 775, 1455, 775, 1455, 1014, 1087, 1014)])
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pos"]
 shader = ExtResource("64_pos")
@@ -776,10 +777,12 @@ position = Vector2(1232, 158)
 texture = ExtResource("64_o622m")
 script = ExtResource("5_52fq0")
 
-[node name="Sprite2D32" type="Sprite2D" parent="Y-sort" unique_id=1460113600 groups=["quebravel"]]
+[node name="Sprite2D32" type="Sprite2D" parent="Y-sort" unique_id=1460113600 node_paths=PackedStringArray("area_susto") groups=["quebravel"]]
 texture_filter = 1
 position = Vector2(1662, 593)
 texture = ExtResource("64_o622m")
+script = ExtResource("5_52fq0")
+area_susto = NodePath("../../area_vaso_corredor")
 
 [node name="npc" parent="Y-sort" unique_id=815893788 node_paths=PackedStringArray("house") instance=ExtResource("1_atexv")]
 position = Vector2(308, 326)
@@ -881,6 +884,33 @@ position = Vector2(640, 1170)
 
 [node name="lapide6" parent="Y-sort" unique_id=568834696 instance=ExtResource("67_lapide")]
 position = Vector2(1500, 1120)
+
+[node name="interruptores" type="Node2D" parent="." unique_id=795425564]
+
+[node name="interruptor_quarto" type="Node2D" parent="interruptores" unique_id=2135525362 node_paths=PackedStringArray("comodo")]
+position = Vector2(520, 168)
+script = ExtResource("81_interruptor")
+comodo = NodePath("../../houseRegions/quarto")
+
+[node name="interruptor_sala" type="Node2D" parent="interruptores" unique_id=423946139 node_paths=PackedStringArray("comodo")]
+position = Vector2(640, 48)
+script = ExtResource("81_interruptor")
+comodo = NodePath("../../houseRegions/NavigationRegion2D2")
+
+[node name="interruptor_escritorio" type="Node2D" parent="interruptores" unique_id=947876999 node_paths=PackedStringArray("comodo")]
+position = Vector2(1222, 118)
+script = ExtResource("81_interruptor")
+comodo = NodePath("../../houseRegions/NavigationRegion2D3")
+
+[node name="interruptor_quarto2" type="Node2D" parent="interruptores" unique_id=1497871144 node_paths=PackedStringArray("comodo")]
+position = Vector2(650, 745)
+script = ExtResource("81_interruptor")
+comodo = NodePath("../../houseRegions/quarto2")
+
+[node name="interruptor_cozinha" type="Node2D" parent="interruptores" unique_id=203694312 node_paths=PackedStringArray("comodo")]
+position = Vector2(1170, 742)
+script = ExtResource("81_interruptor")
+comodo = NodePath("../../houseRegions/cozinha")
 
 [node name="decoracao" type="Node2D" parent="." unique_id=1124829277]
 
@@ -1044,6 +1074,10 @@ raio = 70.0
 [node name="papo_corredor2" type="Marker2D" parent="pontos_festa" unique_id=1730245521]
 position = Vector2(1500, 704)
 script = ExtResource("57_festa")
+
+[node name="area_vaso_corredor" type="Polygon2D" parent="." unique_id=1730245599]
+visible = false
+polygon = PackedVector2Array(1269, 583, 1711, 583, 1711, 710, 1691, 710, 1691, 754, 1471, 754, 1471, 690, 1269, 690)
 
 [node name="PontoFuga" type="Marker2D" parent="." unique_id=241806709]
 position = Vector2(945, 1195)

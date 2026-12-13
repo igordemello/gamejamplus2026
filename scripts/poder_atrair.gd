@@ -104,13 +104,9 @@ func processar(area: Control) -> void:
 			npc.em_destaque = npc == escolhido
 	area.mouse_default_cursor_shape = Control.CURSOR_CROSS
 
-# clique no mapa enquanto ativo (vem do _gui_input da area_jogo)
-func clique_no_mapa(event: InputEventMouseButton, area: Control) -> void:
-	if event.button_index == MOUSE_BUTTON_RIGHT:
-		cancelar()
-	elif event.button_index != MOUSE_BUTTON_LEFT:
-		return
-	elif etapa == Etapa.EscolheNpc:
+# clique esquerdo no mapa enquanto ativo (vem do _gui_input da area_jogo, que cuida do direito)
+func clique_no_mapa(area: Control) -> void:
+	if etapa == Etapa.EscolheNpc:
 		var npc = area.npc_sob_mouse()
 		if npc and npc.pode_ser_atraido():
 			# agarrou: ele leva um susto, sem saber de onde

@@ -1,0 +1,176 @@
+extends SceneTree
+
+# bugs do playtest: cão preso entre a parede e o quarto, tempo da tela final, ímã x câmera,
+# vaso do corredor (levitar e área dele), diabrete no quarto roxo e câmera no vaso do tutorial.
+# também: interruptores de luz, faixa do tipo nas cartas e seleção de fases
+
+var falhas: Array = []
+
+func checar(ok: bool, texto: String) -> void:
+	print(("OK   " if ok else "FALHA ") + texto)
+	if not ok:
+		falhas.append(texto)
+
+func _initialize() -> void:
+	call_deferred("rodar")
+
+func esperar(quadros: int) -> void:
+	for i in quadros:
+		await physics_frame
+
+func rodar() -> void:
+	await process_frame
+	var gm = root.get_node("GameManager")
+	var house = load("res://scene/house.tscn").instantiate()
+	root.add_child(house)
+	await process_frame
+	# 6) passo do vaso no tutorial: a câmera chega perto do vaso da seta, que sai de baixo do painel
+	var cam = house.camera
+	house.tutorial.avancar()
+	await esperar(60)
+	var vaso_seta = house.tutorial.alvo
+	var na_tela = (vaso_seta.global_position - cam.position) * cam.zoom.x
+	checar(cam.zoom_alvo >= cam.zoom_aproximar and cam.position.distance_to(cam.limitar(vaso_seta.global_position, cam.zoom.x)) < 20.0, "câmera foi até o vaso do tutorial (%s, vaso a %s do meio da tela)" % [vaso_seta.name, na_tela])
+	checar("nível 3 (3 dos 5 quadradinhos" in house.tutorial.passos[7].texto, "texto do infarto fala de nível e dos 5 quadradinhos")
+	house.tutorial.terminar()
+	await esperar(10)
+	var area = house.ui.get_node("area_jogo")
+	var cards = house.ui.get_node("painel_fantasmas/lista")
+
+	# 1) cão: a faixa entre a parede e o quarto agora é quarto (proibido pro cão)
+	var card_cao = cards.get_node("card_cao")
+	checar(house.comodo_em(Vector2(250, 465)) == "quarto", "faixa da parede esquerda é quarto")
+	checar(not area.pode_soltar_em(card_cao, Vector2(250, 465)), "cão não cabe na faixa da parede")
+	checar(house.comodo_em(Vector2(510, 990)) == "quarto2" and house.comodo_em(Vector2(785, 790)) == "quarto2", "cantos do quarto2 são quarto2")
+	# cão no corredor, perto do quarto: passeia 40 s sem entrar em quarto e morde quem passa perto
+	var cao = load("res://scene/cao.tscn").instantiate()
+	house.y_sort.add_child(cao)
+	cao.global_position = Vector2(600, 600)
+	var entrou = false
+	for i in 40 * 60:
+		await physics_frame
+		if house.comodo_proibido(cao.global_position, cao.comodos_proibidos):
+			entrou = true
+	checar(not entrou, "cão passeando nunca entra no quarto (%s)" % cao.global_position)
+	var npc = house.y_sort.get_node("npc")
+	npc.global_position = cao.global_position + Vector2(80, 0)
+	npc.atordoar(3.0)
+	var comodo_cao = house.comodo_em(cao.global_position)
+	checar(house.comodo_em(npc.global_position) == comodo_cao, "npc no mesmo lugar do cão")
+	var mordeu = cao.mastigar()
+	await esperar(60)
+	checar(mordeu and cao.sprite.animation != &"parado", "cão vai morder (%s)" % cao.sprite.animation)
+
+	# 3) ímã: arrastar com o botão direito move a câmera e não cancela; clique direito cancela; rodinha dá zoom
+	var poder = house.ui.poder
+	poder.restante = 0.0
+	poder.comecar()
+	var meio = Vector2(960, 800)
+	var aperta = InputEventMouseButton.new()
+	aperta.button_index = MOUSE_BUTTON_RIGHT
+	aperta.pressed = true
+	aperta.position = meio
+	aperta.global_position = meio
+	root.push_input(aperta, true)
+	var antes = cam.position
+	for i in 5:
+		var mexe = InputEventMouseMotion.new()
+		mexe.button_mask = MOUSE_BUTTON_MASK_RIGHT
+		mexe.relative = Vector2(-40, 0)
+		mexe.position = meio
+		mexe.global_position = meio
+		root.push_input(mexe, true)
+	var solta = aperta.duplicate()
+	solta.pressed = false
+	root.push_input(solta, true)
+	await process_frame
+	checar(poder.ativo(), "ímã continua ativo depois de arrastar a câmera")
+	checar(cam.position != antes, "câmera andou com o ímã ativo (%s -> %s)" % [antes, cam.position])
+	var zoom_antes = cam.zoom_alvo
+	var roda = aperta.duplicate()
+	roda.button_index = MOUSE_BUTTON_WHEEL_UP
+	root.push_input(roda, true)
+	await process_frame
+	checar(poder.ativo() and cam.zoom_alvo > zoom_antes, "rodinha dá zoom com o ímã ativo")
+	root.push_input(aperta, true)
+	root.push_input(solta, true)
+	await process_frame
+	checar(not poder.ativo(), "clique direito sem arrastar cancela o ímã")
+
+	# 5) o vaso do corredor levita e assusta quem está no pedaço de corredor dele, não o escritório do lado
+	var vaso = house.y_sort.get_node("Sprite2D32")
+	checar(vaso.is_in_group("levitavel") and vaso.has_method("ser_pego"), "vaso do corredor é levitável")
+	var no_corredor = house.y_sort.get_node("npc4")
+	var no_escritorio = house.y_sort.get_node("npc5")
+	no_corredor.global_position = Vector2(1550, 730)
+	no_escritorio.global_position = Vector2(1350, 374)
+	var barras = [no_corredor.barra_susto + no_corredor.nivel_medo * 100, no_escritorio.barra_susto + no_escritorio.nivel_medo * 100]
+	vaso.aplicar_susto()
+	checar(no_corredor.barra_susto + no_corredor.nivel_medo * 100 > barras[0], "vaso do corredor assusta quem está no corredor dele")
+	checar(no_escritorio.barra_susto + no_escritorio.nivel_medo * 100 == barras[1], "vaso do corredor não assusta o escritório")
+
+	# 4) diabrete no canto do quarto2 com gente descansando no meio: vai num objeto que pega eles
+	for n in get_nodes_in_group("npc"):
+		n.global_position = Vector2(2000, 2000)
+	var perto = [house.y_sort.get_node("npc2"), house.y_sort.get_node("npc3")]
+	perto[0].global_position = Vector2(620, 950)
+	perto[1].global_position = Vector2(680, 960)
+	var diabrete = load("res://scene/diabrete.tscn").instantiate()
+	house.y_sort.add_child(diabrete)
+	diabrete.global_position = Vector2(775, 1000)
+	var objeto = diabrete.melhor_objeto()
+	checar(objeto != null and perto.all(func(n): return objeto.global_position.distance_to(n.global_position) <= diabrete.raio_quebra), "diabrete escolhe objeto perto de quem está no quarto2 (%s)" % (objeto.name if objeto else "nenhum"))
+
+	# 7) interruptores: um por cômodo; segurando o do quarto2, apaga a luz e assusta só quem está lá
+	var interruptores = get_nodes_in_group("interruptor")
+	var comodos = interruptores.map(func(i): return i.comodo.name)
+	checar(interruptores.size() == house.regionsHouse.size() and comodos.all(func(c): return comodos.count(c) == 1), "um interruptor em cada cômodo %s" % [comodos])
+	var fora = house.y_sort.get_node("npc4")
+	fora.global_position = Vector2(1250, 900)
+	var medo_de = func(n): return n.barra_susto + n.nivel_medo * 100
+	var antes_dentro = medo_de.call(perto[0])
+	var antes_fora = medo_de.call(fora)
+	var interruptor = house.get_node("interruptores/interruptor_quarto2")
+	interruptor.ligar()
+	var apagou = false
+	for i in 70:
+		await process_frame
+		apagou = apagou or house.get_node("luzes/quarto_roxo").tempo_apagada > 0.0
+	interruptor.desligar()
+	checar(apagou, "interruptor apaga a luz do quarto2")
+	checar(medo_de.call(perto[0]) > antes_dentro, "interruptor assusta quem está no quarto2")
+	checar(medo_de.call(fora) == antes_fora, "interruptor do quarto2 não assusta a cozinha")
+
+	# 8) cartas: faixa do tipo na cor dele, visível no leque (~220 px de cima da carta) e fora da coluna do custo
+	var cores = load("res://scripts/fantasma.gd").COR_TIPO
+	var faixas_ok = true
+	for carta in cards.get_children():
+		var faixa = carta.get_node("tipo")
+		faixas_ok = faixas_ok and faixa.get_theme_stylebox("normal").bg_color == cores[carta.tipo] and faixa.get_rect().end.y <= 220.0 and faixa.get_rect().end.x <= carta.get_node("custo").position.x
+	checar(faixas_ok, "faixa do tipo colorida e visível no leque em todas as cartas")
+
+	# 9) menu: Jogar abre a seleção de fases, cada fase aponta pra uma cena que existe, Voltar volta
+	var menu = load("res://scene/menu.tscn").instantiate()
+	root.add_child(menu)
+	await process_frame
+	menu._on_btn_play_button_down()
+	checar(menu.get_node("fases").visible and not menu.get_node("VBoxContainer").visible, "Jogar abre a seleção de fases")
+	var fases = menu.get_node("fases/lista").get_children().filter(func(f): return f.has_meta("cena"))
+	checar(fases.size() >= 1 and fases.all(func(f): return ResourceLoader.exists(f.get_meta("cena")) and f.pressed.get_connections().size() > 0), "cada fase leva pra uma cena que existe")
+	menu.voltar()
+	checar(not menu.get_node("fases").visible and menu.get_node("VBoxContainer").visible, "Voltar volta pro menu")
+	menu.free()
+
+	# 2) tempo do fim: acabou o relógio, mostra o limite e não o tempo de quem ainda saía
+	house.tempo_partida = house.tempo_limite + 25.0
+	for n in get_nodes_in_group("npc"):
+		n.queue_free()
+	await esperar(5)
+	house.terminar()
+	for i in 120:
+		await process_frame
+	var texto = house.get_node("vitoria").get_node("%tempo").text
+	checar(texto == "Tempo: 18:00", "tempo da tela final (%s)" % texto)
+
+	print("FALHAS: ", falhas.size())
+	quit(1 if falhas.size() > 0 else 0)

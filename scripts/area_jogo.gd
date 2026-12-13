@@ -9,6 +9,8 @@ const INVOCACAO = preload("res://scene/invocacao.tscn")
 var mira_fantasma: Fantasma
 var mira_acao: Acao
 var mira_ok: bool = false
+# quanto a câmera já tinha sido arrastada quando o botão direito desceu
+var arrastado_no_direito: float = 0.0
 
 # o anel no chão aparece no npc que o clique abriria: nenhum com fantasma embaixo, carta sendo arrastada,
 # menu de ações aberto ou outro controle (loja, painel de lore) por cima do mouse
@@ -24,31 +26,33 @@ func _process(_delta: float) -> void:
 		return
 	var sobre = viewport.gui_get_hovered_control()
 	var alvo: Npc = null
-	if not (viewport.gui_is_dragging() or menu_acoes.visible or (sobre != null and sobre != self) or fantasma_sob_mouse()):
+	var objeto = objeto_sob_mouse()
+	if not (viewport.gui_is_dragging() or menu_acoes.visible or (sobre != null and sobre != self) or fantasma_sob_mouse() or objeto):
 		alvo = npc_sob_mouse()
 	# o que já está aberto na lore não precisa
 	if alvo == lore.npc:
 		alvo = null
 	for npc in get_tree().get_nodes_in_group("npc"):
 		npc.em_destaque = npc == alvo
-	var levitavel = get_tree().get_nodes_in_group("levitavel").any(func(o): return o.mouse_em_cima())
-	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if alvo or levitavel else Control.CURSOR_ARROW
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if alvo or objeto else Control.CURSOR_ARROW
 
 # clicar e segurar num fantasma abre o menu de ações, soltar executa a que estiver no mouse;
 # clicar num npc (sem fantasma na frente) abre a lore dele
 func _gui_input(event: InputEvent) -> void:
 	var poder = GameManager.house.ui.poder
+	var clique = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
 	if poder.ativo():
-		if event is InputEventMouseButton and event.pressed:
-			poder.clique_no_mapa(event, self)
+		if cancelou_com_direito(event):
+			poder.cancelar()
+		elif clique:
+			poder.clique_no_mapa(self)
 			accept_event()
 		return
 	if mira_fantasma != null:
-		if event is InputEventMouseButton and event.pressed:
-			if event.button_index == MOUSE_BUTTON_LEFT:
-				confirmar_mira()
-			elif event.button_index == MOUSE_BUTTON_RIGHT:
-				terminar_mira()
+		if cancelou_com_direito(event):
+			terminar_mira()
+		elif clique:
+			confirmar_mira()
 			accept_event()
 		return
 	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
@@ -60,10 +64,25 @@ func _gui_input(event: InputEvent) -> void:
 			menu_acoes.abrir(fantasma, event.global_position)
 			return
 		var npc = npc_sob_mouse()
-		if npc:
+		if npc and not objeto_sob_mouse():
 			lore.abrir(npc)
 	else:
 		menu_acoes.soltar()
+
+# mirando (ímã ou ação com mira), o botão direito ainda arrasta a câmera: só cancela se for um clique,
+# soltando sem ter arrastado. a rodinha também passa direto pra câmera
+func cancelou_com_direito(event: InputEvent) -> bool:
+	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT):
+		return false
+	var camera = GameManager.house.camera
+	if event.pressed:
+		arrastado_no_direito = camera.arrastado
+		return false
+	return camera.arrastado - arrastado_no_direito < 10.0
+
+# vaso ou interruptor embaixo do mouse: o clique é dele (cada um cuida do próprio clique no _input)
+func objeto_sob_mouse() -> bool:
+	return (get_tree().get_nodes_in_group("levitavel") + get_tree().get_nodes_in_group("interruptor")).any(func(o): return o.mouse_em_cima())
 
 func fantasma_sob_mouse() -> Fantasma:
 	for fantasma in get_tree().get_nodes_in_group("fantasma"):

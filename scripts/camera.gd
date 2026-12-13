@@ -43,6 +43,8 @@ var volta: bool = false
 # o jogo está levando a câmera até um lugar (mexer no scroll ou arrastar cancela)
 var conduzindo: bool = false
 var posicao_conduzida: Vector2
+# multiplica a suavidade_conducao: o tutorial leva a câmera até o vaso com pressa
+var rapidez_conducao: float = 1.0
 # quando o jogador mexeu na câmera pela última vez, em ms
 var mexeu_em: int = 0
 
@@ -87,7 +89,7 @@ func _process(delta: float) -> void:
 		prender()
 	elif conduzindo:
 		var destino = limitar(posicao_conduzida, zoom_atual)
-		position = position.lerp(destino, minf(suavidade_conducao * real, 1.0))
+		position = position.lerp(destino, minf(suavidade_conducao * rapidez_conducao * real, 1.0))
 		if position.distance_to(destino) < 1.0 and is_equal_approx(zoom_atual, zoom_alvo):
 			conduzindo = false
 		prender()
@@ -119,12 +121,13 @@ func jogador_mexeu() -> void:
 	mexeu_em = Time.get_ticks_msec()
 
 # leva a vista até um ponto, aproximando um pouco
-func aproximar_de(ponto: Vector2) -> void:
+func aproximar_de(ponto: Vector2, rapidez: float = 1.0) -> void:
 	if focando:
 		return
 	zoom_alvo = maxf(zoom_alvo, zoom_aproximar)
 	posicao_conduzida = ponto
 	conduzindo = true
+	rapidez_conducao = rapidez
 	volta = false
 	# conta como mexer na câmera: o lembrete do zumbi não puxa ela de volta logo depois
 	mexeu_em = Time.get_ticks_msec()
@@ -136,6 +139,7 @@ func mostrar_exterior() -> void:
 	zoom_alvo = zoom_min
 	posicao_conduzida = Vector2(960, 540)
 	conduzindo = true
+	rapidez_conducao = 1.0
 	volta = false
 
 # um ponto está na vista nesse zoom e nessa posição? (as cartas tampam a parte de baixo da tela)
@@ -162,6 +166,7 @@ func lembrar_de(ponto: Vector2) -> bool:
 	zoom_alvo = novo_zoom
 	posicao_conduzida = centro.lerp(ponto, 0.2) if not ponto_na_vista(ponto, novo_zoom, centro) else centro
 	conduzindo = true
+	rapidez_conducao = 1.0
 	return true
 
 # onde a câmera fica pro alvo aparecer no meio de uma metade da tela (lado 1: a esquerda, -1: a direita),

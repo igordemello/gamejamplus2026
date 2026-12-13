@@ -31,11 +31,11 @@ func _physics_process(delta: float) -> void:
 	else:
 		andar_pelo_caminho(destino, velocidade * delta)
 
-# voa até o objeto quebrável mais perto
+# voa até o objeto quebrável que vai assustar mais gente
 func quebrar_objetos() -> bool:
 	if segurando or is_instance_valid(alvo):
 		return false
-	alvo = objeto_mais_perto()
+	alvo = melhor_objeto()
 	if alvo == null:
 		return false
 	# já é dele: outro diabrete não vem atrás do mesmo objeto (quebrado, ele fica invisível até reaparecer)
@@ -44,19 +44,27 @@ func quebrar_objetos() -> bool:
 
 # o susto sai onde o objeto cair: mostra em volta do objeto que ele pegaria
 func area_de(_acao: Acao) -> Dictionary:
-	var objeto = alvo if is_instance_valid(alvo) else objeto_mais_perto()
+	var objeto = alvo if is_instance_valid(alvo) else melhor_objeto()
 	return {"centro": objeto.global_position, "raio": raio_quebra} if objeto else {}
 
 func ocupado() -> bool:
 	return segurando or is_instance_valid(alvo)
 
-func objeto_mais_perto() -> Node2D:
-	var mais_perto: Node2D = null
+# o que, quebrado, assusta mais gente; empatando (ou sem ninguém perto de nenhum), o mais perto dele
+func melhor_objeto() -> Node2D:
+	var melhor: Node2D = null
+	var melhor_nota = Vector2(-1, -INF)
+	var npcs = get_tree().get_nodes_in_group("npc")
 	for objeto in get_tree().get_nodes_in_group("quebravel"):
 		var distancia = global_position.distance_to(objeto.global_position)
-		if distancia <= alcance and (mais_perto == null or distancia < global_position.distance_to(mais_perto.global_position)):
-			mais_perto = objeto
-	return mais_perto
+		if distancia > alcance:
+			continue
+		var pega = npcs.filter(func(npc): return objeto.global_position.distance_to(npc.global_position) <= raio_quebra).size()
+		var nota = Vector2(mini(pega, max_assustados), -distancia)
+		if nota > melhor_nota:
+			melhor_nota = nota
+			melhor = objeto
+	return melhor
 
 # segura o objeto no peito, sobe e solta
 func pegar() -> void:
