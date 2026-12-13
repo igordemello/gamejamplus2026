@@ -42,6 +42,8 @@ font_size = 251
 outline_size = 15
 outline_color = Color(0, 0, 0, 1)
 
+[sub_resource type="ButtonGroup" id="ButtonGroup_modo"]
+
 [node name="Menu" type="Control" unique_id=1065229293]
 layout_mode = 3
 anchors_preset = 15
@@ -181,6 +183,7 @@ theme_override_font_sizes/font_size = 43
 text = "Sair"
 
 [node name="fases" type="Control" parent="." unique_id=1071477686]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -201,11 +204,49 @@ color = Color(0.03, 0.01, 0.06, 0.6)
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 90.0
-offset_bottom = 190.0
+offset_top = 50.0
+offset_bottom = 150.0
 grow_horizontal = 2
 theme_override_font_sizes/font_size = 80
 text = "Escolha a fase"
+horizontal_alignment = 1
+
+[node name="modos" type="HBoxContainer" parent="fases" unique_id=2086132998]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 175.0
+offset_bottom = 245.0
+grow_horizontal = 2
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="campanha" type="Button" parent="fases/modos" unique_id=1773711575]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 43
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("ButtonGroup_modo")
+text = "Campanha"
+
+[node name="endless" type="Button" parent="fases/modos" unique_id=2137115399]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 43
+toggle_mode = true
+button_group = SubResource("ButtonGroup_modo")
+text = "Endless"
+
+[node name="explicacao" type="Label" parent="fases" unique_id=722591254]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 790.0
+offset_bottom = 860.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 30
+text = "Explicação do modo"
 horizontal_alignment = 1
 
 [node name="lista" type="HBoxContainer" parent="fases" unique_id=1940099285]

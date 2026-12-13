@@ -116,7 +116,7 @@ func criar_habilidade(acao: Acao, fantasma: Fantasma, altura: float, fonte_resum
 	resumo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	resumo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	resumo.add_theme_font_size_override("font_size", fonte_resumo)
-	linha.add_child(resumo)
+	linha.add_child(resumo, true)
 
 	var medo = Label.new()
 	medo.text = acao.texto_medo(fantasma)
@@ -124,12 +124,14 @@ func criar_habilidade(acao: Acao, fantasma: Fantasma, altura: float, fonte_resum
 	medo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	medo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	medo.add_theme_font_size_override("font_size", fonte_medo)
-	linha.add_child(medo)
+	linha.add_child(medo, true)
 
-	$habilidades.add_child(linha)
+	# nome legível: o endless duplica a carta, e nome automático (@HBoxContainer@...) não duplica
+	$habilidades.add_child(linha, true)
 
+# no endless tudo já vem liberado: o jogador escolhe o time antes de ter qualquer morte
 func travada() -> bool:
-	return GameManager.mortes < mortes_para_liberar
+	return not GameManager.endless and GameManager.mortes < mortes_para_liberar
 
 func _process(_delta: float) -> void:
 	var trancada = travada()

@@ -61,6 +61,8 @@ var mirando: bool = false
 # nome do cômodo -> tempo_partida do último susto nele
 var ultimo_susto_comodo: Dictionary = {}
 var ultima_morte: Vector2
+# endless.gd (nó endless): ondas de convidados, time e pontos. null na campanha
+var endless = null
 
 func _ready() -> void:
 	GameManager.house = self
@@ -74,17 +76,23 @@ func _ready() -> void:
 			regionsHouse.append(region)
 	npcs_no_comeco = get_tree().get_nodes_in_group("npc").size()
 	noite.color = cor_festa
-	marcar_alvos()
 	var areas = preload("res://scripts/areas_chao.gd").new()
 	efeitos_chao.add_child(areas)
 	efeitos_chao.move_child(areas, 0)
-	tutorial.comecar(self, true)
+	# no endless não tem objetivo nem tutorial: começa montando o time
+	if GameManager.endless:
+		endless = $endless
+		endless.comecar(self)
+	else:
+		marcar_alvos()
+		tutorial.comecar(self, true)
 
 func _process(delta: float) -> void:
 	var restantes = get_tree().get_nodes_in_group("npc").size()
 	var foram = 1.0 - restantes / float(maxi(npcs_no_comeco, 1))
 	noite.color = noite.color.lerp(cor_festa.lerp(cor_vazia, clampf(foram, 0.0, 1.0)), minf(delta, 1.0))
-	if not acabou:
+	# o endless tem o próprio relógio (as ondas) e o próprio fim (lotação)
+	if not acabou and endless == null:
 		# o relógio espera o tutorial acabar: ler não pode custar tempo
 		if not tutorial.rodando():
 			tempo_partida += delta
@@ -99,6 +107,11 @@ func _process(delta: float) -> void:
 		if npcs_no_comeco > 0 and restantes == 0:
 			acabou = true
 			terminar()
+
+# no endless, susto que subiu nível, fuga e infarto valem pontos
+func pontuar(motivo: String) -> void:
+	if endless:
+		endless.pontuar(motivo)
 
 func objetivo_cumprido() -> bool:
 	return objetivo_marcados or objetivo_comodos or objetivo_policial
@@ -174,6 +187,7 @@ func comodos_assustados() -> int:
 
 func registrar_morte(npc) -> void:
 	ultima_morte = npc.global_position
+	pontuar("morte")
 	if npc.marcado:
 		marcados_mortos += 1
 		ui.marcar_retrato(npc, true)

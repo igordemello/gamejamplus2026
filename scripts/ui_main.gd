@@ -83,7 +83,9 @@ func _process(delta: float) -> void:
 	lbl_mortes.text = str(GameManager.mortes)
 	# fica mais vermelho conforme chega perto do limite (a polícia)
 	lbl_mortes.add_theme_color_override("font_color", Color.WHITE.lerp(Color(1, 0.15, 0.15), clampf(GameManager.mortes / float(get_parent().limite_mortes), 0.0, 1.0)))
-	atualizar_objetivos()
+	# no endless o painel some (o placar fica no lugar) e não pode tocar o som de objetivo
+	if painel_objetivos.visible:
+		atualizar_objetivos()
 	atualizar_relogio()
 	if objetivos_abertos:
 		# com o mouse em cima não fecha: some uns instantes depois que ele sair

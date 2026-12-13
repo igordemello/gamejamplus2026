@@ -88,6 +88,7 @@
 [ext_resource type="SpriteFrames" uid="uid://cusyb1q5jcg1p" path="res://assets/npc/idoso.tres" id="npc_idoso"]
 [ext_resource type="SpriteFrames" uid="uid://ts4girjdxpvk" path="res://assets/npc/religioso.tres" id="npc_religioso"]
 [ext_resource type="Script" path="res://scripts/interruptor.gd" id="81_interruptor"]
+[ext_resource type="PackedScene" path="res://scene/endless.tscn" id="82_endless"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_morc0"]
 atlas = ExtResource("11_morc")
@@ -1279,3 +1280,5 @@ objeto_levitavel = NodePath("../Y-sort/Sprite2D30")
 [node name="vitoria" parent="." unique_id=117613190 instance=ExtResource("75_vitoria")]
 
 [node name="lore" parent="." unique_id=298655840 instance=ExtResource("79_lore")]
+
+[node name="endless" parent="." unique_id=126367329 instance=ExtResource("82_endless")]

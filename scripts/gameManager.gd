@@ -6,6 +6,9 @@ const SUSTOS_INICIAIS = 5
 var sustos: int = SUSTOS_INICIAIS
 # quantos npcs infartaram nesta partida
 var mortes: int = 0
+# modo escolhido na seleção de fases, e o time do último endless (nomes das cartas), que volta marcado no Jogar de novo
+var endless: bool = false
+var time_endless: Array = []
 
 var house: House
 # música e efeitos sonoros

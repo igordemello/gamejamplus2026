@@ -89,6 +89,24 @@ func mostrar(fugiram: int, mortes: int, tempo: float, venceu: bool, objetivos: i
 	titulo.text = "Vitória!" if venceu else "Fim de festa"
 	$caixa/subtitulo.text = "A casa esvaziou e você cumpriu um objetivo." if venceu else "A casa esvaziou, mas nenhum objetivo foi cumprido."
 	%jogar_de_novo.text = "Jogar de novo" if venceu else "Tentar de novo"
+	letra.text = rank
+	comentario.text = RANKS[rank].texto
+	animar(fugiram, mortes, tempo)
+
+# endless: no lugar do rank vai a pontuação (bater o recorde carimba com tudo, como o S)
+func mostrar_endless(pontos: int, ondas: int, fugiram: int, mortes: int, tempo: float, novo_recorde: bool, recorde: int) -> void:
+	rank = "S" if novo_recorde else "B"
+	titulo.text = "A festa lotou!"
+	$caixa/subtitulo.text = "Você aguentou %d onda%s de convidados." % [ondas, "" if ondas == 1 else "s"]
+	%jogar_de_novo.text = "Jogar de novo"
+	rotulo.text = "Pontos"
+	letra.text = str(pontos)
+	letra.add_theme_font_size_override("font_size", 150)
+	comentario.text = "Novo recorde!" if novo_recorde else "Recorde: %d" % recorde
+	animar(fugiram, mortes, tempo)
+
+# os números entram um a um e o carimbo cai no fim
+func animar(fugiram: int, mortes: int, tempo: float) -> void:
 	%fugiram.text = "%d fugiram da casa" % fugiram
 	%tempo.text = "Tempo: %d:%02d" % [int(tempo) / 60, int(tempo) % 60]
 	contar_mortes(0)
@@ -147,8 +165,6 @@ func terminar_animacao(botoes: Array) -> void:
 func posicionar_selo() -> void:
 	var tela = get_viewport().get_visible_rect().size
 	centro = Vector2(lerpf(tela.x / 2.0 + 360.0, tela.x, 0.5), tela.y * 0.46)
-	letra.text = rank
-	comentario.text = RANKS[rank].texto
 	for label in [rotulo, letra, comentario]:
 		label.size = label.get_minimum_size()
 		label.pivot_offset = label.size / 2.0

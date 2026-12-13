@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/endless.gd" id="1_endless"]
+[ext_resource type="PackedScene" uid="uid://bvro6fjibueab" path="res://scene/npc.tscn" id="2_npc"]
+[ext_resource type="PackedScene" path="res://scene/montar_time.tscn" id="3_montar"]
+
+[node name="endless" type="Node"]
+process_mode = 3
+script = ExtResource("1_endless")
+cena_npc = ExtResource("2_npc")
+
+[node name="placar" type="CanvasLayer" parent="."]
+layer = 2
+visible = false
+
+[node name="painel" type="PanelContainer" parent="placar"]
+custom_minimum_size = Vector2(380, 0)
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -396.0
+offset_top = 10.0
+offset_right = -16.0
+offset_bottom = 200.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="margem" type="MarginContainer" parent="placar/painel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 10
+
+[node name="coluna" type="VBoxContainer" parent="placar/painel/margem"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="titulo" type="Label" parent="placar/painel/margem/coluna"]
+modulate = Color(1, 1, 1, 0.6)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Pontos"
+
+[node name="pontos" type="Label" parent="placar/painel/margem/coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
+text = "0"
+
+[node name="onda" type="Label" parent="placar/painel/margem/coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Onda 1"
+
+[node name="convidados" type="Label" parent="placar/painel/margem/coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Lotação 9/20"
+
+[node name="proxima" type="Label" parent="placar/painel/margem/coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Onda 2 (+5) em 5:00"
+
+[node name="montar_time" parent="." instance=ExtResource("3_montar")]

@@ -1,5 +1,10 @@
 extends Control
 
+const EXPLICACAO = {
+	false: "Esvazie a casa antes de amanhecer e cumpra pelo menos um objetivo.",
+	true: "Monte um time de 5 fantasmas e aguente as ondas de convidados. Faça o máximo de pontos!",
+}
+
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -7,7 +12,21 @@ func _ready() -> void:
 	# cada fase da lista é um botão com a cena dela na metadata "cena" (fase nova: duplica o botão e troca a cena e a imagem)
 	for fase in $fases/lista.get_children():
 		if fase.has_meta("cena"):
-			fase.pressed.connect(get_tree().change_scene_to_file.bind(fase.get_meta("cena")))
+			fase.pressed.connect(jogar.bind(fase.get_meta("cena")))
+	# volta com o último modo escolhido
+	$fases/modos/endless.button_pressed = GameManager.endless
+	$fases/modos/campanha.button_pressed = not GameManager.endless
+	$fases/modos/endless.toggled.connect(func(_ligado): explicar())
+	explicar()
+
+
+func explicar() -> void:
+	$fases/explicacao.text = EXPLICACAO[$fases/modos/endless.button_pressed]
+
+
+func jogar(cena: String) -> void:
+	GameManager.endless = $fases/modos/endless.button_pressed
+	get_tree().change_scene_to_file(cena)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

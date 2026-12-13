@@ -484,6 +484,7 @@ func tomar_susto(susto: String, pontosDeSusto: int, fantasma: Fantasma = null) -
 		barra_susto = 0.0
 		nivel_medo += 1
 		GameManager.sustos += 1
+		house.pontuar("susto")
 		# o +1 sai da cabeça e voa até o contador
 		house.ui.voar_susto(get_global_transform_with_canvas() * Vector2(0, -144))
 		mostrar_exclamacao("!!")
@@ -701,6 +702,7 @@ func sair_da_festa() -> void:
 		return
 	saindo = true
 	remove_from_group("npc")
+	house.pontuar("fuga")
 	if marcado:
 		house.marcado_fugiu(self)
 	var tween = create_tween()
