@@ -167,9 +167,9 @@ func candidatos_a_marcado() -> Array:
 	var matadores = {}
 	for card in ui.get_node("painel_fantasmas/lista").get_children():
 		if not card.travada():
-			matadores["%s %d" % [Fantasma.Tipo.find_key(card.tipo), card.tier]] = true
+			matadores[card.tipo] = true
 	var candidatos = get_tree().get_nodes_in_group("npc").filter(func(n):
-		return not n.marcado and not n.policial and n.current_estado != Npc.Estado.Foge and matadores.has("%s %d" % [n.infarto_tipo, n.infarto_tier]))
+		return not n.marcado and not n.policial and n.current_estado != Npc.Estado.Foge and matadores.has(n.fraqueza))
 	candidatos.shuffle()
 	return candidatos
 

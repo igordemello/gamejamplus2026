@@ -1,7 +1,8 @@
 extends CanvasLayer
 
-# lore do npc clicado (area_jogo): a câmera desliza e dá zoom nele, o mundo fica em câmera lenta e a árvore
-# libera um pedaço da lore a cada nível de Npc.NIVEIS_LORE. fecha com o botão, clique fora, botão direito ou Esc
+# ficha do npc clicado (area_jogo): a câmera desliza e dá zoom nele, o mundo fica em câmera lenta e a lista de
+# eficácia (fraqueza, eficaz, neutro, não eficaz) revela uma categoria a cada nível de medo (Npc.NIVEL_CATEGORIA),
+# de baixo pra cima. fecha com o botão, clique fora, botão direito ou Esc
 
 const PAPEL = Color(0.86, 0.84, 0.76)
 const CADEADO = preload("res://assets/UI/cadeado.png")
@@ -20,15 +21,15 @@ const MARGEM_TELA = 40.0
 
 var npc: Npc
 var aberto: bool = false
-# quantos nós da árvore estão liberados e o nível de medo que ela mostra (-1 = ainda não montou)
-var liberados: int = -1
+# o nível de medo que a lista mostra (-1 = ainda não montou)
 var nivel_mostrado: int = -1
 # lado da tela do painel: 1 = direita (o npc fica na esquerda), -1 = esquerda
 var lado: float = 1.0
 # 0 → 1 quando abre: o painel desliza da borda e aparece
 var entrada: float = 0.0
 var tween_entrada: Tween
-# cada nó da árvore: marcador (a linha e a bolinha), caixa, texto, cadeado e o pulso quando acende
+# cada linha da lista: marcador (a linha e a bolinha), caixa, categoria, cadeado, tipo (com o estilo na cor dele),
+# texto e o pulso quando acende
 var nos: Array[Dictionary] = []
 var estilo_liberado: StyleBoxFlat
 var estilo_bloqueado: StyleBoxFlat
@@ -39,7 +40,7 @@ func _ready() -> void:
 	medo.draw.connect(desenhar_medo)
 	estilo_liberado = estilo_no(Color(0.17, 0.15, 0.19))
 	estilo_bloqueado = estilo_no(Color(0.1, 0.085, 0.12))
-	for i in Npc.NIVEIS_LORE.size():
+	for i in Npc.CATEGORIAS.size():
 		criar_no(i)
 
 func estilo_no(cor: Color) -> StyleBoxFlat:
@@ -48,7 +49,7 @@ func estilo_no(cor: Color) -> StyleBoxFlat:
 	estilo.set_content_margin_all(14.0)
 	return estilo
 
-# uma linha da árvore: marcador na linha vertical e, do lado, a caixa com o texto
+# uma linha da lista: marcador na linha vertical e, do lado, a caixa com a categoria e o tipo (ou o cadeado)
 func criar_no(i: int) -> void:
 	var linha = HBoxContainer.new()
 	linha.add_theme_constant_override("separation", 14)
@@ -72,20 +73,42 @@ func criar_no(i: int) -> void:
 	conteudo.add_theme_constant_override("separation", 12)
 	caixa.add_child(conteudo)
 
+	var categoria = Label.new()
+	categoria.text = Npc.CATEGORIAS[i]
+	categoria.custom_minimum_size.x = 150.0
+	categoria.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	categoria.add_theme_font_size_override("font_size", 28)
+	categoria.add_theme_color_override("font_color", PAPEL)
+	conteudo.add_child(categoria)
+
 	var cadeado = TextureRect.new()
 	cadeado.texture = CADEADO
 	cadeado.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	cadeado.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	conteudo.add_child(cadeado)
 
+	# o tipo numa faixa da cor dele, igual à das cartas
+	var estilo_tipo = StyleBoxFlat.new()
+	estilo_tipo.content_margin_left = 12.0
+	estilo_tipo.content_margin_right = 12.0
+	estilo_tipo.content_margin_top = 2.0
+	estilo_tipo.content_margin_bottom = 2.0
+	var tipo = Label.new()
+	tipo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tipo.add_theme_font_size_override("font_size", 28)
+	tipo.add_theme_color_override("font_color", Color(0.96, 0.94, 0.88))
+	tipo.add_theme_stylebox_override("normal", estilo_tipo)
+	conteudo.add_child(tipo)
+
 	var texto = Label.new()
-	texto.custom_minimum_size.x = 300.0
+	texto.custom_minimum_size.x = 160.0
 	texto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	texto.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	texto.add_theme_font_size_override("font_size", 26)
+	texto.add_theme_font_size_override("font_size", 22)
 	conteudo.add_child(texto)
-	nos.append({"marcador": marcador, "caixa": caixa, "texto": texto, "cadeado": cadeado, "pulso": 0.0})
+	nos.append({"marcador": marcador, "caixa": caixa, "categoria": categoria, "cadeado": cadeado, "tipo": tipo,
+		"estilo_tipo": estilo_tipo, "texto": texto, "pulso": 0.0})
 
 func abrir(alvo: Npc) -> void:
 	if aberto and alvo == npc:
@@ -107,7 +130,6 @@ func abrir(alvo: Npc) -> void:
 	var tamanho = retrato.texture.get_size()
 	var fator = 120.0 / tamanho.y
 	retrato.custom_minimum_size = tamanho * (roundf(fator) if fator >= 1.0 else fator)
-	liberados = -1
 	atualizar(false)
 
 	if not aberto:
@@ -184,27 +206,37 @@ func posicionar() -> void:
 	var x = tela.x - painel.size.x - MARGEM_TELA if lado > 0.0 else MARGEM_TELA
 	painel.position = Vector2(x + (1.0 - entrada) * 80.0 * lado, maxf((tela.y - painel.size.y) / 2.0 - 40.0, 16.0))
 
-# monta a árvore pro nível de medo de agora; acender = um nó que liberou agora brilha
+# a categoria i já aparece no nível de medo que a lista mostra
+func revelada(i: int) -> bool:
+	return nivel_mostrado >= Npc.NIVEL_CATEGORIA[i]
+
+# a próxima a aparecer
+func proxima(i: int) -> bool:
+	return Npc.NIVEL_CATEGORIA[i] == nivel_mostrado + 1
+
+# monta a lista pro nível de medo de agora; acender = a categoria que acabou de aparecer brilha
 func atualizar(acender: bool) -> void:
-	var nivel = npc.nivel_medo
-	var antes = liberados
-	nivel_mostrado = nivel
-	liberados = Npc.NIVEIS_LORE.filter(func(n): return n <= nivel).size()
-	var textos: PackedStringArray = npc.dados_lore().lore
-	lbl_medo.text = "Nível de medo %d" % nivel
+	var antes = nivel_mostrado
+	nivel_mostrado = npc.nivel_medo
+	var tipos = npc.tipos_por_categoria()
+	lbl_medo.text = "Nível de medo %d" % nivel_mostrado
 	medo.queue_redraw()
 	for i in nos.size():
 		var no = nos[i]
 		var texto: Label = no.texto
-		var liberado = i < liberados
-		no.caixa.add_theme_stylebox_override("panel", estilo_liberado if liberado else estilo_bloqueado)
-		no.cadeado.visible = not liberado
-		if liberado:
-			var lore = textos[i] if i < textos.size() else ""
-			texto.text = lore if lore != "" else "..."
-			texto.add_theme_color_override("font_color", PAPEL if lore != "" else Color(PAPEL, 0.4))
-		elif i == liberados:
-			texto.text = "Atinja nível de medo %d para desbloquear mais informações" % Npc.NIVEIS_LORE[i]
+		var vista = revelada(i)
+		no.caixa.add_theme_stylebox_override("panel", estilo_liberado if vista else estilo_bloqueado)
+		no.cadeado.visible = not vista
+		no.tipo.visible = vista
+		no.categoria.modulate.a = 1.0 if vista else (0.7 if proxima(i) else 0.4)
+		if vista:
+			no.tipo.text = Fantasma.NOME_TIPO[tipos[i]]
+			no.estilo_tipo.bg_color = Fantasma.COR_TIPO[tipos[i]]
+			var vezes: float = Npc.MEDO_CATEGORIA[i]
+			texto.text = "Medo x%s" % (str(int(vezes)) if vezes == int(vezes) else str(vezes)) + (" e mata do coração" if i == 0 else "")
+			texto.add_theme_color_override("font_color", PAPEL)
+		elif proxima(i):
+			texto.text = "Revela no nível de medo %d" % Npc.NIVEL_CATEGORIA[i]
 			texto.add_theme_color_override("font_color", Color(PAPEL, 0.7))
 			no.cadeado.modulate.a = 0.7
 		else:
@@ -212,10 +244,10 @@ func atualizar(acender: bool) -> void:
 			texto.add_theme_color_override("font_color", Color(PAPEL, 0.35))
 			no.cadeado.modulate.a = 0.35
 		no.marcador.queue_redraw()
-		if acender and liberado and i >= antes:
+		if acender and vista and antes < Npc.NIVEL_CATEGORIA[i]:
 			acender_no(i)
 
-# o nó que acabou de liberar dá um pulinho, brilha e solta um anel na linha
+# a categoria que acabou de aparecer dá um pulinho, brilha e solta um anel na linha
 func acender_no(i: int) -> void:
 	var no = nos[i]
 	var caixa: Control = no.caixa
@@ -231,21 +263,21 @@ func pulsar_no(valor: float, i: int) -> void:
 	nos[i].pulso = valor
 	nos[i].marcador.queue_redraw()
 
-# a linha vertical liga um nó ao seguinte (acesa até onde está liberado) e a bolinha marca o nó
+# a linha vertical liga uma categoria à de cima e acende de baixo pra cima, como um termômetro de medo
 func desenhar_marcador(i: int) -> void:
 	var m: Control = nos[i].marcador
 	var centro = m.size / 2.0
 	var acesa = Color(PAPEL, 0.8)
 	var apagada = Color(PAPEL, 0.22)
 	if i > 0:
-		m.draw_line(Vector2(centro.x, 0.0), centro, acesa if i < liberados else apagada, 3.0)
+		m.draw_line(Vector2(centro.x, 0.0), centro, acesa if revelada(i - 1) else apagada, 3.0)
 	if i < nos.size() - 1:
-		m.draw_line(centro, Vector2(centro.x, m.size.y), acesa if i + 1 < liberados else apagada, 3.0)
-	if i < liberados:
+		m.draw_line(centro, Vector2(centro.x, m.size.y), acesa if revelada(i) else apagada, 3.0)
+	if revelada(i):
 		m.draw_circle(centro, 10.0, PAPEL)
 	else:
 		m.draw_circle(centro, 9.0, Color(0.05, 0.04, 0.06))
-		m.draw_arc(centro, 8.0, 0.0, TAU, 24, Color(PAPEL, 0.7 if i == liberados else 0.3), 3.0, true)
+		m.draw_arc(centro, 8.0, 0.0, TAU, 24, Color(PAPEL, 0.7 if proxima(i) else 0.3), 3.0, true)
 	var pulso: float = nos[i].pulso
 	if pulso > 0.0:
 		m.draw_arc(centro, 10.0 + (1.0 - pulso) * 20.0, 0.0, TAU, 32, Color(PAPEL, pulso), 3.0, true)

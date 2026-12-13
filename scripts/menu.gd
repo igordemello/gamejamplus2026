@@ -1,5 +1,7 @@
 extends Control
 
+const CARREGANDO = preload("res://scene/carregando.tscn")
+
 const EXPLICACAO = {
 	false: "Esvazie a casa antes de amanhecer e cumpra pelo menos um objetivo.",
 	true: "Monte um time de 5 fantasmas e aguente as ondas de convidados. Faça o máximo de pontos!",
@@ -26,7 +28,10 @@ func explicar() -> void:
 
 func jogar(cena: String) -> void:
 	GameManager.endless = $fases/modos/endless.button_pressed
-	get_tree().change_scene_to_file(cena)
+	# a casa demora pra carregar: a tela de carregamento cobre e carrega numa thread
+	var tela = CARREGANDO.instantiate()
+	get_tree().root.add_child(tela)
+	tela.carregar(cena)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

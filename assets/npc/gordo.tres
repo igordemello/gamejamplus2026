@@ -73,7 +73,5 @@ animations = [{
 "name": &"andar",
 "speed": 10.0
 }]
-metadata/infarto_tipo = "Poltergeist"
-metadata/infarto_tier = 2
-metadata/lore = ["", "", ""]
+metadata/fraqueza = "Poltergeist"
 metadata/nome_tipo = "Gordo"

@@ -32,6 +32,14 @@ const COR_TIPO = {
 	Tipo.Demonio: Color(0.6, 0.18, 0.15)
 }
 
+# tabela de eficácia: pra cada fraqueza de npc, os outros três tipos na ordem eficaz, neutro, não eficaz
+const CONTRA = {
+	Tipo.Demonio: [Tipo.Poltergeist, Tipo.Aparicao, Tipo.Espectro],
+	Tipo.Poltergeist: [Tipo.Demonio, Tipo.Espectro, Tipo.Aparicao],
+	Tipo.Aparicao: [Tipo.Espectro, Tipo.Demonio, Tipo.Poltergeist],
+	Tipo.Espectro: [Tipo.Aparicao, Tipo.Poltergeist, Tipo.Demonio],
+}
+
 @export var custo: int = 5
 @export var tier: int = 1
 @export var tipo: Tipo = Tipo.Aparicao

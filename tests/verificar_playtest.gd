@@ -172,5 +172,23 @@ func rodar() -> void:
 	var texto = house.get_node("vitoria").get_node("%tempo").text
 	checar(texto == "Tempo: 18:00", "tempo da tela final (%s)" % texto)
 
+	# 10) escolher a fase passa pela tela de carregamento: a casa vira a cena atual e a tela some sozinha
+	# como no jogo, a casa de antes já saiu quando o menu carrega a fase
+	house.queue_free()
+	await process_frame
+	var menu2 = load("res://scene/menu.tscn").instantiate()
+	root.add_child(menu2)
+	current_scene = menu2
+	await process_frame
+	var cena_fase = menu2.get_node("fases/lista").get_children().filter(func(f): return f.has_meta("cena"))[0].get_meta("cena")
+	menu2.jogar(cena_fase)
+	var tela = root.get_node_or_null("carregando")
+	checar(tela != null, "a tela de carregamento aparece")
+	# o limite é em tempo de verdade: no headless os quadros voam e a thread lê do disco no ritmo dela
+	var limite = Time.get_ticks_msec() + 30000
+	while is_instance_valid(tela) and Time.get_ticks_msec() < limite:
+		await process_frame
+	checar(not is_instance_valid(tela) and current_scene and current_scene.scene_file_path == cena_fase, "carregou a fase e a tela sumiu")
+
 	print("FALHAS: ", falhas.size())
 	quit(1 if falhas.size() > 0 else 0)

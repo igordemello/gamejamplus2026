@@ -5,18 +5,20 @@ class_name Npc
 const SEM_LUZ = preload("res://assets/sem_luz.tres")
 const ALMA = preload("res://assets/alma.gdshader")
 const PAPEL = Color(0.86, 0.84, 0.76)
-# nível de medo que libera cada pedaço da lore (a árvore que abre no clique)
-const NIVEIS_LORE = [1, 3, 4]
-# a partir desse nível de medo, o fantasma certo mata do coração
+# o tipo do fantasma contra a fraqueza do npc, do que mais assusta pro que menos (Fantasma.CONTRA)
+const CATEGORIAS = ["Fraqueza", "Eficaz", "Neutro", "Não eficaz"]
+# quanto o medo da ação vale em cada categoria
+const MEDO_CATEGORIA = [1.5, 1.25, 1.0, 0.5]
+# nível de medo que revela cada categoria na ficha: o não eficaz no 1 ... a fraqueza no 4
+const NIVEL_CATEGORIA = [4, 3, 2, 1]
+# a partir desse nível de medo, qualquer fantasma do tipo da fraqueza mata do coração
 const NIVEL_INFARTO = 3
 
 @export var house: House
 # animações desse npc (gotica.tres, cheerleader.tres...), precisa ter "andar" desenhada virada pra direita
 @export var visual: SpriteFrames
-# nome do tipo e lore (um texto por NIVEIS_LORE) vêm do visual (metadata nome_tipo e lore);
-# se estiverem preenchidos aqui, valem no lugar (o policial tem visual próprio)
+# o nome do tipo vem do visual (metadata nome_tipo); preenchido aqui, vale no lugar
 @export var nome_tipo: String = ""
-@export var lore: PackedStringArray = PackedStringArray()
 
 @export var speed: float = 150.0
 @export var acceleration: float = 600.0
@@ -61,14 +63,13 @@ var em_destaque: bool = false
 var anel: Node2D
 var alfa_anel: float = 0.0
 
-# o fantasma que mata esse npc do coração: vem do visual (metadata infarto_tipo e infarto_tier)
-var infarto_tipo: String = ""
-var infarto_tier: int = 0
+# o tipo de fantasma (Fantasma.Tipo) que mais assusta e mata esse npc do coração: vem do visual (metadata fraqueza)
+var fraqueza: int = 0
 # sustos a mais (além do +1 do nível) quando ele infarta
 @export var bonus_infarto: int = 2
 # os pontos de susto são divididos por isso (o policial tem 1,5)
 @export var resistencia: float = 1.0
-# chamado quando as mortes chegam no limite: azulado, com sirene; infarta com o Cavaleiro
+# chamado quando as mortes chegam no limite: azulado, com sirene; infarta com um Espectro
 @export var policial: bool = false
 # um dos marcados pra morrer (objetivo): caveira vermelha em cima da cabeça
 var marcado: bool = false
@@ -136,8 +137,7 @@ func _ready() -> void:
 	sprite.offset.y = 8.0 - sprite.sprite_frames.get_frame_texture("andar", 0).get_height() / 2.0
 	# topo do quadro do desenho; o medidor de medo e a caveira de marcado ficam em cima dele
 	topo_desenho = sprite.position.y + (sprite.offset.y - sprite.sprite_frames.get_frame_texture("andar", 0).get_height() / 2.0) * escala_sprite.y
-	infarto_tipo = sprite.sprite_frames.get_meta("infarto_tipo", "")
-	infarto_tier = sprite.sprite_frames.get_meta("infarto_tier", 0)
+	fraqueza = Fantasma.Tipo[sprite.sprite_frames.get_meta("fraqueza")]
 	if policial:
 		add_to_group("policial")
 		cor_sprite = Color(0.55, 0.7, 1.3)
@@ -452,8 +452,8 @@ func get_random_point_in_region(region: NavigationRegion2D) -> Vector2:
 
 	return region.global_position
 
-# fantasma = quem assustou (null no objeto levitável). a partir de NIVEL_INFARTO, um susto do
-# fantasma do tipo e do tier que matam ele do coração faz ele infartar na hora
+# fantasma = quem assustou (null no objeto levitável e no interruptor). o tipo dele contra a fraqueza muda o medo,
+# e a partir de NIVEL_INFARTO um susto de qualquer fantasma do tipo da fraqueza faz ele infartar na hora
 func tomar_susto(susto: String, pontosDeSusto: int, fantasma: Fantasma = null) -> void:
 	if current_estado == Estado.Infarta:
 		return
@@ -465,6 +465,8 @@ func tomar_susto(susto: String, pontosDeSusto: int, fantasma: Fantasma = null) -
 	)
 
 	var pontos_recebidos = pontosDeSusto * multiplicador_nivel * house.intensidade_susto(global_position) / resistencia
+	if fantasma:
+		pontos_recebidos *= MEDO_CATEGORIA[categoria(fantasma.tipo)]
 
 	pular_de_susto()
 	house.registrar_susto(global_position)
@@ -519,13 +521,17 @@ func mouse_em_cima() -> bool:
 	var tamanho = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame).get_size()
 	return Rect2(sprite.offset - tamanho / 2.0, tamanho).has_point(sprite.get_local_mouse_position())
 
-# nome do tipo e os textos da lore, do npc ou, se ele não tiver, do visual
+# nome do tipo, do npc ou, se ele não tiver, do visual
 func dados_lore() -> Dictionary:
-	var frames = sprite.sprite_frames
-	return {
-		"nome": nome_tipo if nome_tipo != "" else frames.get_meta("nome_tipo", ""),
-		"lore": lore if not lore.is_empty() else PackedStringArray(frames.get_meta("lore", [])),
-	}
+	return {"nome": nome_tipo if nome_tipo != "" else sprite.sprite_frames.get_meta("nome_tipo", "")}
+
+# os tipos de fantasma na ordem de CATEGORIAS: fraqueza, eficaz, neutro, não eficaz
+func tipos_por_categoria() -> Array:
+	return [fraqueza] + Fantasma.CONTRA[fraqueza]
+
+# índice em CATEGORIAS do tipo de fantasma contra esse npc
+func categoria(tipo: int) -> int:
+	return tipos_por_categoria().find(tipo)
 
 # elipse no chão em volta dos pés, pulsando de leve
 func _desenhar_anel() -> void:
@@ -750,7 +756,7 @@ var quebra: float = 0.0
 func mata_do_coracao(fantasma: Fantasma) -> bool:
 	if fantasma == null:
 		return false
-	return Fantasma.Tipo.find_key(fantasma.tipo) == infarto_tipo and fantasma.tier == infarto_tier
+	return fantasma.tipo == fraqueza
 
 func infartar() -> void:
 	current_estado = Estado.Infarta

@@ -22,8 +22,18 @@ var silhueta_posicao: Vector2
 var silhueta_offset: Vector2
 # o que segue o mouse enquanto arrasta; a área do jogo deixa avermelhado onde não pode soltar
 var preview: Control
-var tween_chacoalho: Tween
 var tween_liberou: Tween
+# movimento no baralho (baralho.gd faz a mola com isso): velocidades, fase do balanço,
+# tremida do "não", atraso da entrada e onde a arte fica parada
+var vel: Vector2 = Vector2.ZERO
+var vel_giro: float = 0.0
+var vel_escala: float = 0.0
+var fase: float = randf() * TAU
+var tremida: float = 0.0
+var espera: float = 0.0
+var arte_base: Vector2
+# dava pra comprar no quadro passado (null antes do primeiro)
+var podia = null
 
 func _ready() -> void:
 	var fantasma: Fantasma = cena.instantiate()
@@ -77,6 +87,7 @@ func _ready() -> void:
 	$trava/texto.position.y = $nome.position.y + $nome.get_minimum_size().y
 	estava_travada = travada()
 	$trava.visible = estava_travada
+	arte_base = $arte.position
 
 # diminui a fonte até o texto caber na área
 func caber(label: Label, area: Vector2, minimo: int) -> void:
@@ -143,17 +154,34 @@ func _process(_delta: float) -> void:
 		if not trancada:
 			liberou()
 		estava_travada = trancada
+	# deu pra comprar agora: pula no leque e pisca
+	if not disabled and podia == false:
+		vel.y -= 420.0
+		vel_escala += 0.3
+		piscar()
+	podia = not disabled
+
+func preparar_brilho() -> void:
+	if $brilho.material == null:
+		$brilho.material = CanvasItemMaterial.new()
+		$brilho.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	$brilho.show()
+
+# uma piscada clara na cor do tipo (ficou comprável, comprou)
+func piscar() -> void:
+	preparar_brilho()
+	$brilho.modulate = Color(Fantasma.COR_TIPO[tipo].lightened(0.5), 0.8)
+	var tween = create_tween().set_ignore_time_scale()
+	tween.tween_property($brilho, "modulate:a", 0.0, 0.35)
+	tween.tween_callback($brilho.hide)
 
 # chegou nas mortes que faltavam: a carta brilha e a arte e o custo dão um pulinho
 func liberou() -> void:
 	GameManager.som.tocar_ui("carta_liberada")
 	if tween_liberou:
 		tween_liberou.kill()
-	if $brilho.material == null:
-		$brilho.material = CanvasItemMaterial.new()
-		$brilho.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	$brilho.show()
-	$brilho.modulate.a = 0.0
+	preparar_brilho()
+	$brilho.modulate = Color(1, 1, 1, 0)
 	tween_liberou = create_tween().set_parallel().set_ignore_time_scale()
 	for no in [$arte, $custo]:
 		no.pivot_offset = no.size / 2.0
@@ -170,6 +198,10 @@ func comprou() -> void:
 	GameManager.sustos -= custo
 	restantes -= 1
 	atualizar_restantes()
+	# volta pra mão com um tranco e pisca
+	vel_escala += 1.2
+	vel_giro += randf_range(-2.0, 2.0)
+	piscar()
 
 func atualizar_restantes() -> void:
 	$restam.text = "%s %d" % ["resta" if restantes == 1 else "restam", restantes]
@@ -194,11 +226,6 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	GameManager.som.tocar_ui("carta_pegar")
 	return self
 
-# chacoalha de lado quando tenta arrastar sem poder comprar
+# chacoalha quando tenta arrastar sem poder comprar (o baralho faz o balanço)
 func chacoalhar() -> void:
-	if tween_chacoalho and tween_chacoalho.is_running():
-		return
-	var x = position.x
-	tween_chacoalho = create_tween()
-	for desvio in [8.0, -8.0, 5.0, -3.0, 0.0]:
-		tween_chacoalho.tween_property(self, "position:x", x + desvio, 0.04)
+	tremida = 1.0
