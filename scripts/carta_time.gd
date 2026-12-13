@@ -33,8 +33,12 @@ var tremida: float = 0.0
 var arte: Control
 var arte_base: Vector2
 var tween_arte: Tween
+# a carta do baralho de onde saiu a cópia: ela sabe os quadros da animação do fantasma
+var origem: Button
+var tempo_animacao: float = 0.0
 
 func montar(original: Button, atraso: float) -> void:
+	origem = original
 	nome = original.name
 	icone = original.icone
 	cor = Fantasma.COR_TIPO[original.tipo]
@@ -116,6 +120,13 @@ func _process(delta: float) -> void:
 	carta.scale = Vector2.ONE * escala
 
 	arte.position = arte.position.lerp(arte_base + mouse * Vector2(14.0, 8.0), minf(dt * 12.0, 1.0))
+	# com o mouse em cima o fantasma da arte se mexe; saiu, volta pro ícone
+	if mouse_em_cima:
+		arte.texture = origem.quadro(tempo_animacao)
+		tempo_animacao += dt
+	elif tempo_animacao > 0.0:
+		tempo_animacao = 0.0
+		arte.texture = icone
 	var luz = 1.0 if marcada or mouse_em_cima else (0.4 if apagada else 0.78)
 	carta.modulate = carta.modulate.lerp(Color(luz, luz, luz * 1.05), minf(dt * 10.0, 1.0))
 	z_index = 2 if mouse_em_cima else (1 if marcada else 0)

@@ -34,6 +34,10 @@ var espera: float = 0.0
 var arte_base: Vector2
 # dava pra comprar no quadro passado (null antes do primeiro)
 var podia = null
+# a animação do fantasma que roda na arte com o mouse em cima (baralho e montagem do time), e há quanto tempo
+var quadros: Array[Texture2D] = []
+var duracoes: Array[float] = []
+var tempo_animacao: float = 0.0
 
 func _ready() -> void:
 	var fantasma: Fantasma = cena.instantiate()
@@ -51,6 +55,7 @@ func _ready() -> void:
 	silhueta_escala = sprite.scale * fantasma.scale
 	silhueta_posicao = sprite.position * fantasma.scale
 	silhueta_offset = sprite.offset
+	montar_animacao(sprite.sprite_frames, sprite.animation)
 
 	# o que cada texto pode ocupar, antes de mexer na fonte
 	var area_nome = $nome.size
@@ -88,6 +93,49 @@ func _ready() -> void:
 	estava_travada = travada()
 	$trava.visible = estava_travada
 	arte_base = $arte.position
+
+# a parada do fantasma, ou a mais longa se a parada for um quadro só (geleia, cavaleiro, palhaço).
+# todos os quadros saem recortados no mesmo retângulo (o que algum deles usa), senão o fantasma muda de tamanho
+func montar_animacao(frames: SpriteFrames, anim: StringName) -> void:
+	if frames.get_frame_count(anim) < 2:
+		for nome in frames.get_animation_names():
+			if frames.get_frame_count(nome) > frames.get_frame_count(anim):
+				anim = nome
+	var imagens = {}
+	var usado = Rect2i()
+	for i in frames.get_frame_count(anim):
+		var textura = frames.get_frame_texture(anim, i)
+		var atlas = textura.atlas if textura is AtlasTexture else textura
+		if not imagens.has(atlas):
+			imagens[atlas] = atlas.get_image()
+		# sem imagem (headless não lê a textura de volta) fica o quadro inteiro
+		if imagens[atlas] == null or imagens[atlas].is_empty():
+			continue
+		var regiao = Rect2i(textura.region) if textura is AtlasTexture else Rect2i(Vector2i.ZERO, atlas.get_size())
+		var rect = imagens[atlas].get_region(regiao).get_used_rect()
+		usado = rect if not usado.has_area() else usado.merge(rect)
+	for i in frames.get_frame_count(anim):
+		var textura = frames.get_frame_texture(anim, i)
+		var recorte = AtlasTexture.new()
+		recorte.atlas = textura.atlas if textura is AtlasTexture else textura
+		var regiao = textura.region if textura is AtlasTexture else Rect2(Vector2.ZERO, textura.get_size())
+		recorte.region = Rect2(regiao.position + Vector2(usado.position), usado.size) if usado.has_area() else regiao
+		quadros.append(recorte)
+		duracoes.append(frames.get_frame_duration(anim, i) / frames.get_animation_speed(anim))
+
+# o quadro da animação depois de t segundos, em loop
+func quadro(t: float) -> Texture2D:
+	var total = 0.0
+	for d in duracoes:
+		total += d
+	if total <= 0.0:
+		return icone
+	t = fmod(t, total)
+	for i in quadros.size():
+		if t < duracoes[i]:
+			return quadros[i]
+		t -= duracoes[i]
+	return quadros[-1]
 
 # diminui a fonte até o texto caber na área
 func caber(label: Label, area: Vector2, minimo: int) -> void:

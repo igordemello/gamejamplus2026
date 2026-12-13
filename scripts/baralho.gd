@@ -137,8 +137,15 @@ func _process(delta: float) -> void:
 		var mouse = Vector2.ZERO
 		if carta == hover:
 			mouse = (carta.get_local_mouse_position() / carta.size * 2.0 - Vector2.ONE).clamp(-Vector2.ONE, Vector2.ONE)
-		var arte: Control = carta.get_node("arte")
+		var arte: TextureRect = carta.get_node("arte")
 		arte.position = arte.position.lerp(carta.arte_base + mouse * Vector2(12.0, 6.0), minf(dt * 12.0, 1.0))
+		# com o mouse em cima o fantasma da arte se mexe; saiu, volta pro ícone
+		if carta == hover:
+			arte.texture = carta.quadro(carta.tempo_animacao)
+			carta.tempo_animacao += dt
+		elif carta.tempo_animacao > 0.0:
+			carta.tempo_animacao = 0.0
+			arte.texture = carta.icone
 
 # o tempo desliza pra lento enquanto uma carta daqui está sendo arrastada, e volta ao soltar ou cancelar
 func atualizar_tempo() -> void:
