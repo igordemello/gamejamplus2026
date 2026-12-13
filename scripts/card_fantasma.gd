@@ -45,17 +45,18 @@ func _ready() -> void:
 	# o que cada texto pode ocupar, antes de mexer na fonte
 	var area_nome = $nome.size
 	var area_custo = $custo.size
+	var area_tipo = $tipo.size
 
 	$arte.texture = icone
 	# uma palavra por linha ("Geleia / Roxa")
 	$nome.text = fantasma.name.replace(" ", "\n")
 	caber($nome, area_nome, 32)
-	# faixa do tipo, na cor dele, logo abaixo do nome (de uma ou duas linhas; nunca em cima do custo)
+	# faixa do tipo, na cor dele, do canto de cima até o meio da carta (o nome fica embaixo)
 	$tipo.text = "%s - tier %d" % [Fantasma.NOME_TIPO[tipo], tier]
 	$tipo.get_theme_stylebox("normal").bg_color = Fantasma.COR_TIPO[tipo]
-	$tipo.position.y = maxf($tipo.position.y, $nome.position.y + $nome.get_minimum_size().y - 4.0)
-	# nome de duas linhas: a arte desce pra não bater na linha do tipo
-	$arte.offset_top = maxf($arte.offset_top, $tipo.position.y + $tipo.get_minimum_size().y)
+	caber($tipo, area_tipo, 18)
+	# nome de duas linhas: a arte desce pra não bater nele
+	$arte.offset_top = maxf($arte.offset_top, $nome.position.y + $nome.get_minimum_size().y)
 	$custo.text = str(custo)
 	caber($custo, area_custo, 40)
 	atualizar_restantes()
@@ -72,8 +73,8 @@ func _ready() -> void:
 
 	# carta travada: escura, com o cadeado e o que falta pra liberar
 	$trava/texto.text = "Libera com %d %s" % [mortes_para_liberar, "morte" if mortes_para_liberar == 1 else "mortes"]
-	# logo abaixo da linha do tipo, que a trava escurece mas não esconde
-	$trava/texto.position.y = $tipo.position.y + $tipo.get_minimum_size().y
+	# logo abaixo do nome, que a trava escurece mas não esconde
+	$trava/texto.position.y = $nome.position.y + $nome.get_minimum_size().y
 	estava_travada = travada()
 	$trava.visible = estava_travada
 

@@ -141,13 +141,13 @@ func rodar() -> void:
 	checar(medo_de.call(perto[0]) > antes_dentro, "interruptor assusta quem está no quarto2")
 	checar(medo_de.call(fora) == antes_fora, "interruptor do quarto2 não assusta a cozinha")
 
-	# 8) cartas: faixa do tipo na cor dele, visível no leque (~220 px de cima da carta) e fora da coluna do custo
+	# 8) cartas: faixa do tipo na cor dele, no canto de cima até o meio da carta, acima do nome
 	var cores = load("res://scripts/fantasma.gd").COR_TIPO
 	var faixas_ok = true
 	for carta in cards.get_children():
 		var faixa = carta.get_node("tipo")
-		faixas_ok = faixas_ok and faixa.get_theme_stylebox("normal").bg_color == cores[carta.tipo] and faixa.get_rect().end.y <= 220.0 and faixa.get_rect().end.x <= carta.get_node("custo").position.x
-	checar(faixas_ok, "faixa do tipo colorida e visível no leque em todas as cartas")
+		faixas_ok = faixas_ok and faixa.get_theme_stylebox("normal").bg_color == cores[carta.tipo] and faixa.get_rect().end.y <= carta.get_node("nome").position.y and faixa.get_rect().end.x <= carta.size.x / 2.0 and faixa.size.x >= carta.size.x / 2.0 - 10.0
+	checar(faixas_ok, "faixa do tipo colorida no canto de cima, acima do nome, em todas as cartas")
 
 	# 9) menu: Jogar abre a seleção de fases, cada fase aponta pra uma cena que existe, Voltar volta
 	var menu = load("res://scene/menu.tscn").instantiate()

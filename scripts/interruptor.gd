@@ -21,12 +21,14 @@ const TAMANHO = Vector2(18, 26)
 
 static var som_clique: AudioStreamWAV
 static var som_zumbido: AudioStreamWAV
+# degradê retangular: cheio no meio e sumindo na borda, esticado em cima do cômodo pro escuro e pro relâmpago
+static var sombra: GradientTexture2D
 
 var segurando: bool = false
 var tempo: float = 0.0
 var tempo_susto: float = 0.0
 var primeiro_susto: bool = false
-# o cômodo apagado (0 a 1) e o relâmpago branco de cada susto, desenhados por cima do cômodo
+# o cômodo apagado (0 a 1) e o relâmpago branco de cada susto
 var escuro: float = 0.0
 var clarao: float = 0.0
 var realce: float = 0.0
@@ -34,7 +36,8 @@ var realce: float = 0.0
 var amasso: float = 0.0
 # [posição, velocidade, vida]
 var faiscas: Array = []
-var contorno: PackedVector2Array
+# onde o degradê é desenhado: o cômodo com folga, pra parede ficar no meio do sumiço
+var area: Rect2
 var estalo: AudioStreamPlayer
 var zumbido: AudioStreamPlayer
 
@@ -54,6 +57,21 @@ func _ready() -> void:
 	zumbido.stream = som_zumbido
 	zumbido.volume_db = -24.0
 	add_child(zumbido)
+	var pontos = comodo.navigation_polygon.get_outline(0)
+	area = Rect2(comodo.to_global(pontos[0]), Vector2.ZERO)
+	for ponto in pontos:
+		area = area.expand(comodo.to_global(ponto))
+	area = Rect2(area.get_center() - area.size / 1.7, area.size / 0.85)
+	if sombra == null:
+		var degrade = Gradient.new()
+		degrade.offsets = [0.0, 0.6, 1.0]
+		degrade.colors = [Color.WHITE, Color.WHITE, Color(1, 1, 1, 0)]
+		degrade.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC
+		sombra = GradientTexture2D.new()
+		sombra.gradient = degrade
+		sombra.fill = GradientTexture2D.FILL_SQUARE
+		sombra.fill_from = Vector2(0.5, 0.5)
+		sombra.fill_to = Vector2(1.0, 0.5)
 
 func _process(delta: float) -> void:
 	var real = minf(delta / maxf(Engine.time_scale, 0.01), 0.05)
@@ -152,13 +170,11 @@ func soltar_faisca(forca: float) -> void:
 func _draw() -> void:
 	# o cômodo apagado, por cima de quem está lá (os medidores ficam acima, então brilham no escuro).
 	# o relâmpago acende tudo de uma vez: some o escuro e passa um branco rápido
-	if escuro > 0.01 or clarao > 0.01:
-		if contorno.is_empty():
-			for ponto in comodo.navigation_polygon.get_outline(0):
-				contorno.append(to_local(comodo.to_global(ponto)))
-		draw_colored_polygon(contorno, Color(0.02, 0.0, 0.06, escuro * (1.0 - clarao) * 0.82))
-		if clarao > 0.01:
-			draw_colored_polygon(contorno, Color(1, 1, 1, clarao * clarao * 0.35))
+	var onde = Rect2(to_local(area.position), area.size)
+	if escuro > 0.01:
+		draw_texture_rect(sombra, onde, false, Color(0.02, 0.0, 0.06, escuro * (1.0 - clarao) * 0.85))
+	if clarao > 0.01:
+		draw_texture_rect(sombra, onde, false, Color(1, 1, 1, clarao * clarao * 0.35))
 
 	for f in faiscas:
 		draw_line(f[0], f[0] - f[1] * 0.04, Color(1, 0.95, 0.6, f[2]), 2.0)
