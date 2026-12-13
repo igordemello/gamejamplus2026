@@ -44,7 +44,8 @@ const CONTRA = {
 }
 
 @export var custo: int = 5
-@export var tier: int = 1
+# raridade: o jogo só tem tier 1 a 3 (a carta tem um fundo pra cada)
+@export_range(1, 3) var tier: int = 1
 @export var tipo: Tipo = Tipo.Aparicao
 # quantas vezes dá pra comprar esse fantasma na loja
 @export var usos: int = 5

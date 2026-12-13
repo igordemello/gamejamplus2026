@@ -86,6 +86,8 @@ func escolher(nova: Control) -> void:
 		arte.pivot_offset = arte.size / 2.0
 		arte.scale = Vector2(1.25, 0.8)
 		create_tween().set_ignore_time_scale().tween_property(arte, "scale", Vector2.ONE, 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		# e o ícone do custo pula junto
+		nova.pulo_icone = 1.0
 
 func sob_mouse(carta: Control, pos: Vector2) -> bool:
 	var local = carta.get_global_transform().affine_inverse() * pos
@@ -146,6 +148,7 @@ func _process(delta: float) -> void:
 		elif carta.tempo_animacao > 0.0:
 			carta.tempo_animacao = 0.0
 			arte.texture = carta.icone
+		carta.animar_icone(dt, carta == hover)
 
 # o tempo desliza pra lento enquanto uma carta daqui está sendo arrastada, e volta ao soltar ou cancelar
 func atualizar_tempo() -> void:

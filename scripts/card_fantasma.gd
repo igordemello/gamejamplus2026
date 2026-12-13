@@ -38,6 +38,10 @@ var podia = null
 var quadros: Array[Texture2D] = []
 var duracoes: Array[float] = []
 var tempo_animacao: float = 0.0
+# o ícone do susto do lado do custo: onde ele fica parado, a escala do editor e o pulo de quando o mouse chega (1 a 0)
+var icone_base: Vector2
+var icone_escala: Vector2
+var pulo_icone: float = 0.0
 
 func _ready() -> void:
 	var fantasma: Fantasma = cena.instantiate()
@@ -50,6 +54,9 @@ func _ready() -> void:
 	mortes_para_liberar = fantasma.mortes_para_liberar
 	tipo = fantasma.tipo
 	tier = fantasma.tier
+	# o fundo da raridade: um nó por tier, cada um com o seu shader
+	for i in range(1, 4):
+		get_node("fundo_tier%d" % i).visible = i == tier
 	var sprite: AnimatedSprite2D = fantasma.get_node("AnimatedSprite2D")
 	silhueta = sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
 	silhueta_escala = sprite.scale * fantasma.scale
@@ -66,14 +73,26 @@ func _ready() -> void:
 	# uma palavra por linha ("Geleia / Roxa")
 	$nome.text = fantasma.name.replace(" ", "\n")
 	caber($nome, area_nome, 32)
-	# faixa do tipo, na cor dele, do canto de cima até o meio da carta (o nome fica embaixo)
-	$tipo.text = "%s - tier %d" % [Fantasma.NOME_TIPO[tipo], tier]
+	# faixa do tipo, na cor dele, no canto de cima (o nome fica embaixo), do tamanho do texto
+	$tipo.text = Fantasma.NOME_TIPO[tipo]
 	$tipo.get_theme_stylebox("normal").bg_color = Fantasma.COR_TIPO[tipo]
 	caber($tipo, area_tipo, 18)
+	$tipo.size = $tipo.get_minimum_size()
 	# nome de duas linhas: a arte desce pra não bater nele
 	$arte.offset_top = maxf($arte.offset_top, $nome.position.y + $nome.get_minimum_size().y)
+	# o ícone do susto fica onde está no editor, que é do lado do "0" da cena; o número é alinhado
+	# à direita, então com 2 dígitos ele anda pra esquerda o tanto que o número cresceu
+	var largura_zero = $custo.get_minimum_size().x
 	$custo.text = str(custo)
 	caber($custo, area_custo, 40)
+	var icone_custo: Control = $icone_custo
+	icone_custo.position.x -= $custo.get_minimum_size().x - largura_zero
+	# pivô no pé pra balançar e esticar, compensando pro desenho não sair do lugar
+	var pivo = Vector2(icone_custo.size.x / 2.0, icone_custo.size.y)
+	icone_escala = icone_custo.scale
+	icone_custo.position += (icone_custo.pivot_offset - pivo) * (Vector2.ONE - icone_escala)
+	icone_custo.pivot_offset = pivo
+	icone_base = icone_custo.position
 	atualizar_restantes()
 	var textos = rodape()
 	$rodape1.text = textos[0]
@@ -195,8 +214,9 @@ func travada() -> bool:
 func _process(_delta: float) -> void:
 	var trancada = travada()
 	disabled = trancada or GameManager.sustos < custo or restantes <= 0
-	# a travada não fica transparente (o escuro por cima já avisa e não deixa ver as outras cartas)
-	modulate.a = 0.45 if disabled and not trancada else 1.0
+	# sem sustos ou sem usos a carta escurece (a travada já tem o escuro por cima);
+	# transparente não, senão aparecem as outras cartas do leque por trás
+	modulate = Color(0.45, 0.45, 0.45) if disabled and not trancada else Color.WHITE
 	if trancada != estava_travada:
 		$trava.visible = trancada
 		if not trancada:
@@ -208,6 +228,29 @@ func _process(_delta: float) -> void:
 		vel_escala += 0.3
 		piscar()
 	podia = not disabled
+
+# o ícone do susto com o mouse em cima: flutua devagar, balança e estica de leve; sem dinheiro,
+# treme um pouquinho; ao chegar o mouse, dá um pulinho. tudo a partir da posição e da escala do editor
+func animar_icone(dt: float, em_cima: bool) -> void:
+	var icone_custo: Control = $icone_custo
+	pulo_icone = move_toward(pulo_icone, 0.0, dt * 3.0)
+	if not em_cima:
+		var volta = minf(dt * 12.0, 1.0)
+		icone_custo.position = icone_custo.position.lerp(icone_base, volta)
+		icone_custo.rotation = lerpf(icone_custo.rotation, 0.0, volta)
+		icone_custo.scale = icone_custo.scale.lerp(icone_escala, volta)
+		return
+	var t = tempo_animacao
+	var pop = 1.0 + 0.25 * pulo_icone * cos((1.0 - pulo_icone) * 14.0)
+	if disabled:
+		icone_custo.position = icone_base + Vector2(sin(t * 50.0) * 0.6, 0.0)
+		icone_custo.rotation = sin(t * 37.0) * 0.03
+		icone_custo.scale = icone_escala * pop
+	else:
+		var altura = 0.5 - 0.5 * cos(t * 3.0)
+		icone_custo.position = icone_base + Vector2(0.0, -altura * 3.0)
+		icone_custo.rotation = sin(t * 2.0) * 0.07
+		icone_custo.scale = icone_escala * Vector2(1.0 - altura * 0.05, 1.0 + altura * 0.05) * pop
 
 func preparar_brilho() -> void:
 	if $brilho.material == null:
