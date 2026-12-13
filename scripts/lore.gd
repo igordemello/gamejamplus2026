@@ -16,6 +16,7 @@ const MARGEM_TELA = 40.0
 @onready var nome: Label = %nome
 @onready var lbl_medo: Label = %lbl_medo
 @onready var medo: Control = %medo
+@onready var lbl_sanidade: Label = %lbl_sanidade
 @onready var arvore: VBoxContainer = %arvore
 @onready var area_jogo = $"../UI_main/area_jogo"
 
@@ -198,6 +199,8 @@ func _process(_delta: float) -> void:
 		fechar(false)
 	elif npc.nivel_medo != nivel_mostrado:
 		atualizar(true)
+	if is_instance_valid(npc):
+		lbl_sanidade.text = "Sanidade %d" % roundi(npc.sanidade)
 
 func posicionar() -> void:
 	var tela = get_viewport().get_visible_rect().size
@@ -219,7 +222,7 @@ func atualizar(acender: bool) -> void:
 	var antes = nivel_mostrado
 	nivel_mostrado = npc.nivel_medo
 	var tipos = npc.tipos_por_categoria()
-	lbl_medo.text = "Nível de medo %d" % nivel_mostrado
+	lbl_medo.text = "Nível de medo %d - %s" % [nivel_mostrado, Npc.NOME_NIVEL[nivel_mostrado]]
 	medo.queue_redraw()
 	for i in nos.size():
 		var no = nos[i]

@@ -13,7 +13,7 @@ const TAMANHO = Vector2(18, 26)
 @export var tipo_susto: String = "luz"
 @export var pontos_susto: int = 15
 # igual ao levitável: a partir desse nível quase não faz efeito
-@export var nivel_fraco: int = 2
+@export var nivel_fraco: int = 3
 @export var pontos_susto_fraco: int = 3
 @export var intervalo_susto: float = 1.0
 # segundos segurando até o pisca-pisca chegar no máximo

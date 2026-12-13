@@ -31,7 +31,7 @@ func rodar() -> void:
 	var vaso_seta = house.tutorial.alvo
 	var na_tela = (vaso_seta.global_position - cam.position) * cam.zoom.x
 	checar(cam.zoom_alvo >= cam.zoom_aproximar and cam.position.distance_to(cam.limitar(vaso_seta.global_position, cam.zoom.x)) < 20.0, "câmera foi até o vaso do tutorial (%s, vaso a %s do meio da tela)" % [vaso_seta.name, na_tela])
-	checar("nível 3 (3 dos 5 quadradinhos" in house.tutorial.passos[7].texto, "texto do infarto fala de nível e dos 5 quadradinhos")
+	checar(house.tutorial.passos.any(func(p): return "nível 4 (4 dos 5 quadradinhos" in p.texto), "texto do infarto fala de nível e dos 5 quadradinhos")
 	house.tutorial.terminar()
 	await esperar(10)
 	var area = house.ui.get_node("area_jogo")
@@ -107,7 +107,8 @@ func rodar() -> void:
 	var barras = [no_corredor.barra_susto + no_corredor.nivel_medo * 100, no_escritorio.barra_susto + no_escritorio.nivel_medo * 100]
 	vaso.aplicar_susto()
 	checar(no_corredor.barra_susto + no_corredor.nivel_medo * 100 > barras[0], "vaso do corredor assusta quem está no corredor dele")
-	checar(no_escritorio.barra_susto + no_escritorio.nivel_medo * 100 == barras[1], "vaso do corredor não assusta o escritório")
+	# o medo cai sozinho: "não assustou" é não ter subido
+	checar(no_escritorio.barra_susto + no_escritorio.nivel_medo * 100 <= barras[1], "vaso do corredor não assusta o escritório")
 
 	# 4) diabrete no canto do quarto2 com gente descansando no meio: vai num objeto que pega eles
 	for n in get_nodes_in_group("npc"):
@@ -139,7 +140,7 @@ func rodar() -> void:
 	interruptor.desligar()
 	checar(apagou, "interruptor apaga a luz do quarto2")
 	checar(medo_de.call(perto[0]) > antes_dentro, "interruptor assusta quem está no quarto2")
-	checar(medo_de.call(fora) == antes_fora, "interruptor do quarto2 não assusta a cozinha")
+	checar(medo_de.call(fora) <= antes_fora, "interruptor do quarto2 não assusta a cozinha")
 
 	# 8) cartas: faixa do tipo na cor dele, no canto de cima até o meio da carta, acima do nome
 	var cores = load("res://scripts/fantasma.gd").COR_TIPO

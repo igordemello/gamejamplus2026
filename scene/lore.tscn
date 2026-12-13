@@ -66,6 +66,13 @@ layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
+[node name="lbl_sanidade" type="Label" parent="painel/margem/coluna/topo/textos"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.84, 0.76, 1)
+theme_override_font_sizes/font_size = 26
+text = "Sanidade 100"
+
 [node name="fechar" type="Button" parent="painel/margem/coluna/topo"]
 unique_name_in_owner = true
 layout_mode = 2

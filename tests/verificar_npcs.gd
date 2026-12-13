@@ -34,18 +34,22 @@ func verificar_fraqueza(npc) -> void:
 		exigir(npc.categoria(fantasma.tipo) == ordem.find(tipo), "Categoria errada: %s / %s" % [nome, cena])
 		fantasma.free()
 
-# medo da ação vezes a categoria: 40 de um fantasma não eficaz dá 20, da fraqueza dá 60
+# medo da ação vezes a categoria (sem sanidade): 40 de um fantasma não eficaz dá 20, da fraqueza dá 60
 func verificar_medo(npc) -> void:
 	var tipos = load("res://scripts/fantasma.gd").Tipo
 	for cena in FANTASMAS:
 		var fantasma = load("res://scene/%s.tscn" % cena).instantiate()
-		npc.nivel_medo = 0
+		# sem sanidade (o escudo some) e sem repetição: só a categoria muda o medo
+		npc.nivel_medo = 1
 		npc.barra_susto = 0.0
+		npc.sanidade = 0.0
+		npc.repeticoes.clear()
 		npc.tomar_susto("teste", 40, fantasma)
 		var esperado = 40.0 * [1.5, 1.25, 1.0, 0.5][npc.categoria(fantasma.tipo)]
 		exigir(is_equal_approx(npc.barra_susto, esperado), "Medo errado: %s / %s (%.1f)" % [npc.dados_lore().nome, cena, npc.barra_susto])
 		fantasma.free()
 	npc.barra_susto = 0.0
+	npc.sanidade = npc.sanidade_maxima
 
 func verificar() -> void:
 	await process_frame

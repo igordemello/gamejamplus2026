@@ -11,8 +11,10 @@ const CATEGORIAS = ["Fraqueza", "Eficaz", "Neutro", "Não eficaz"]
 const MEDO_CATEGORIA = [1.5, 1.25, 1.0, 0.5]
 # nível de medo que revela cada categoria na ficha: o não eficaz no 1 ... a fraqueza no 4
 const NIVEL_CATEGORIA = [4, 3, 2, 1]
-# a partir desse nível de medo, qualquer fantasma do tipo da fraqueza mata do coração
-const NIVEL_INFARTO = 3
+# o nome de cada nível de medo (começa no 1). no 4 o fantasma da fraqueza que encher o medo mata do coração,
+# no 5 ele foge (e encher o medo de novo com a fraqueza também mata)
+const NOME_NIVEL = ["", "Normal", "Inquieto", "Assustado", "Insano", "Fugindo"]
+const NIVEL_INFARTO = 4
 
 @export var house: House
 # animações desse npc (gotica.tres, cheerleader.tres...), precisa ter "andar" desenhada virada pra direita
@@ -69,7 +71,7 @@ var fraqueza: int = 0
 @export var bonus_infarto: int = 2
 # os pontos de susto são divididos por isso (o policial tem 1,5)
 @export var resistencia: float = 1.0
-# chamado quando as mortes chegam no limite: azulado, com sirene; infarta com um Espectro
+# chamado quando as mortes chegam no limite: azulado, com sirene; não foge, só infarta (fraqueza Espectro)
 @export var policial: bool = false
 # um dos marcados pra morrer (objetivo): caveira vermelha em cima da cabeça
 var marcado: bool = false
@@ -89,12 +91,34 @@ var tempo_respiracao: float = randf() * TAU
 
 var navigation_ready: bool = false
 
-@export var nivel_medo: int = 0
+@export var nivel_medo: int = 1
 @export_range(0.0, 100.0) var barra_susto: float = 0.0
+
+# sanidade: o escudo contra os fantasmas. cheia, só (1 - escudo) do medo entra; toda ação de fantasma
+# também tira sanidade (Fantasma.SANIDADE_POR_TIER: tier baixo tira mais) e ela nunca volta
+@export var sanidade_maxima: float = 100.0
+@export_range(0.0, 1.0) var escudo: float = 0.5
+var sanidade: float = 100.0
+# o medo cai sozinho, por segundo com a sanidade cheia (sem sanidade, não cai)
+@export var queda_medo: float = 2.0
+# a mesma ação de novo no mesmo npc rende isso vezes a cada repetição; cada repetição é esquecida nesse tempo
+@export var perda_repeticao: float = 0.5
+@export var tempo_esquecer: float = 8.0
+# ação -> [repetições, quando foi], em tempo de jogo
+var repeticoes: Dictionary = {}
+var tempo_jogo: float = 0.0
+# fugindo (nível 5) ele leva muito mais medo
+@export var medo_fugindo: float = 2.0
+# do nível 2 em diante passa medo por segundo pra quem está perto; assustado (3 em diante), mais
+@export var medo_passivo: float = 1.0
+@export var medo_passivo_assustado: float = 2.0
+@export var raio_passivo: float = 120.0
+var tempo_fofoca: float = 3.0
 
 enum Estado {
 	Normal,
 	Assustado,
+	Insano,
 	Infarta,
 	Foge
 }
@@ -138,6 +162,7 @@ func _ready() -> void:
 	# topo do quadro do desenho; o medidor de medo e a caveira de marcado ficam em cima dele
 	topo_desenho = sprite.position.y + (sprite.offset.y - sprite.sprite_frames.get_frame_texture("andar", 0).get_height() / 2.0) * escala_sprite.y
 	fraqueza = Fantasma.Tipo[sprite.sprite_frames.get_meta("fraqueza")]
+	sanidade = sanidade_maxima
 	if policial:
 		add_to_group("policial")
 		cor_sprite = Color(0.55, 0.7, 1.3)
@@ -198,7 +223,7 @@ func _process(delta: float) -> void:
 
 	# a barra enche e esvazia suave; o medidor aparece quando tem algum medo
 	barra_mostrada = lerpf(barra_mostrada, barra_susto, minf(12.0 * delta, 1.0))
-	alfa_medidor = move_toward(alfa_medidor, 1.0 if barra_susto > 0.0 or nivel_medo > 0 else 0.0, 4.0 * delta)
+	alfa_medidor = move_toward(alfa_medidor, 1.0 if barra_susto > 0.0 or nivel_medo > 1 or sanidade < sanidade_maxima else 0.0, 4.0 * delta)
 	medidor.scale = medidor.scale.lerp(Vector2.ONE, minf(10.0 * delta, 1.0))
 	medidor.queue_redraw()
 
@@ -227,6 +252,11 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if not navigation_ready or current_estado == Estado.Infarta:
 		return
+	tempo_jogo += delta
+	# o medo cai sozinho, mais devagar quanto menos sanidade sobrou
+	barra_susto = maxf(barra_susto - queda_medo * sanidade / sanidade_maxima * delta, 0.0)
+	if nivel_medo >= 2 and current_estado != Estado.Foge:
+		espalhar_medo(delta)
 
 	# STUN / CORRENDO
 	if tempo_stun > 0.0:
@@ -368,7 +398,7 @@ func escolher_atividade(outro_comodo: bool = false) -> void:
 # quanto ele quer ir pra esse ponto
 func peso_do_ponto(p) -> float:
 	var peso = 1.0
-	if current_estado == Estado.Assustado:
+	if assustado():
 		# assustado não quer saber de dançar: quer ficar perto de gente
 		peso = {"dançar": 0.2, "conversar": 4.0}.get(p.atividade, 1.0)
 	elif p.atividade == preferencia:
@@ -452,68 +482,107 @@ func get_random_point_in_region(region: NavigationRegion2D) -> Vector2:
 
 	return region.global_position
 
-# fantasma = quem assustou (null no objeto levitável e no interruptor). o tipo dele contra a fraqueza muda o medo,
-# e a partir de NIVEL_INFARTO um susto de qualquer fantasma do tipo da fraqueza faz ele infartar na hora
+# fantasma = quem assustou (null no objeto levitável e no interruptor, que não passam pela sanidade).
+# susto de fantasma: o tipo contra a fraqueza, a sanidade (escudo) e a repetição da mesma ação mudam o medo,
+# e a sanidade cai junto (só o medo sente a repetição)
 func tomar_susto(susto: String, pontosDeSusto: int, fantasma: Fantasma = null) -> void:
 	if current_estado == Estado.Infarta:
 		return
 	if pontosDeSusto <= 0:
 		return
 
-	var multiplicador_nivel = 1.0 / (
-		1.0 + nivel_medo * reducao_por_nivel
-	)
-
+	# quanto mais alto o nível, mais difícil passar pro próximo
+	var multiplicador_nivel = 1.0 / (1.0 + (nivel_medo - 1) * reducao_por_nivel)
 	var pontos_recebidos = pontosDeSusto * multiplicador_nivel * house.intensidade_susto(global_position) / resistencia
 	if fantasma:
 		pontos_recebidos *= MEDO_CATEGORIA[categoria(fantasma.tipo)]
+		pontos_recebidos *= 1.0 - escudo * sanidade / sanidade_maxima
+		pontos_recebidos *= cansaco(susto)
+		sanidade = maxf(sanidade - pontosDeSusto * Fantasma.SANIDADE_POR_TIER.get(fantasma.tier, 0.3) / resistencia, 0.0)
+	if nivel_medo >= 5:
+		pontos_recebidos *= medo_fugindo
 
 	pular_de_susto()
 	house.registrar_susto(global_position)
+	somar_medo(pontos_recebidos, fantasma)
 
-	if nivel_medo >= NIVEL_INFARTO and nivel_medo < 5 and mata_do_coracao(fantasma):
+# quanto a mesma ação ainda rende nele: perda_repeticao a cada vez, e cada vez é esquecida em tempo_esquecer
+func cansaco(susto: String) -> float:
+	var vezes = 0.0
+	if repeticoes.has(susto):
+		vezes = maxf(repeticoes[susto][0] - (tempo_jogo - repeticoes[susto][1]) / tempo_esquecer, 0.0)
+	repeticoes[susto] = [vezes + 1.0, tempo_jogo]
+	return pow(perda_repeticao, vezes)
+
+# enche a barra; cheia, sobe de nível. do 4 pro 5 o fantasma da fraqueza mata do coração em vez de fazer fugir,
+# e no 5 (fugindo) encher de novo com a fraqueza também mata. sem fantasma (objetos, medo passivo) ninguém foge
+func somar_medo(pontos: float, fantasma: Fantasma = null) -> void:
+	if current_estado == Estado.Infarta:
+		return
+	barra_susto = minf(barra_susto + pontos, 100.0)
+	if barra_susto < 100.0:
+		return
+	if nivel_medo >= NIVEL_INFARTO and mata_do_coracao(fantasma):
 		infartar()
 		return
+	if nivel_medo >= 5:
+		return
+	# o policial e quem está atraído também não fogem: só saem infartados
+	if nivel_medo == 4 and (fantasma == null or policial or atraido):
+		barra_susto = 99.0
+		return
+	subir_nivel()
 
-	barra_susto = minf(barra_susto + pontos_recebidos, 100.0)
-	# o objeto levitável não expulsa ninguém: o último nível sempre vem de um fantasma.
-	# o policial não foge de jeito nenhum: só sai infartado
-	if (fantasma == null or policial or atraido) and nivel_medo == 4:
-		barra_susto = minf(barra_susto, 99.0)
-
-	var subiu = barra_susto >= 100.0
-	if subiu:
-		barra_susto = 0.0
-		nivel_medo += 1
-		GameManager.sustos += 1
-		house.pontuar("susto")
-		# o +1 sai da cabeça e voa até o contador
-		house.ui.voar_susto(get_global_transform_with_canvas() * Vector2(0, -144))
-		mostrar_exclamacao("!!")
-		if nivel_medo < 5:
-			GameManager.som.gritar()
-		Onomatopeia.soltar("SOCORRO!" if nivel_medo >= 5 else ["AAAH!", "EEEK!", "AI AI AI!", "SOCORRO!"].pick_random(),
-			global_position + Vector2(randf_range(-40.0, 40.0), -219.0), Color(1, 0.95, 0.6), 4.0 if nivel_medo >= 5 else 3.0)
-		# peso: tela treme, câmera dá um tranco e o jogo congela um instante (mais forte quando ele foge)
-		var foge = nivel_medo >= 5
-		house.camera.tremer(7.0 if foge else 3.0)
-		house.camera.chutar(0.07 if foge else 0.03)
-		GameManager.hitstop(0.15 if foge else 0.06)
-		house.pos.chutar(5.0 if foge else 2.5)
-		house.piscar_luzes(global_position, 0.6 if foge else 0.3)
-		# quem já está fugindo (amanheceu) continua fugindo, mesmo subindo de nível
-		if current_estado == Estado.Foge:
-			pass
-		elif nivel_medo == 1 or nivel_medo == 2:
-			current_estado = Estado.Normal
-		elif nivel_medo == 3 or nivel_medo == 4:
-			current_estado = Estado.Assustado
-		elif nivel_medo >= 5:
-			fugir() # ou foge, vou implementar a lógica disso aqui depois
-
+func subir_nivel() -> void:
+	barra_susto = 0.0
+	nivel_medo += 1
+	GameManager.sustos += 1
+	house.pontuar("susto")
+	# o +1 sai da cabeça e voa até o contador
+	house.ui.voar_susto(get_global_transform_with_canvas() * Vector2(0, -144))
+	mostrar_exclamacao("!!")
+	var foge = nivel_medo >= 5
+	if not foge:
+		GameManager.som.gritar()
+	var texto = "SOCORRO!" if foge else ("PIROU!" if nivel_medo == 4 else ["AAAH!", "EEEK!", "AI AI AI!", "SOCORRO!"].pick_random())
+	Onomatopeia.soltar(texto, global_position + Vector2(randf_range(-40.0, 40.0), -219.0), Color(1, 0.95, 0.6), 4.0 if foge else 3.0)
+	# peso: tela treme, câmera dá um tranco e o jogo congela um instante (mais forte quando ele foge)
+	house.camera.tremer(7.0 if foge else 3.0)
+	house.camera.chutar(0.07 if foge else 0.03)
+	GameManager.hitstop(0.15 if foge else 0.06)
+	house.pos.chutar(5.0 if foge else 2.5)
+	house.piscar_luzes(global_position, 0.6 if foge else 0.3)
+	# quem já está fugindo (amanheceu) continua fugindo, mesmo subindo de nível
+	if current_estado == Estado.Foge:
+		pass
+	elif nivel_medo == 2:
+		current_estado = Estado.Normal
+	elif nivel_medo == 3:
+		current_estado = Estado.Assustado
+	elif nivel_medo == 4:
+		current_estado = Estado.Insano
+	else:
+		fugir()
 	# só foge do cômodo quando o medo sobe de nível
-	if subiu:
-		fugir_do_comodo()
+	fugir_do_comodo()
+
+func assustado() -> bool:
+	return current_estado == Estado.Assustado or current_estado == Estado.Insano
+
+# do nível 2 em diante ele comenta o que viu com quem está perto: passa um medinho sem fantasma (não tira
+# sanidade e não faz ninguém fugir), mais forte quando ele já está assustado
+func espalhar_medo(delta: float) -> void:
+	var por_segundo = medo_passivo if nivel_medo == 2 else medo_passivo_assustado
+	var contou = false
+	for outro in get_tree().get_nodes_in_group("npc"):
+		if outro != self and global_position.distance_to(outro.global_position) < raio_passivo:
+			outro.somar_medo(por_segundo * delta)
+			contou = true
+	tempo_fofoca -= delta
+	if contou and tempo_fofoca <= 0.0:
+		tempo_fofoca = randf_range(5.0, 9.0)
+		Onomatopeia.soltar(["PSST!", "VOCE VIU?", "TEM ALGO AQUI!", "OUVIU ISSO?"].pick_random(),
+			global_position + Vector2(0, -200), PAPEL, 2.0)
 
 
 # o mouse está em cima do desenho: o retângulo do quadro, já com escala, respiração e flip
@@ -582,7 +651,7 @@ func mostrar_exclamacao(texto: String) -> void:
 	tween_exclamacao.tween_interval(0.35)
 	tween_exclamacao.tween_property(exclamacao, "modulate:a", 0.0, 0.2)
 
-# barra de medo com os 5 níveis em quadradinhos em cima
+# barra de medo com os 5 níveis em quadradinhos em cima e a sanidade embaixo
 func _desenhar_medidor() -> void:
 	if alfa_medidor <= 0.01:
 		return
@@ -601,11 +670,16 @@ func _desenhar_medidor() -> void:
 		var nivel = Rect2(-largura / 2.0 + i * passo, -12, 9, 7)
 		medidor.draw_rect(nivel.grow(1.5), Color(0, 0, 0, a))
 		medidor.draw_rect(nivel, Color(1, 1, 1, a) if i < nivel_medo else Color(0.25, 0.25, 0.25, a))
+	# a sanidade numa barrinha fina embaixo: o escudo que segura o medo
+	var escudo_rect = Rect2(-largura / 2.0, 12, largura, 3)
+	medidor.draw_rect(escudo_rect.grow(1.5), Color(0, 0, 0, a))
+	medidor.draw_rect(escudo_rect, Color(0.25, 0.25, 0.25, a))
+	medidor.draw_rect(Rect2(escudo_rect.position, Vector2(largura * sanidade / sanidade_maxima, 3)), Color(PAPEL, a))
 
 # o peito sobe e desce esticando o desenho pra cima (o pivô do sprite fica nos pés).
 # cresce sempre em pixel inteiro de tela: escala quebrada em pixel art fica piscando
 func respirar(delta: float) -> void:
-	var velocidade = velocidade_ofegante if current_estado == Estado.Assustado else velocidade_respiracao
+	var velocidade = velocidade_ofegante if assustado() else velocidade_respiracao
 	tempo_respiracao += delta * velocidade
 	var pixels = roundf((sin(tempo_respiracao) + 1.0) / 2.0 * pixels_respiracao)
 	var altura = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame).get_height()
@@ -635,11 +709,13 @@ func soltar_atracao() -> void:
 	atraido = false
 	escolher_atividade()
 
-# o medo volta a zero (fim do tutorial). quem já está fugindo ou infartando segue o que estava fazendo
+# o medo volta pro começo e a sanidade enche (fim do tutorial). quem já está fugindo ou infartando segue
 func zerar_medo() -> void:
-	nivel_medo = 0
+	nivel_medo = 1
 	barra_susto = 0.0
-	if current_estado == Estado.Assustado:
+	sanidade = sanidade_maxima
+	repeticoes.clear()
+	if assustado():
 		current_estado = Estado.Normal
 
 func processar_atraido(delta: float) -> void:

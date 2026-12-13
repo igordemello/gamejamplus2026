@@ -32,6 +32,9 @@ const COR_TIPO = {
 	Tipo.Demonio: Color(0.6, 0.18, 0.15)
 }
 
+# quanto da sanidade do npc cada susto tira, em relação ao medo da ação: tier baixo quebra o escudo, tier alto assusta
+const SANIDADE_POR_TIER = {1: 0.6, 2: 0.35, 3: 0.15}
+
 # tabela de eficácia: pra cada fraqueza de npc, os outros três tipos na ordem eficaz, neutro, não eficaz
 const CONTRA = {
 	Tipo.Demonio: [Tipo.Poltergeist, Tipo.Aparicao, Tipo.Espectro],

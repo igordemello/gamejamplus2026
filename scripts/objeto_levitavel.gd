@@ -20,7 +20,7 @@ var primeiro_susto: bool = false
 @export var tipo_susto: String = "objeto"
 @export var pontos_susto: int = 15
 # a partir desse nível de medo o objeto quase não faz efeito: quem termina o serviço são os fantasmas
-@export var nivel_fraco: int = 2
+@export var nivel_fraco: int = 3
 @export var pontos_susto_fraco: int = 3
 @export var intervalo_susto: float = 1.0
 # fora de cômodo (no corredor): assusta quem estiver dentro desse polígono, em vez do cômodo mais perto
