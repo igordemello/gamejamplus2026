@@ -130,7 +130,7 @@ func usar(npc: Npc, onde: Vector2) -> bool:
 	npc.atrair(lugar, tempo_preso)
 	restante = recarga
 	var marca = MARCA.new()
-	marca.npc = npc
+	marca.alvo = npc
 	marca.lugar = lugar
 	marca.duracao = tempo_preso
 	house.efeitos_chao.add_child(marca)

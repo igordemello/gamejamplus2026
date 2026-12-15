@@ -2,10 +2,18 @@
 
 [ext_resource type="PackedScene" uid="uid://bvro6fjibueab" path="res://scene/npc.tscn" id="1_npc"]
 [ext_resource type="SpriteFrames" path="res://assets/npc/policial.tres" id="2_visual"]
+[ext_resource type="Script" path="res://scripts/policial.gd" id="3_script"]
 
 [node name="policial" instance=ExtResource("1_npc")]
 collision_layer = 2
+script = ExtResource("3_script")
 visual = ExtResource("2_visual")
 nome_tipo = "Policial"
 resistencia = 2.0
-policial = true
+cor_aura = Color(0.35, 0.55, 1, 1)
+recarga = 50.0
+alcance = 60.0
+preparo = 0.7
+letreiro = "POLÍCIA!"
+grito_chegada = "UIU UIU"
+cores_chegada = Array[Color]([Color(1, 0.15, 0.15, 1), Color(0.2, 0.4, 1, 1)])

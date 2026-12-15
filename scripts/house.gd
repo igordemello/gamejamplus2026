@@ -27,13 +27,12 @@ var regionsHouse: Array[NavigationRegion2D] = []
 @export var cor_festa: Color = Color(0.42, 0.38, 0.6)
 @export var cor_vazia: Color = Color(0.3, 0.16, 0.22)
 
-# quantos infartos até chamarem a polícia
-@export var limite_mortes: int = 3
-@export var cena_policial: PackedScene
+# com quantos infartos cada inimigo chega pela porta (policial, padre, cientista)
+@export var inimigos: Dictionary[int, PackedScene] = {}
 # em segundos de partida: quando acaba amanhece, e quem ainda está na festa vai embora
 @export var tempo_limite: float = 1080.0
-# só sobrou o policial, que não foge: amanhece logo, senão a partida fica parada esperando o relógio
-@export var tempo_so_policial: float = 90.0
+# só sobraram inimigos, que não fogem: amanhece logo, senão a partida fica parada esperando o relógio
+@export var tempo_so_inimigos: float = 90.0
 # dois (npc ou fantasma) em cima um do outro por esse tempo: um deles muda de rumo
 @export var tempo_sobreposicao: float = 20.0
 @export var distancia_sobreposicao: float = 40.0
@@ -52,6 +51,8 @@ var objetivo_marcados: bool = false
 var objetivo_comodos: bool = false
 var objetivo_policial: bool = false
 var policia_chamada: bool = false
+# mortes que já chamaram o inimigo delas
+var chamados: Array[int] = []
 var amanheceu: bool = false
 # [a, b] -> segundos juntos
 var sobrepostos: Dictionary = {}
@@ -91,13 +92,14 @@ func _process(delta: float) -> void:
 	var restantes = get_tree().get_nodes_in_group("npc").size()
 	var foram = 1.0 - restantes / float(maxi(npcs_no_comeco, 1))
 	noite.color = noite.color.lerp(cor_festa.lerp(cor_vazia, clampf(foram, 0.0, 1.0)), minf(delta, 1.0))
+	chamar_inimigos()
 	# o endless tem o próprio relógio (as ondas) e o próprio fim (lotação)
 	if not acabou and endless == null:
 		# o relógio espera o tutorial acabar: ler não pode custar tempo
 		if not tutorial.rodando():
 			tempo_partida += delta
-		if restantes == 1 and policia_chamada and not amanheceu and get_tree().get_nodes_in_group("policial").size() == 1:
-			tempo_limite = minf(tempo_limite, tempo_partida + tempo_so_policial)
+		if restantes > 0 and not amanheceu and get_tree().get_nodes_in_group("npc").all(func(n): return n.is_in_group("inimigo")):
+			tempo_limite = minf(tempo_limite, tempo_partida + tempo_so_inimigos)
 		if tempo_partida >= tempo_limite and not amanheceu:
 			amanhecer()
 		proxima_vigia -= delta
@@ -146,7 +148,7 @@ func amanhecer() -> void:
 
 # casa vazia: vitória se cumpriu algum objetivo, senão fim de festa
 func terminar() -> void:
-	# espera quem ainda está saindo pela porta ou caindo duro (e o policial, se chegou agora)
+	# espera quem ainda está saindo pela porta ou caindo duro (e o inimigo, se chegou agora)
 	while y_sort.get_children().any(func(c): return c is Npc):
 		await get_tree().process_frame
 	await get_tree().create_timer(0.8).timeout
@@ -162,14 +164,14 @@ func marcar_alvos() -> void:
 	ui.mostrar_marcados(novos)
 
 # só quem um fantasma já liberado na loja consegue matar do coração (e ainda não está fugindo).
-# o policial fica de fora: ele já tem objetivo próprio
+# os inimigos ficam de fora (o policial já tem objetivo próprio)
 func candidatos_a_marcado() -> Array:
 	var matadores = {}
 	for card in ui.get_node("painel_fantasmas/lista").get_children():
 		if not card.travada():
 			matadores[card.tipo] = true
 	var candidatos = get_tree().get_nodes_in_group("npc").filter(func(n):
-		return not n.marcado and not n.policial and n.current_estado != Npc.Estado.Foge and matadores.has(n.fraqueza))
+		return not n.marcado and not n.is_in_group("inimigo") and n.current_estado != Npc.Estado.Foge and matadores.has(n.fraqueza))
 	candidatos.shuffle()
 	return candidatos
 
@@ -193,10 +195,15 @@ func registrar_morte(npc) -> void:
 		ui.marcar_retrato(npc, true)
 		if marcados_mortos == quantos_marcados:
 			objetivo_marcados = true
-	if npc.policial:
+	if npc.is_in_group("policial"):
 		objetivo_policial = true
-	if GameManager.mortes == limite_mortes and not policia_chamada and not amanheceu:
-		chamar_policia()
+	chamar_inimigos()
+
+# olha o contador todo quadro: mudar GameManager.mortes no Remote do editor já chama o inimigo
+func chamar_inimigos() -> void:
+	for mortes in inimigos:
+		if GameManager.mortes >= mortes and not chamados.has(mortes) and not amanheceu:
+			chamar_inimigo(mortes)
 
 # marcado fugiu vivo: outro convidado é marcado no lugar. só falha se não sobrar gente pra completar
 func marcado_fugiu(npc) -> void:
@@ -209,36 +216,25 @@ func marcado_fugiu(npc) -> void:
 	var vivos = marcados.filter(func(n): return is_instance_valid(n) and n.is_in_group("npc"))
 	marcado_escapou = marcados_mortos + vivos.size() < quantos_marcados
 
-# a polícia chega pela porta da frente com sirene e vai olhar onde foi a última morte
-func chamar_policia() -> void:
-	policia_chamada = true
-	var policial = cena_policial.instantiate()
-	policial.house = self
-	y_sort.add_child(policial)
-	policial.global_position = ponto_fuga.global_position
+# o inimigo dessa quantidade de mortes entra pela porta da frente (Inimigo.chegar faz o resto)
+func chamar_inimigo(mortes: int) -> void:
+	chamados.append(mortes)
+	var inimigo = inimigos[mortes].instantiate()
+	inimigo.house = self
+	# posição antes do add_child: com a navegação pronta, o _ready já guarda onde ele está
+	inimigo.position = y_sort.to_local(ponto_fuga.global_position)
+	y_sort.add_child(inimigo)
 	npcs_no_comeco += 1
-	ui.letreiro("POLÍCIA!", get_viewport().get_visible_rect().size * Vector2(0.42, 0.3))
-	Onomatopeia.soltar("UIU UIU", ponto_fuga.global_position + Vector2(0, -110), Color(0.5, 0.7, 1.0))
-	camera.tremer(4.0)
-	# some junto com a luz da sirene (10 piscadas de 0,6 s)
-	GameManager.som.tocar("sirene", 6.0, 2.5)
-	var sirene = PointLight2D.new()
-	sirene.texture = preload("res://assets/luz.tres")
-	sirene.texture_scale = 3.0
-	sirene.energy = 1.6
-	sirene.position = ponto_fuga.position + Vector2(0, -80)
-	add_child(sirene)
-	var pisca = sirene.create_tween().set_loops(10)
-	pisca.tween_callback(func(): sirene.color = Color(1, 0.15, 0.15))
-	pisca.tween_interval(0.3)
-	pisca.tween_callback(func(): sirene.color = Color(0.2, 0.4, 1))
-	pisca.tween_interval(0.3)
-	pisca.finished.connect(sirene.queue_free)
-	while is_instance_valid(policial) and not policial.navigation_ready:
-		await get_tree().physics_frame
-	if is_instance_valid(policial):
-		policial.agent.target_position = ultima_morte
-		policial.tempo_atividade = 6.0
+	if inimigo.is_in_group("policial"):
+		policia_chamada = true
+	inimigo.chegar()
+
+# com quantas mortes chega a cena com esse nome ("policial"), pros textos
+func mortes_para(nome: String) -> int:
+	for mortes in inimigos:
+		if inimigos[mortes].resource_path.get_file().get_basename() == nome:
+			return mortes
+	return 0
 
 # susto por perto: as luzes do cômodo (ou a até 300 px) piscam
 func piscar_luzes(pos_susto: Vector2, duracao: float) -> void:

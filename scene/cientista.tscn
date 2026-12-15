@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bvro6fjibueab" path="res://scene/npc.tscn" id="1_npc"]
+[ext_resource type="SpriteFrames" uid="uid://ryiviy1w12ku" path="res://assets/npc/cientista.tres" id="2_visual"]
+[ext_resource type="Script" path="res://scripts/cientista.gd" id="3_script"]
+
+[node name="cientista" instance=ExtResource("1_npc")]
+collision_layer = 2
+script = ExtResource("3_script")
+visual = ExtResource("2_visual")
+nome_tipo = "Cientista"
+resistencia = 2.0
+cor_aura = Color(0.6, 1, 0.3, 1)
+recarga = 120.0
+alcance = 170.0
+preparo = 1.0
+letreiro = "CIENTISTA!"
+grito_chegada = "BIP BIP!"
+cores_chegada = Array[Color]([Color(0.6, 1, 0.3, 1), Color(0.9, 1, 0.85, 1)])

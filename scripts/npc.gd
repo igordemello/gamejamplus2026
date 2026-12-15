@@ -69,10 +69,8 @@ var alfa_anel: float = 0.0
 var fraqueza: int = 0
 # sustos a mais (além do +1 do nível) quando ele infarta
 @export var bonus_infarto: int = 2
-# os pontos de susto são divididos por isso (o policial tem 1,5)
+# os pontos de susto são divididos por isso (os inimigos têm 2)
 @export var resistencia: float = 1.0
-# chamado quando as mortes chegam no limite: azulado, com sirene; não foge, só infarta (fraqueza Espectro)
-@export var policial: bool = false
 # um dos marcados pra morrer (objetivo): caveira vermelha em cima da cabeça
 var marcado: bool = false
 var marca: Sprite2D
@@ -80,7 +78,6 @@ var altura_marca: float = 0.0
 var topo_desenho: float = 0.0
 # cor fixa do desenho; os clarões do infarto voltam pra ela
 var cor_sprite: Color = Color.WHITE
-var sirene: PointLight2D
 
 # respiração parado: quantos pixels de tela o desenho cresce e a velocidade (assustado fica ofegante)
 @export var pixels_respiracao: int = 4
@@ -163,16 +160,6 @@ func _ready() -> void:
 	topo_desenho = sprite.position.y + (sprite.offset.y - sprite.sprite_frames.get_frame_texture("andar", 0).get_height() / 2.0) * escala_sprite.y
 	fraqueza = Fantasma.Tipo[sprite.sprite_frames.get_meta("fraqueza")]
 	sanidade = sanidade_maxima
-	if policial:
-		add_to_group("policial")
-		cor_sprite = Color(0.55, 0.7, 1.3)
-		sprite.self_modulate = cor_sprite
-		sirene = PointLight2D.new()
-		sirene.texture = preload("res://assets/luz.tres")
-		sirene.texture_scale = 1.3
-		sirene.energy = 1.4
-		sirene.position = Vector2(0, -104)
-		add_child(sirene)
 	medidor = Node2D.new()
 	medidor.z_index = 2
 	medidor.position = Vector2(0, topo_desenho - 16.0)
@@ -213,8 +200,6 @@ func _process(delta: float) -> void:
 	alfa_anel = move_toward(alfa_anel, 1.0 if quer_anel else 0.0, 8.0 * minf(delta / maxf(Engine.time_scale, 0.01), 0.05))
 	if alfa_anel > 0.0 or alfa_antes > 0.0:
 		anel.queue_redraw()
-	if sirene:
-		sirene.color = Color(1, 0.15, 0.15) if fmod(Time.get_ticks_msec() / 1000.0, 0.6) < 0.3 else Color(0.2, 0.4, 1)
 	if marca:
 		marca.position.y = altura_marca + roundf(sin(Time.get_ticks_msec() / 300.0) * 2.0)
 	if current_estado == Estado.Infarta:
@@ -527,8 +512,8 @@ func somar_medo(pontos: float, fantasma: Fantasma = null) -> void:
 		return
 	if nivel_medo >= 5:
 		return
-	# o policial e quem está atraído também não fogem: só saem infartados
-	if nivel_medo == 4 and (fantasma == null or policial or atraido):
+	# os inimigos e quem está atraído também não fogem: só saem infartados
+	if nivel_medo == 4 and (fantasma == null or is_in_group("inimigo") or atraido):
 		barra_susto = 99.0
 		return
 	subir_nivel()
@@ -692,6 +677,13 @@ func atordoar(tempo: float, dreno: float = 0.0) -> void:
 	dreno_medo = dreno
 	velocity = Vector2.ZERO
 
+# um inimigo (o padre) vem falar com ele: para onde está e espera. correndo, fugindo ou atraído, não
+func esperar_inimigo() -> void:
+	if atraido or tempo_correndo > 0.0 or direcao_correr != Vector2.ZERO or current_estado == Estado.Foge or current_estado == Estado.Infarta:
+		return
+	agent.target_position = global_position
+	tempo_atividade = maxf(tempo_atividade, 0.5)
+
 func pode_ser_atraido() -> bool:
 	return is_in_group("npc") and current_estado != Estado.Foge and current_estado != Estado.Infarta and not atraido
 
@@ -763,8 +755,8 @@ func correr_para_outro_comodo(tempo: float) -> void:
 func fugir() -> void:
 	if current_estado == Estado.Foge:
 		return
-	# o policial e quem está atraído só vão embora se amanhecer
-	if (policial or atraido) and not house.amanheceu:
+	# os inimigos e quem está atraído só vão embora se amanhecer
+	if (is_in_group("inimigo") or atraido) and not house.amanheceu:
 		return
 	atraido = false
 

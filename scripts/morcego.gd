@@ -18,6 +18,9 @@ var tempo_ancora: float = 0.0
 var ultimo_bom: Vector2 = Vector2.INF
 
 func _physics_process(delta: float) -> void:
+	# um inimigo vindo pegar ele: para no ar
+	if esperando > 0.0:
+		return
 	var house = GameManager.house
 	var passo = direcao * velocidade * delta
 

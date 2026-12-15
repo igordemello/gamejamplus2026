@@ -66,7 +66,8 @@ func _ready() -> void:
 	add_child(lista_fantasmas)
 	sustos_antes = GameManager.sustos
 	mortes_antes = GameManager.mortes
-	$contadores/mortes.tooltip_text = "Mortes\nQuantas pessoas morreram de susto. Com %d mortes a polícia é chamada." % get_parent().limite_mortes
+	var h = get_parent()
+	$contadores/mortes.tooltip_text = "Mortes\nQuantas pessoas morreram de susto. Com %d chega a polícia, com %d o padre e com %d o cientista." % [h.mortes_para("policial"), h.mortes_para("padre"), h.mortes_para("cientista")]
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -81,8 +82,8 @@ func _process(delta: float) -> void:
 		tween_mortes = pular(lbl_mortes, tween_mortes, 1.6)
 		mortes_antes = GameManager.mortes
 	lbl_mortes.text = str(GameManager.mortes)
-	# fica mais vermelho conforme chega perto do limite (a polícia)
-	lbl_mortes.add_theme_color_override("font_color", Color.WHITE.lerp(Color(1, 0.15, 0.15), clampf(GameManager.mortes / float(get_parent().limite_mortes), 0.0, 1.0)))
+	# fica mais vermelho conforme chega perto do último inimigo
+	lbl_mortes.add_theme_color_override("font_color", Color.WHITE.lerp(Color(1, 0.15, 0.15), clampf(GameManager.mortes / float(maxi(get_parent().inimigos.keys().max(), 1)), 0.0, 1.0)))
 	# no endless o painel some (o placar fica no lugar) e não pode tocar o som de objetivo
 	if painel_objetivos.visible:
 		atualizar_objetivos()
@@ -177,7 +178,7 @@ func atualizar_objetivos() -> void:
 		h.objetivo_marcados, h.marcado_escapou)
 	linha(objetivos.get_node("comodos"), "Assustar em todos os cômodos juntos (%d/%d)" % [h.comodos_assustados(), h.regionsHouse.size()],
 		h.objetivo_comodos, false)
-	linha(objetivos.get_node("policial"), "Matar um policial" + ("" if h.policia_chamada else " (vem com %d mortes)" % h.limite_mortes),
+	linha(objetivos.get_node("policial"), "Matar um policial" + ("" if h.policia_chamada else " (vem com %d mortes)" % h.mortes_para("policial")),
 		h.objetivo_policial, false)
 	# o que aparece na barra com o painel fechado
 	var feitos = int(h.objetivo_marcados) + int(h.objetivo_comodos) + int(h.objetivo_policial)

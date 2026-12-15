@@ -70,7 +70,7 @@ Separei pelo sprite. Se algum estiver errado, é só trocar:
 | Voz | NPCs |
 |---|---|
 | Mulher | Gótica, Hippie |
-| Homem | Atleta, Psicopata, Cientista, Advogado, Adulto religioso, Policial |
+| Homem | Atleta, Psicopata, Cientista, Advogado, Adulto religioso, Policial, Padre |
 | Idoso | Idoso |
 | Criança | Criança |
 
@@ -96,7 +96,19 @@ São 16 arquivos. Dá pra começar já: ouça os 6 que existem (`sustos/susto1..
 
 - [ ] Murmúrio de festa ao fundo, em loop, que vai sumindo conforme a casa esvazia
 - [ ] Campainha da onda nova no endless ("DING DONG!"): hoje toca o som de objetivo
-- [ ] Policial chegando: apito ou "parado!" (a sirene já existe)
+
+## Inimigos
+
+Hoje são gerados no código (`gerar_som`, placeholder) ou emprestados. Com o arquivo, é só trocar o `tocar_gerado(...)` por `GameManager.som.tocar(...)` no script de cada um.
+
+- [ ] Policial, Prisão: apito de juiz "PIIII" (`policial apito.mp3`). Hoje é gerado (`policial.gd`, `onda_apito`)
+- [ ] Policial, Prisão: corrente sendo jogada e travando no fantasma (`policial corrente.mp3`). Hoje é o `cavaleiro shing.mp3`, e a marca do ímã toca o POW da caveira e a quebra do diabrete
+- [ ] Padre chegando: sino de igreja, "DONG" (`padre sino.mp3`). Hoje é gerado (`padre.gd`, `onda_sino`), e o mesmo sino mais agudo toca no amém
+- [ ] Padre, Reza: coro "aaah" curto, uns 2 s, terminando no "amém" (`padre coro.mp3`). Hoje é um acorde gerado (`onda_coro`)
+- [ ] Cientista chegando: bipes de aparelho (`cientista bips.mp3`). Hoje é gerado (`onda_bips`)
+- [ ] Cientista, Capturar: aparelho carregando, zumbido subindo (`cientista carga.mp3`). Hoje é gerado (`onda_carga`)
+- [ ] Cientista, Capturar: o "VWOOOMM" de aspirador sugando (`cientista vwoom.mp3`). Hoje é gerado (`onda_vwoom`)
+- [ ] Cientista, Capturar: fantasma engolido, "shlup" ou "plop" (`cientista captura.mp3`). Hoje é o `vush invocação.mp3` mais grave
 
 ## Outros que estão emprestados
 

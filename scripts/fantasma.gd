@@ -104,6 +104,10 @@ var caminho: PackedVector2Array = PackedVector2Array()
 var indice_caminho: int = 0
 var destino_caminho: Vector2 = Vector2.INF
 var quadro_caminho: int = 0
+# preso pelo policial: parado, cinza e sem ações até zerar (quem conta é a marca_atracao)
+var tempo_preso: float = 0.0
+# > 0: um inimigo vem vindo, não passeia
+var esperando: float = 0.0
 
 func _enter_tree() -> void:
 	add_to_group("fantasma")
@@ -140,6 +144,7 @@ func _process(delta: float) -> void:
 	luz.energy = 0.55 + 0.15 * sin(tempo_luz * 1.5)
 
 	no_hover = mouse_em_cima()
+	esperando = maxf(esperando - delta, 0.0)
 	passear(delta)
 	var destaque = selecionado or no_hover or destacado
 	$AnimatedSprite2D.material = material_fantasma
@@ -182,7 +187,9 @@ func comprar(acao: Acao) -> void:
 	GameManager.house.pos.chutar(4.0)
 
 func executar(acao: Acao) -> void:
-	if not liberada(acao):
+	if congelado():
+		avisar_preso()
+	elif not liberada(acao):
 		negar()
 	elif acao.mira and recarga_restante.get(acao, 0.0) <= 0.0:
 		GameManager.house.ui.get_node("area_jogo").comecar_mira(self, acao)
@@ -193,7 +200,9 @@ func executar(acao: Acao) -> void:
 
 # escolheu o lugar da ação com mira
 func executar_mira(acao: Acao, onde: Vector2) -> void:
-	if recarga_restante.get(acao, 0.0) <= 0.0 and call(acao.metodo, onde):
+	if congelado():
+		avisar_preso()
+	elif recarga_restante.get(acao, 0.0) <= 0.0 and call(acao.metodo, onde):
 		acao_feita(acao)
 	else:
 		negar()
@@ -325,6 +334,38 @@ func aparecer() -> void:
 	get_parent().add_child(fumaca)
 	GameManager.house.camera.tremer(3.0)
 
+func preso() -> bool:
+	return tempo_preso > 0.0
+
+# preso ou sendo sugado: não age
+func congelado() -> bool:
+	return not is_processing()
+
+func prender(tempo: float) -> void:
+	tempo_preso = tempo
+	congelar(true)
+
+func libertar() -> void:
+	tempo_preso = 0.0
+	congelar(false)
+	piscar(2, 0.06)
+
+func avisar_preso() -> void:
+	negar()
+	onomatopeia("PRESO!", Color(0.75, 0.77, 0.85))
+
+# parado de tudo (preso, ou sendo sugado pelo cientista): sem _process, então nem anda, nem recarrega, nem acende
+func congelar(sim: bool) -> void:
+	set_process(not sim)
+	set_physics_process(not sim)
+	destino_passeio = Vector2.INF
+	material_fantasma.set_shader_parameter("contorno", false)
+	if escala_raiz != Vector2.ZERO:
+		scale = escala_raiz
+	luz.energy = 0.15 if sim else 0.55
+	var tween = create_tween()
+	tween.tween_method(func(x): material_fantasma.set_shader_parameter("cinza", x), 0.0 if sim else 1.0, 1.0 if sim else 0.0, 0.3)
+
 # amassa e estica rapidinho quando usa uma ação
 func pulinho() -> void:
 	var sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -352,7 +393,7 @@ func negar() -> void:
 func passear(delta: float) -> void:
 	if not passeia:
 		return
-	if selecionado or no_hover or ocupado_agora():
+	if selecionado or no_hover or ocupado_agora() or esperando > 0.0:
 		destino_passeio = Vector2.INF
 		return
 	if destino_passeio == Vector2.INF:
@@ -377,6 +418,10 @@ func redirecionar() -> bool:
 	destino_passeio = sortear_passeio()
 	tempo_passeio = 0.0
 	return destino_passeio != Vector2.INF
+
+# um inimigo está vindo pegar ele: fica parado até ele chegar (o inimigo chama todo quadro)
+func esperar_inimigo() -> void:
+	esperando = 0.2
 
 func ocupado_agora() -> bool:
 	return (has_method("ocupado") and call("ocupado")) or (has_method("ocupada") and call("ocupada"))

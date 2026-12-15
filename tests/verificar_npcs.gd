@@ -14,7 +14,7 @@ func exigir(condicao: bool, mensagem: String) -> void:
 const FRAQUEZAS = {
 	"Policial": "Espectro", "Advogado": "Aparicao", "Gótica": "Aparicao", "Psicopata": "Poltergeist",
 	"Adulto religioso": "Demonio", "Atleta": "Poltergeist", "Hippie": "Espectro", "Idoso": "Demonio",
-	"Cientista": "Aparicao", "Criança": "Aparicao",
+	"Cientista": "Aparicao", "Criança": "Aparicao", "Padre": "Demonio",
 }
 const TABELA = {
 	"Demonio": ["Poltergeist", "Aparicao", "Espectro"], "Poltergeist": ["Demonio", "Espectro", "Aparicao"],
@@ -57,8 +57,8 @@ func verificar() -> void:
 	root.add_child(house)
 	await process_frame
 	var npcs = get_nodes_in_group("npc")
-	exigir(npcs.size() == 9, "A casa precisa começar com 9 NPCs")
-	exigir(get_nodes_in_group("policial").is_empty(), "Policial presente no início")
+	exigir(npcs.size() == 8, "A casa precisa começar com 8 NPCs")
+	exigir(get_nodes_in_group("inimigo").is_empty(), "Inimigo presente no início")
 	var nomes = {}
 	var modelo = load("res://scene/npc.tscn").instantiate()
 	var escala_padrao = modelo.get_node("AnimatedSprite2D").scale
@@ -75,13 +75,13 @@ func verificar() -> void:
 			exigir(quadro.region == Rect2(i * 32, 0, 32, 64), "Recorte incorreto: " + nome)
 			exigir(quadro.atlas.resource_path.begins_with("res://assets/REFACTOR NPCs/"), "Sprite antigo: " + nome)
 	verificar_medo(npcs[0])
-	for nome in ["Advogado", "Atleta", "Cientista", "Criança", "Gótica", "Hippie", "Idoso", "Psicopata", "Adulto religioso"]:
+	for nome in ["Advogado", "Atleta", "Criança", "Gótica", "Hippie", "Idoso", "Psicopata", "Adulto religioso"]:
 		exigir(nomes.has(nome), "NPC ausente: " + nome)
 	var gm = root.get_node("GameManager")
-	gm.mortes = house.limite_mortes - 1
+	gm.mortes = house.mortes_para("policial") - 1
 	house.registrar_morte(npcs[0])
 	exigir(get_nodes_in_group("policial").is_empty(), "Polícia chegou antes do limite")
-	gm.mortes = house.limite_mortes
+	gm.mortes = house.mortes_para("policial")
 	house.registrar_morte(npcs[0])
 	await process_frame
 	var policiais = get_nodes_in_group("policial")
@@ -91,8 +91,17 @@ func verificar() -> void:
 	exigir(policiais[0].visual.get_frame_count("andar") == 6, "Animação incompleta do policial")
 	house.registrar_morte(npcs[0])
 	exigir(get_nodes_in_group("policial").size() == 1, "Polícia duplicada")
+	# padre e cientista chegam depois, cada um com a fraqueza dele
+	for nome in ["padre", "cientista"]:
+		gm.mortes = house.mortes_para(nome)
+		house.registrar_morte(npcs[0])
+	await process_frame
+	var inimigos = get_nodes_in_group("inimigo")
+	exigir(inimigos.size() == 3, "Padre e cientista não chegaram")
+	for inimigo in inimigos:
+		verificar_fraqueza(inimigo)
 	if falhas == 0:
-		print("OK: 9 NPCs únicos, sprites novos, fraquezas e eficácia dos 10 tipos contra os 9 fantasmas, medo por categoria e policial separado no limite de mortes.")
+		print("OK: 8 NPCs únicos, sprites novos, fraquezas e eficácia dos tipos contra os 9 fantasmas, medo por categoria e policial, padre e cientista chegando com as mortes.")
 	house.queue_free()
 	await process_frame
 	quit(1 if falhas > 0 else 0)

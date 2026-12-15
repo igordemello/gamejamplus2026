@@ -2,7 +2,8 @@ extends Node2D
 
 # o lugar pra onde um convidado foi atraído, e todo o espetáculo em volta: a corrente sai do ponto e
 # puxa ele, que vem deixando rastro; na chegada o círculo bate e as correntes prendem; preso, ele se
-# debate; no fim as correntes arrebentam. Poder de atrair cria isso em efeitos_chao
+# debate; no fim as correntes arrebentam. Poder de atrair cria isso em efeitos_chao.
+# a prisão do policial usa a mesma marca num fantasma, em cinza: a corrente sai voando da mão dele
 
 enum Etapa { Puxando, Preso, Fim }
 
@@ -11,8 +12,12 @@ const RAIO = 56.0
 # tempo que falta pra piscar e fazer tique-taque
 const ALERTA = 5.0
 
-var npc: Npc
+# o convidado (ímã) ou o fantasma (prisão do policial)
+var alvo: Node2D
 var lugar: Vector2
+var cor: Color = COR
+# de onde a corrente sai voando até o alvo (a mão do policial); INF = do círculo, puxando o convidado
+var origem: Vector2 = Vector2.INF
 var duracao: float = 30.0
 var etapa: int = Etapa.Puxando
 var tempo: float = 0.0
@@ -42,7 +47,7 @@ func _ready() -> void:
 	add_child(acima)
 	luz = PointLight2D.new()
 	luz.texture = preload("res://assets/luz.tres")
-	luz.color = COR
+	luz.color = cor
 	luz.texture_scale = 2.2
 	luz.position = lugar
 	add_child(luz)
@@ -58,7 +63,7 @@ func _process(delta: float) -> void:
 		Etapa.Puxando:
 			processar_puxando(real)
 		Etapa.Preso:
-			processar_preso(real)
+			processar_preso(real, delta)
 		Etapa.Fim:
 			processar_fim(real)
 	luz.energy = (0.9 + 0.5 * sin(tempo * 7.0) + impacto * 3.0) * (clampf(1.0 - tempo_etapa / 0.5, 0.0, 1.0) if etapa == Etapa.Fim else 1.0)
@@ -66,17 +71,34 @@ func _process(delta: float) -> void:
 	acima.queue_redraw()
 
 func acabou_atracao() -> bool:
-	return not is_instance_valid(npc) or not npc.atraido
+	if not is_instance_valid(alvo):
+		return true
+	if alvo is Npc:
+		return not alvo.atraido
+	# o fantasma solta no tempo, ou sai do grupo sendo sugado pelo cientista
+	return not alvo.preso() or not alvo.is_in_group("fantasma")
+
+# meio do desenho, onde as correntes prendem
+func corpo() -> Vector2:
+	if alvo is Npc:
+		return alvo.global_position + Vector2(0, -55)
+	var sprite: AnimatedSprite2D = alvo.get_node("AnimatedSprite2D")
+	return sprite.global_position + sprite.offset * sprite.global_scale
 
 func processar_puxando(real: float) -> void:
 	if acabou_atracao():
 		terminar()
 		return
+	# o fantasma não vem: a corrente é que voa até ele
+	if alvo is Fantasma:
+		if alcance >= 1.0:
+			chegou()
+		return
 	proximo_rastro -= real
 	if proximo_rastro <= 0.0:
 		proximo_rastro = 0.05
 		soltar_rastro()
-	if npc.agent.is_navigation_finished() and npc.global_position.distance_to(lugar) < 16.0:
+	if alvo.agent.is_navigation_finished() and alvo.global_position.distance_to(lugar) < 16.0:
 		chegou()
 
 # chegou: o círculo bate no chão, as correntes prendem e a tela sente
@@ -91,24 +113,39 @@ func chegou() -> void:
 	house.pos.chutar(4.0)
 	house.piscar_luzes(lugar, 0.4)
 	GameManager.som.tocar("caveira_pow")
-	Onomatopeia.soltar("PRESO!", lugar + Vector2(0, -180), COR, 5.0)
-	npc.pular_de_susto()
+	Onomatopeia.soltar("PRESO!", lugar + Vector2(0, -180), cor, 5.0)
+	debater()
 	soltar_poeira()
 
-func processar_preso(real: float) -> void:
+func debater() -> void:
+	if alvo is Npc:
+		alvo.pular_de_susto()
+	else:
+		alvo.pulinho()
+		alvo.negar()
+
+func processar_preso(real: float, delta: float) -> void:
 	if acabou_atracao():
 		terminar()
 		return
+	# o fantasma está congelado: o tempo dele conta aqui (no tempo do jogo, como o do convidado)
+	if alvo is Fantasma:
+		alvo.tempo_preso -= delta
+		if alvo.tempo_preso <= 0.0:
+			alvo.libertar()
+			terminar()
+			return
 	# de vez em quando ele tenta se soltar: pula, as correntes tremem e às vezes grita
 	proxima_luta -= real
 	if proxima_luta <= 0.0:
 		proxima_luta = randf_range(2.0, 3.5)
 		tremor = 1.0
-		npc.pular_de_susto()
+		debater()
 		if randf() < 0.4:
-			Onomatopeia.soltar(["ME SOLTA!", "SOCORRO!", "AAAH!"].pick_random(), npc.global_position + Vector2(randf_range(-30.0, 30.0), -170.0), Color(1, 0.95, 0.6), 2.5)
+			var falas = ["ME SOLTA!", "SOCORRO!", "AAAH!"] if alvo is Npc else ["ME SOLTA!", "GRRR!", "UUUH!"]
+			Onomatopeia.soltar(falas.pick_random(), corpo() + Vector2(randf_range(-30.0, 30.0), -115.0), Color(1, 0.95, 0.6), 2.5)
 	# últimos segundos: tique-taque cada vez mais presente
-	var falta = ceili(npc.tempo_preso)
+	var falta = ceili(alvo.tempo_preso)
 	if falta != ultimo_tique and falta <= int(ALERTA):
 		ultimo_tique = falta
 		impacto = maxf(impacto, 0.35)
@@ -119,18 +156,18 @@ func processar_preso(real: float) -> void:
 func terminar() -> void:
 	etapa = Etapa.Fim
 	tempo_etapa = 0.0
-	# morreu preso: o infarto já é o espetáculo, as correntes só somem
-	fim_quieto = not is_instance_valid(npc) or npc.current_estado == npc.Estado.Infarta
+	# morreu preso (ou o fantasma foi sugado): o infarto/a captura já é o espetáculo, as correntes só somem
+	fim_quieto = not is_instance_valid(alvo) or (alvo is Npc and alvo.current_estado == Npc.Estado.Infarta) or (alvo is Fantasma and not alvo.is_in_group("fantasma"))
 	if fim_quieto:
 		return
 	impacto = 1.0
 	GameManager.som.tocar("diabrete_quebra")
 	GameManager.house.camera.tremer(4.0)
-	Onomatopeia.soltar("CLAC!", npc.global_position + Vector2(0, -170), Color(0.9, 0.9, 1), 4.0)
+	Onomatopeia.soltar("CLAC!", corpo() + Vector2(0, -115), Color(0.9, 0.9, 1), 4.0)
 	soltar_poeira()
 	for i in 22:
 		var angulo = randf() * TAU
-		cacos.append([npc.global_position + Vector2(randf_range(-20.0, 20.0), randf_range(-90.0, -10.0)), Vector2.from_angle(angulo) * randf_range(120.0, 340.0), randf() * TAU])
+		cacos.append([corpo() + Vector2(randf_range(-20.0, 20.0), randf_range(-35.0, 45.0)), Vector2.from_angle(angulo) * randf_range(120.0, 340.0), randf() * TAU])
 
 func processar_fim(real: float) -> void:
 	for caco in cacos:
@@ -142,7 +179,7 @@ func processar_fim(real: float) -> void:
 
 # cópia apagada do quadro atual: o rastro de quem vem sendo arrastado
 func soltar_rastro() -> void:
-	var sprite = npc.sprite
+	var sprite = alvo.sprite
 	var copia = Sprite2D.new()
 	copia.texture = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
 	copia.offset = sprite.offset
@@ -152,7 +189,7 @@ func soltar_rastro() -> void:
 	copia.global_position = sprite.global_position
 	copia.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	copia.material = preload("res://assets/brilho.tres")
-	copia.modulate = Color(COR, 0.55)
+	copia.modulate = Color(cor, 0.55)
 	copia.z_index = 1
 	GameManager.house.y_sort.add_child(copia)
 	copia.global_position = sprite.global_position
@@ -163,7 +200,7 @@ func soltar_rastro() -> void:
 func soltar_poeira() -> void:
 	var poeira = preload("res://scene/fumaca.tscn").instantiate()
 	var y_sort = GameManager.house.y_sort
-	poeira.position = y_sort.to_local(npc.global_position)
+	poeira.position = y_sort.to_local(lugar if alvo is Fantasma else alvo.global_position)
 	y_sort.add_child(poeira)
 
 func alfa_geral() -> float:
@@ -176,22 +213,22 @@ func _draw() -> void:
 		return
 	var falta = 1.0
 	var pisca = 1.0
-	if etapa == Etapa.Preso and is_instance_valid(npc):
-		falta = npc.tempo_preso / duracao
-		if npc.tempo_preso <= ALERTA:
-			pisca = 0.4 + 0.6 * absf(sin(tempo * (6.0 + (ALERTA - npc.tempo_preso) * 2.0)))
+	if etapa == Etapa.Preso and is_instance_valid(alvo):
+		falta = alvo.tempo_preso / duracao
+		if alvo.tempo_preso <= ALERTA:
+			pisca = 0.4 + 0.6 * absf(sin(tempo * (6.0 + (ALERTA - alvo.tempo_preso) * 2.0)))
 	var pulso = 0.8 + 0.2 * sin(tempo * 6.0)
 	# abre de pequeno no começo e ganha tamanho ao bater
 	var raio = RAIO * (lerpf(0.55, 1.0, minf(tempo * 3.0, 1.0)) if etapa == Etapa.Puxando else 1.0 + impacto * 0.25)
 	draw_set_transform(lugar, 0.0, Vector2(1.0, 0.5))
-	draw_circle(Vector2.ZERO, raio, Color(COR, (0.14 + impacto * 0.4) * pulso * alfa))
-	draw_arc(Vector2.ZERO, raio, 0.0, TAU, 64, Color(COR, 0.3 * alfa), 2.0, true)
-	draw_arc(Vector2.ZERO, raio, -PI / 2.0, -PI / 2.0 + TAU * falta, 64, Color(COR, pulso * pisca * alfa), 6.0, true)
+	draw_circle(Vector2.ZERO, raio, Color(cor, (0.14 + impacto * 0.4) * pulso * alfa))
+	draw_arc(Vector2.ZERO, raio, 0.0, TAU, 64, Color(cor, 0.3 * alfa), 2.0, true)
+	draw_arc(Vector2.ZERO, raio, -PI / 2.0, -PI / 2.0 + TAU * falta, 64, Color(cor, pulso * pisca * alfa), 6.0, true)
 	# runas: tracinhos girando, mais rápido na puxada
 	var giro = tempo * (2.5 if etapa == Etapa.Puxando else 0.8)
 	for i in 8:
 		var direcao = Vector2.from_angle(giro + TAU * i / 8.0)
-		draw_line(direcao * (raio + 8.0), direcao * (raio + 20.0), Color(COR, 0.8 * pisca * alfa), 4.0)
+		draw_line(direcao * (raio + 8.0), direcao * (raio + 20.0), Color(cor, 0.8 * pisca * alfa), 4.0)
 	# anéis do impacto
 	if impacto > 0.0:
 		draw_arc(Vector2.ZERO, raio + (1.0 - impacto) * 170.0, 0.0, TAU, 64, Color(Color.WHITE, impacto * 0.8), 3.0 + 8.0 * impacto, true)
@@ -199,25 +236,26 @@ func _draw() -> void:
 
 func desenhar_correntes() -> void:
 	var alfa = alfa_geral()
-	if alfa > 0.0 and is_instance_valid(npc) and not fim_quieto:
-		var corpo = npc.global_position + Vector2(0, -55)
+	if alfa > 0.0 and is_instance_valid(alvo) and not fim_quieto:
+		var meio = corpo()
 		if etapa == Etapa.Puxando:
-			desenhar_corrente(acima, lugar, lugar.lerp(corpo, alcance), Color(COR, alfa), tempo, 0.5 + tremor)
+			var de = lugar if origem == Vector2.INF else origem
+			desenhar_corrente(acima, de, de.lerp(meio, alcance), Color(cor, alfa), tempo, 0.5 + tremor)
 		elif etapa == Etapa.Preso:
 			# quatro correntes da beira do círculo até o corpo
 			for i in 4:
 				var angulo = PI / 4.0 + TAU * i / 4.0
 				var ponta = lugar + Vector2(cos(angulo) * RAIO, sin(angulo) * RAIO * 0.5)
-				desenhar_corrente(acima, ponta, corpo + Vector2(cos(angulo) * 14.0, sin(angulo) * 26.0), Color(COR, alfa), tempo + i, tremor)
-			if npc.tempo_preso > 0.0:
+				desenhar_corrente(acima, ponta, meio + Vector2(cos(angulo) * 14.0, sin(angulo) * 26.0), Color(cor, alfa), tempo + i, tremor)
+			if alvo.tempo_preso > 0.0:
 				var escala = 1.0 + impacto * 0.6
-				acima.draw_set_transform(npc.global_position + Vector2(0, 40), 0.0, Vector2.ONE * escala)
-				acima.draw_string(ThemeDB.fallback_font, Vector2(-30, 10), str(ceili(npc.tempo_preso)), HORIZONTAL_ALIGNMENT_CENTER, 60, 30, Color(Color.WHITE, 0.95))
+				acima.draw_set_transform(lugar + Vector2(0, 40), 0.0, Vector2.ONE * escala)
+				acima.draw_string(ThemeDB.get_project_theme().default_font, Vector2(-30, 10), str(ceili(alvo.tempo_preso)), HORIZONTAL_ALIGNMENT_CENTER, 60, 30, Color(Color.WHITE, 0.95))
 				acima.draw_set_transform(Vector2.ZERO)
 	for caco in cacos:
 		var t = clampf(1.0 - tempo_etapa / 0.6, 0.0, 1.0)
 		var lado = Vector2.from_angle(caco[2]) * 6.0
-		acima.draw_line(caco[0] - lado, caco[0] + lado, Color(COR.lerp(Color.WHITE, 0.3), t), 4.0)
+		acima.draw_line(caco[0] - lado, caco[0] + lado, Color(cor.lerp(Color.WHITE, 0.3), t), 4.0)
 
 # elos alternando grosso e fino, com uma onda que some nas pontas; tremor faz ela sacudir.
 # também usada na prévia enquanto o jogador escolhe o lugar

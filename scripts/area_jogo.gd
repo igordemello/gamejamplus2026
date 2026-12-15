@@ -61,7 +61,10 @@ func _gui_input(event: InputEvent) -> void:
 		var fantasma = fantasma_sob_mouse()
 		if fantasma:
 			lore.fechar(false)
-			menu_acoes.abrir(fantasma, event.global_position)
+			if fantasma.congelado():
+				fantasma.avisar_preso()
+			else:
+				menu_acoes.abrir(fantasma, event.global_position)
 			return
 		var npc = npc_sob_mouse()
 		if npc and not objeto_sob_mouse():
