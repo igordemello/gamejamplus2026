@@ -57,6 +57,10 @@ const CONTRA = {
 @export var pontos_spawn: StringName = &""
 # só pode ser colocado do lado de fora da casa, na grama
 @export var fora_de_casa: bool = false
+# > 0: só pode ser colocado em cima de um convidado com a sanidade abaixo disso, que vira o corpo dele
+@export var sanidade_possuir: float = 0.0
+# o convidado em cima de quem ele foi colocado (a area_jogo preenche antes da invocação)
+var possuido: Npc
 
 @export var acoes: Array[Acao] = []
 @export var raio_clique: float = 32.0

@@ -35,6 +35,9 @@ func _process(delta: float) -> void:
 	tempo += minf(delta / maxf(Engine.time_scale, 0.01), 0.05)
 	atualizar_carta()
 	areas = areas_de_agora()
+	# a levitação do cavaleiro fica marcada de leve enquanto dura
+	for cavaleiro in get_tree().get_nodes_in_group("levitacao"):
+		areas.append([cavaleiro.area_raio(cavaleiro.raio_levitacao), 0.35])
 	# a prévia da corrente muda todo quadro
 	var poder = GameManager.house.ui.poder
 	var previa = poder.etapa == poder.Etapa.EscolheLugar
@@ -70,6 +73,9 @@ func atualizar_carta() -> void:
 # o mapa inteiro em quadradinhos, pela mesma regra de quem deixa soltar a carta
 func calcular_celulas(carta: Variant) -> void:
 	celulas = PackedVector2Array()
+	# a possuída vai em cima de gente, que anda: quem dá aparece com o anel (area_jogo)
+	if carta.get("sanidade_possuir"):
+		return
 	var chao: Sprite2D = GameManager.house.chao
 	var limite = chao.get_global_transform() * chao.get_rect()
 	var y = limite.position.y - 200.0
@@ -127,11 +133,23 @@ func _draw() -> void:
 	for item in areas:
 		var area: Dictionary = item[0]
 		var forca: float = item[1] * pulso
-		if area.has("raio"):
+		if area.has("direcao"):
+			desenhar_cone(area, forca)
+		elif area.has("raio"):
 			draw_circle(area.centro, area.raio, Color(1, 1, 1, 0.05 * forca))
 			draw_arc(area.centro, area.raio, 0.0, TAU, 96, Color(1, 1, 1, 0.3 * forca), 2.0)
 		elif area.has("comodo"):
 			desenhar_comodo(area.comodo, forca)
+
+# {"centro", "raio", "direcao", "abertura"}: uma fatia de círculo
+func desenhar_cone(area: Dictionary, forca: float) -> void:
+	var angulo = area.direcao.angle()
+	var pontos = PackedVector2Array([area.centro])
+	for i in 25:
+		pontos.append(area.centro + Vector2.from_angle(angulo - area.abertura / 2.0 + area.abertura * i / 24.0) * area.raio)
+	draw_colored_polygon(pontos, Color(1, 1, 1, 0.05 * forca))
+	pontos.append(area.centro)
+	draw_polyline(pontos, Color(1, 1, 1, 0.3 * forca), 2.0)
 
 func desenhar_comodo(nome: String, forca: float) -> void:
 	for regiao in GameManager.house.regionsHouse:

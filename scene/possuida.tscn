@@ -1,0 +1,248 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/possuida.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dtu3rtcl8iegv" path="res://scripts/acao.gd" id="2_acao"]
+[ext_resource type="Texture2D" path="res://assets/pessoa posssuida/Pessoa Possuida.png" id="3_andar"]
+[ext_resource type="Texture2D" path="res://assets/pessoa posssuida/Pessoa Possuida_ataque.png" id="4_ataque"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_andar0"]
+atlas = ExtResource("3_andar")
+region = Rect2(0, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_andar1"]
+atlas = ExtResource("3_andar")
+region = Rect2(32, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_andar2"]
+atlas = ExtResource("3_andar")
+region = Rect2(64, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_andar3"]
+atlas = ExtResource("3_andar")
+region = Rect2(96, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_andar4"]
+atlas = ExtResource("3_andar")
+region = Rect2(128, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_andar5"]
+atlas = ExtResource("3_andar")
+region = Rect2(160, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ataque0"]
+atlas = ExtResource("4_ataque")
+region = Rect2(0, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ataque1"]
+atlas = ExtResource("4_ataque")
+region = Rect2(32, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ataque2"]
+atlas = ExtResource("4_ataque")
+region = Rect2(64, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ataque3"]
+atlas = ExtResource("4_ataque")
+region = Rect2(96, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ataque4"]
+atlas = ExtResource("4_ataque")
+region = Rect2(128, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ataque5"]
+atlas = ExtResource("4_ataque")
+region = Rect2(160, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ataque6"]
+atlas = ExtResource("4_ataque")
+region = Rect2(192, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ataque7"]
+atlas = ExtResource("4_ataque")
+region = Rect2(224, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ataque8"]
+atlas = ExtResource("4_ataque")
+region = Rect2(256, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ataque9"]
+atlas = ExtResource("4_ataque")
+region = Rect2(288, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ataque10"]
+atlas = ExtResource("4_ataque")
+region = Rect2(320, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ataque11"]
+atlas = ExtResource("4_ataque")
+region = Rect2(352, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ataque12"]
+atlas = ExtResource("4_ataque")
+region = Rect2(384, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ataque13"]
+atlas = ExtResource("4_ataque")
+region = Rect2(416, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icone_atacar"]
+atlas = ExtResource("4_ataque")
+region = Rect2(256, 14, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icone_manipular"]
+atlas = ExtResource("3_andar")
+region = Rect2(0, 2, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_possuida"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_andar0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_andar1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_andar2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_andar3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_andar4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_andar5")
+}],
+"loop": true,
+"name": &"andar",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque9")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque9")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque9")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque10")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque11")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque12")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque13")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque10")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque11")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque12")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ataque13")
+}],
+"loop": false,
+"name": &"ataque",
+"speed": 12.0
+}]
+
+[sub_resource type="Resource" id="Resource_atacar"]
+script = ExtResource("2_acao")
+nome = "Atacar"
+icone = SubResource("AtlasTexture_icone_atacar")
+descricao = "Vai até a pessoa mais perto e a esfaqueia três vezes pelas costas. Quem estiver no mesmo cômodo e vir a cena também se assusta."
+resumo = "Esfaqueia pelas costas; quem vê também se assusta"
+propriedade_medo = &"medo_ataque"
+recarga = 20.0
+metodo = &"atacar"
+
+[sub_resource type="Resource" id="Resource_manipular"]
+script = ExtResource("2_acao")
+nome = "Manipular"
+icone = SubResource("AtlasTexture_icone_manipular")
+descricao = "Puxa conversa com a pessoa mais perto e, depois de 2 s, entra no corpo dela por 20 s. O corpo da possuída fica caído no chão e assusta quem passar perto. No fim, a pessoa volta com um nível a mais de medo."
+resumo = "Troca de corpo por 20 s; o corpo caído assusta"
+propriedade_medo = &"medo_corpo"
+recarga = 180.0
+metodo = &"manipular"
+preco = 4
+
+[sub_resource type="Resource" id="Resource_cantar"]
+script = ExtResource("2_acao")
+nome = "Cantar"
+icone = SubResource("AtlasTexture_andar2")
+descricao = "Sai correndo e cantando que nem louca pela casa, assustando todo mundo dos cômodos por onde passa. Depois fica parada descansando, sem usar nada, até a recarga acabar."
+resumo = "Corre cantando pela casa; depois descansa sem agir"
+propriedade_medo = &"medo_cantar"
+recarga = 40.0
+metodo = &"cantar"
+em_grupo = true
+preco = 3
+
+[node name="Pessoa Possuída" type="Node2D"]
+script = ExtResource("1_script")
+custo = 15
+tier = 3
+tipo = 1
+usos = 1
+sanidade_possuir = 50.0
+passeia = true
+acoes = Array[ExtResource("2_acao")]([SubResource("Resource_atacar"), SubResource("Resource_manipular"), SubResource("Resource_cantar")])
+raio_clique = 40.0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+scale = Vector2(2, 2)
+sprite_frames = SubResource("SpriteFrames_possuida")
+animation = &"andar"
+offset = Vector2(0, -24)

@@ -20,7 +20,7 @@ const TABELA = {
 	"Demonio": ["Poltergeist", "Aparicao", "Espectro"], "Poltergeist": ["Demonio", "Espectro", "Aparicao"],
 	"Aparicao": ["Espectro", "Demonio", "Poltergeist"], "Espectro": ["Aparicao", "Poltergeist", "Demonio"],
 }
-const FANTASMAS = ["cavaleiro", "caveira", "geleia", "crianca", "diabrete", "palhaco", "cao", "zumbi", "morcego"]
+const FANTASMAS = ["cavaleiro", "caveira", "geleia", "crianca", "diabrete", "palhaco", "cao", "zumbi", "morcego", "possuida"]
 
 func verificar_fraqueza(npc) -> void:
 	var tipos = load("res://scripts/fantasma.gd").Tipo
@@ -101,7 +101,7 @@ func verificar() -> void:
 	for inimigo in inimigos:
 		verificar_fraqueza(inimigo)
 	if falhas == 0:
-		print("OK: 8 NPCs únicos, sprites novos, fraquezas e eficácia dos tipos contra os 9 fantasmas, medo por categoria e policial, padre e cientista chegando com as mortes.")
+		print("OK: 8 NPCs únicos, sprites novos, fraquezas e eficácia dos tipos contra os 10 fantasmas, medo por categoria e policial, padre e cientista chegando com as mortes.")
 	house.queue_free()
 	await process_frame
 	quit(1 if falhas > 0 else 0)

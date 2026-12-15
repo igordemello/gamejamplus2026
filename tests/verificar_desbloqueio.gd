@@ -44,7 +44,7 @@ func _initialize() -> void:
 	await esperar(60)
 	checar(geleia.liberada(lambidao) and gm.sustos == 1, "encheu: liberou e cobrou o preço")
 	menu.soltar()
-	checar(geleia.recarga_restante.get(lambidao, 0.0) == 0.0, "soltar logo depois de comprar não usa a ação")
+	checar(geleia.recarga_restante.get(lambidao, 0.0) > 0.0, "soltar logo depois de comprar já usa a ação")
 
 	var outra = load("res://scene/geleia.tscn").instantiate()
 	house.y_sort.add_child(outra)

@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dtu3rtcl8iegv" path="res://scripts/acao.gd" id="2_acao"]
 [ext_resource type="Texture2D" uid="uid://8tjqsgm1j18h" path="res://assets/criança medonha/criança.png" id="3_crianca"]
 [ext_resource type="Texture2D" uid="uid://s2c2s36i3rpb" path="res://assets/criança medonha/chorar-Sheet.png" id="4_lagrimas"]
+[ext_resource type="Texture2D" path="res://assets/UI/acoes/berro.png" id="5_berro"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_icone_chorar"]
 atlas = ExtResource("3_crianca")
@@ -18,6 +19,19 @@ resumo = "Chora de um jeito bizarro, só funciona com uma pessoa perto"
 propriedade_medo = &"medo_choro"
 recarga = 8.0
 metodo = &"chorar"
+
+[sub_resource type="Resource" id="Resource_berrar"]
+script = ExtResource("2_acao")
+nome = "Berrar"
+icone = ExtResource("5_berro")
+descricao = "Solta um berro agudo pra direção que você escolher. Assusta e empurra quem estiver no cone."
+resumo = "Berra num cone pra onde você escolher"
+propriedade_medo = &"medo_berro"
+recarga = 7.0
+metodo = &"berrar"
+mira = true
+em_grupo = true
+preco = 2
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_crianca0"]
 atlas = ExtResource("3_crianca")
@@ -181,7 +195,7 @@ custo = 4
 pode_mover = true
 passeia = true
 tipo = 1
-acoes = Array[ExtResource("2_acao")]([SubResource("Resource_chorar")])
+acoes = Array[ExtResource("2_acao")]([SubResource("Resource_chorar"), SubResource("Resource_berrar")])
 raio_clique = 40.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1974432848]

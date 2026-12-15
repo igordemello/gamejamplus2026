@@ -4,24 +4,41 @@ Os nomes de arquivo são só sugestão: com eles é só ligar no `scripts/som.gd
 
 ## Fantasmas
 
-Quase todas as ações já têm som: 14 das 15 tocam algo (tabela `SONS` em `scripts/som.gd`). Se no jogo parece que não tem, é o volume: elas estão baixas de propósito, e morcego, cavaleiro, latido, arranhão e risada ficam entre -15 e -18 dB.
+Quase todas as ações já têm som: 20 das 22 tocam algo (6 das novas com som emprestado; o Cantar da possuída está mudo) (tabela `SONS` em `scripts/som.gd`). Se no jogo parece que não tem, é o volume: elas estão baixas de propósito, e morcego, cavaleiro, latido, arranhão e risada ficam entre -15 e -18 dB.
 
 | Fantasma | Ação | Som hoje |
 |---|---|---|
 | Morcego | Bater asas | `morcego flap flap.mp3` |
+| Morcego | Mordida sanguinária | emprestado: `caveira mordida.mp3` mais agudo |
 | Cavaleiro | Susto de Espada | `cavaleiro shing.mp3` |
+| Cavaleiro | Levitação | emprestado: `cavaleiro shing.mp3` grave + `caveira pow.mp3` grave |
 | Criança Medonha | Chorar | `criança buaaa.mp3` |
+| Criança Medonha | Berrar | emprestado: `criança buaaa.mp3` mais agudo e curto |
 | Diabrete | Quebrar Objetos | `diabrete quebrando.mp3` (só na quebra) |
+| Diabrete | Cutucada | emprestado: `caveira pow.mp3` bem agudo |
 | Geleia | Comer e regorfar | `geleia nhac.mp3` + `geleia regurgitar.mp3` |
 | Geleia | Lambidão | **nenhum** |
 | Cão | Mastigar / Latido | `cao nhac nhac.mp3` / `cao latido.mp3` |
 | Zumbi | Bafo / Arranhão | `zumbi bafo.mp3` / `zumbi scratch.mp3` |
 | Caveira | Risada / Mordida / Cabeçada | `caveira ahhaha.mp3` / `caveira mordida.mp3` / `caveira pow.mp3` |
 | Palhaço | Música / Balão | `musica palhaço.mp3` / `palhaço balao inflando.mp3` + `estourando.mp3` |
+| Pessoa Possuída | Atacar | emprestado: `cavaleiro shing.mp3` mais agudo, a cada facada |
+| Pessoa Possuída | Manipular | emprestado: `vush invocação.mp3` grave, na troca de corpo |
+| Pessoa Possuída | Cantar | sem som (a música do palhaço emprestada saiu: não combinava) |
 
 ### Falta (a ação fica muda)
 
 - [ ] Geleia, Lambidão: lambida molhada, "slurp" (`geleia lambida.mp3`)
+
+### Emprestados: habilidades novas
+
+- [ ] Morcego, Mordida sanguinária: mordida aguda (`morcego mordida.mp3`), sucção em goles, "slurp" curto pra tocar a cada gole (`morcego sugando.mp3`) e um arroto ou "plop" quando ele morre (`morcego morre.mp3`). Hoje a mordida é a da caveira mais aguda, e os goles e a morte ficam mudos
+- [ ] Criança Medonha, Berrar: grito agudo de criança, curto, uns 0,8 s (`crianca berro.mp3`). Hoje é o choro mais agudo
+- [ ] Diabrete, Cutucada: espetada curta, "tuc" (`diabrete cutucada.mp3`). Hoje é o POW da caveira bem agudo
+- [ ] Pessoa Possuída, Atacar: facada curta e molhada (`possuida facada.mp3`), três seguidas. Hoje é a espada do cavaleiro mais aguda
+- [ ] Pessoa Possuída, Manipular: sussurro na conversa (`possuida sussurro.mp3`), o corpo caindo no chão (`possuida queda.mp3`) e um "vush" grave de troca de corpo (`possuida troca.mp3`). Hoje só a troca toca (o VUUSH da invocação grave)
+- [ ] Pessoa Possuída, Cantar: cantoria desafinada e assustadora, em loop, uns 12 s (`possuida cantando.mp3`) e uma respiração ofegante pro descanso (`possuida ofegante.mp3`). Hoje a corrida e o descanso ficam mudos
+- [ ] Cavaleiro, Levitação: armadura chacoalhando e subindo (`cavaleiro levitando.mp3`) e as peças caindo de volta no lugar, "clank" metálico (`cavaleiro clank.mp3`). Hoje é a espada mais grave e o POW da caveira mais grave
 
 ### Bom ter: um som de aparecer pra cada fantasma
 
@@ -36,6 +53,7 @@ Hoje todos aparecem com o mesmo VUUSH + BUU da invocação. Um som próprio dá 
 - [ ] Zumbi: gemido "uuurgh"
 - [ ] Caveira: chocalho de ossos
 - [ ] Palhaço: buzina de palhaço ou risada
+- [ ] Pessoa Possuída: o convidado sendo possuído, um gemido ou estalo de ossos
 
 ### Bom ter: pedaços de ação sem som
 

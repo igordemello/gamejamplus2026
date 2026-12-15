@@ -10,6 +10,7 @@ var comodo_spawn: String = ""
 var comodos_proibidos: Array[String] = []
 var pontos_spawn: StringName = &""
 var fora_de_casa: bool = false
+var sanidade_possuir: float = 0.0
 # só libera na loja com esse tanto de infartos (GameManager.mortes)
 var mortes_para_liberar: int = 0
 var estava_travada: bool = false
@@ -51,6 +52,7 @@ func _ready() -> void:
 	comodos_proibidos = fantasma.comodos_proibidos
 	pontos_spawn = fantasma.pontos_spawn
 	fora_de_casa = fantasma.fora_de_casa
+	sanidade_possuir = fantasma.sanidade_possuir
 	mortes_para_liberar = fantasma.mortes_para_liberar
 	tipo = fantasma.tipo
 	tier = fantasma.tier
@@ -172,6 +174,8 @@ func caber(label: Label, area: Vector2, minimo: int) -> void:
 
 # onde o fantasma pode ser colocado, ou vazio se pode em qualquer lugar
 func requisito() -> String:
+	if sanidade_possuir > 0.0:
+		return "Só pode ser colocado em quem tem menos de %d de sanidade" % roundi(sanidade_possuir)
 	if comodo_spawn != "":
 		return "Só pode ser colocado " + no_comodo(comodo_spawn)
 	if fora_de_casa:

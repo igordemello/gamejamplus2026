@@ -42,7 +42,7 @@ func rodar() -> void:
 	var montar = endless.get_node("montar_time")
 	var recorde_antes = endless.recorde()
 	var vagas = montar.vagas
-	checar(paused and montar.visible and vagas.size() == 9 and montar.get_node("%comecar").disabled, "endless começa pausado mostrando as 9 cartas pra montar o time")
+	checar(paused and montar.visible and vagas.size() == 10 and montar.get_node("%comecar").disabled, "endless começa pausado mostrando as 10 cartas pra montar o time")
 	checar(not house.ui.painel_objetivos.visible and endless.get_node("placar").visible and not house.tutorial.rodando(), "endless troca os objetivos pelo placar e não tem tutorial")
 	lista = house.ui.get_node("painel_fantasmas/lista")
 	var caveira = vagas.filter(func(v): return v.nome == &"card_caveira")[0]

@@ -32,8 +32,11 @@ func _process(_delta: float) -> void:
 	# o que já está aberto na lore não precisa
 	if alvo == lore.npc:
 		alvo = null
+	# arrastando a carta da possuída: quem dá pra possuir fica com o anel e esbranquiçado
+	var carta = viewport.gui_get_drag_data() if viewport.gui_is_dragging() else null
 	for npc in get_tree().get_nodes_in_group("npc"):
-		npc.em_destaque = npc == alvo
+		npc.possuivel_agora = possuivel(npc, carta)
+		npc.em_destaque = npc == alvo or npc.possuivel_agora
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if alvo or objeto else Control.CURSOR_ARROW
 
 # clicar e segurar num fantasma abre o menu de ações, soltar executa a que estiver no mouse;
@@ -178,6 +181,8 @@ func pode_soltar(card: Variant) -> bool:
 	return pode_soltar_em(card, GameManager.house.get_global_mouse_position())
 
 func pode_soltar_em(card: Variant, pos: Vector2) -> bool:
+	if card.get("sanidade_possuir"):
+		return npc_possuivel_em(card, pos) != null
 	if card.pontos_spawn != &"":
 		return ponto_livre_perto(card.pontos_spawn, pos) != null
 	var house = GameManager.house
@@ -195,13 +200,31 @@ func _drop_data(_at_position: Vector2, card: Variant) -> void:
 	var ponto = ponto_livre_perto(card.pontos_spawn) if card.pontos_spawn != &"" else null
 	var invocacao = INVOCACAO.instantiate()
 	invocacao.fantasma = fantasma
+	var possuido = npc_possuivel_em(card, GameManager.house.get_global_mouse_position()) if card.sanidade_possuir else null
 	if ponto:
 		# o ponto já fica ocupado durante a invocação
 		ponto.ocupante = fantasma
 		invocacao.position = ponto.global_position
+	elif possuido:
+		# ele fica parado em cima do pentagrama até virar o fantasma
+		possuido.atordoar(3.0)
+		fantasma.possuido = possuido
+		invocacao.position = possuido.global_position
 	else:
 		invocacao.position = GameManager.house.get_global_mouse_position()
 	GameManager.house.efeitos_chao.add_child(invocacao)
+
+# a possuída só entra em convidado com a sanidade abaixo do limite dela, fora inimigo e quem está
+# preso pelo ímã (marcado pode: possuir conta como morte)
+func possuivel(npc: Npc, card: Variant) -> bool:
+	var limite = card.get("sanidade_possuir") if card is Object else null
+	return limite and npc.sanidade < limite and not npc.atraido and not npc.is_in_group("inimigo")
+
+func npc_possuivel_em(card: Variant, pos: Vector2) -> Npc:
+	for npc in get_tree().get_nodes_in_group("npc"):
+		if possuivel(npc, card) and npc.desenho_contem(pos):
+			return npc
+	return null
 
 # ponto livre do grupo mais perto do mouse, se tiver algum perto o bastante
 func ponto_livre_perto(grupo: StringName, mouse: Vector2 = GameManager.house.get_global_mouse_position()) -> Node2D:

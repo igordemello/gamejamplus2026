@@ -60,7 +60,6 @@ func latido_feral() -> bool:
 func soltar_onda() -> void:
 	var onda = Node2D.new()
 	onda.material = preload("res://assets/sem_luz.tres")
-	onda.z_index = 2
 	onda.global_position = global_position
 	GameManager.house.y_sort.add_child(onda)
 	var progresso = [0.0]

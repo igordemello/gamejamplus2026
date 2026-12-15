@@ -89,7 +89,8 @@ func _ready() -> void:
 		tutorial.comecar(self, true)
 
 func _process(delta: float) -> void:
-	var restantes = get_tree().get_nodes_in_group("npc").size()
+	# quem a possuída está usando de corpo sai do grupo npc, mas ainda está na festa
+	var restantes = get_tree().get_nodes_in_group("npc").size() + get_tree().get_nodes_in_group("possuido").size()
 	var foram = 1.0 - restantes / float(maxi(npcs_no_comeco, 1))
 	noite.color = noite.color.lerp(cor_festa.lerp(cor_vazia, clampf(foram, 0.0, 1.0)), minf(delta, 1.0))
 	chamar_inimigos()
@@ -255,13 +256,17 @@ func comodo_proibido(pos: Vector2, proibidos: Array[String]) -> bool:
 	var comodo = comodo_em(pos)
 	return proibidos.any(func(p): return p != "" and comodo.begins_with(p))
 
-# multiplicador dos sustos em pos: a música de circo do palhaço deixa o cômodo dela mais forte
+# multiplicador dos sustos em pos: a música de circo do palhaço deixa o cômodo dela mais forte,
+# e a armadura flutuando do cavaleiro, o raio em volta dele
 func intensidade_susto(pos: Vector2) -> float:
 	var comodo = comodo_em(pos)
 	var intensidade = 1.0
 	for palhaco in get_tree().get_nodes_in_group("musica"):
 		if comodo != "" and palhaco.comodo_musica == comodo:
 			intensidade = maxf(intensidade, palhaco.intensidade_musica)
+	for cavaleiro in get_tree().get_nodes_in_group("levitacao"):
+		if pos.distance_to(cavaleiro.global_position) <= cavaleiro.raio_levitacao:
+			intensidade = maxf(intensidade, cavaleiro.intensidade_levitacao)
 	return intensidade
 
 # lado de fora: fora do chão da casa e sem parede em cima (as paredes de fora também contam)

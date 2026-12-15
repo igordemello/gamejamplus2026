@@ -7,7 +7,6 @@ offsets = PackedFloat32Array(0, 1)
 colors = PackedColorArray(1, 1, 1, 0.8, 1, 1, 1, 0)
 
 [node name="fumaca" type="CPUParticles2D"]
-z_index = 1
 emitting = false
 amount = 18
 lifetime = 0.6

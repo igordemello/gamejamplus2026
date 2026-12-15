@@ -31,8 +31,6 @@ var escolhida_antes: Acao
 var carga: Array[float] = []
 var tremor: Array[float] = []
 var passo_carga: int = 0
-# liberou nesse aperto: soltar o mouse não usa ela de cara
-var comprada_agora: Acao
 # clarão do ícone que acabou de liberar
 var flash: float = 0.0
 var indice_flash: int = -1
@@ -53,7 +51,6 @@ func abrir(f: Fantasma, onde: Vector2) -> void:
 		lista.fill(0.0)
 	realce.fill(1.0)
 	escolhida_antes = null
-	comprada_agora = null
 	flash = 0.0
 	pedacos.clear()
 	abertura = 0.0
@@ -68,8 +65,8 @@ func soltar() -> void:
 	var quem = fantasma
 	# fecha antes: fechar devolve o tempo, e uma ação com mira deixa ele lento de novo
 	fechar()
-	# trancada não roda: o executar dá o "não"
-	if acao and acao != comprada_agora and is_instance_valid(quem):
+	# trancada não roda: o executar dá o "não". acabou de liberar: já usa
+	if acao and is_instance_valid(quem):
 		quem.executar(acao)
 
 func fechar() -> void:
@@ -173,7 +170,6 @@ func segurar_trancada(i: int, real: float) -> void:
 func liberar(i: int) -> void:
 	var acao = fantasma.acoes[i]
 	carga[i] = 0.0
-	comprada_agora = acao
 	realce[i] = 1.8
 	piscada[i] = 1.0
 	flash = 1.0

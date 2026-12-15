@@ -1,21 +1,69 @@
 extends Fantasma
 
+const SEM_LUZ = preload("res://assets/sem_luz.tres")
+
 # no corredor, que não é cômodo, vale esse raio
 @export var raio_choro: float = 250.0
 @export var medo_choro: int = 36
 @export var duracao_choro: float = 1.5
 
+# berro em cone, na direção que o jogador escolher
+@export var medo_berro: int = 20
+@export var raio_berro: float = 300.0
+@export var abertura_berro: float = 70.0
+@export var empurrao_berro: float = 180.0
+@export var duracao_onda: float = 0.45
+
 @onready var lagrimas: AnimatedSprite2D = $lagrimas
+@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
+
+# o berro: as ondas que saem da boca (por cima de todo mundo) e a tremida dela
+var ondas: Node2D
+var direcao_berro: Vector2 = Vector2.RIGHT
+var tempo_berro: float = 0.0
 
 # as lágrimas só aparecem chorando (na cena elas ficam à mostra pra dar pra editar)
 func _ready() -> void:
 	lagrimas.hide()
+	ondas = Node2D.new()
+	ondas.material = SEM_LUZ
+	ondas.position = Vector2(0, -45)
+	ondas.draw.connect(_desenhar_ondas)
+	add_child(ondas)
+
+func _process(delta: float) -> void:
+	super(delta)
+	if tempo_berro > 0.0:
+		tempo_berro -= delta
+		sprite.position.x = randi_range(-1, 1) if tempo_berro > 0.0 else 0
+		ondas.queue_redraw()
+	# mirando o berro: quem está no cone ganha o anel
+	if mirando_berro():
+		var direcao = global_position.direction_to(get_global_mouse_position())
+		for npc in get_tree().get_nodes_in_group("npc"):
+			npc.em_destaque = no_cone(npc, direcao)
 
 func ocupado() -> bool:
 	return lagrimas.visible
 
-func area_de(_acao: Acao) -> Dictionary:
-	return area_comodo(raio_choro)
+func mirando_berro() -> bool:
+	var area_jogo = GameManager.house.ui.get_node("area_jogo")
+	return area_jogo.mira_fantasma == self and area_jogo.mira_acao.metodo == &"berrar"
+
+func area_de(acao: Acao) -> Dictionary:
+	if acao.metodo != &"berrar":
+		return area_comodo(raio_choro)
+	# antes de mirar, só o alcance; mirando, o cone até o mouse
+	if not mirando_berro():
+		return area_raio(raio_berro)
+	return {"centro": global_position, "raio": raio_berro, "direcao": global_position.direction_to(get_global_mouse_position()), "abertura": deg_to_rad(abertura_berro)}
+
+func mira_valida(acao: Acao, onde: Vector2) -> bool:
+	return acao.metodo == &"berrar" or super(acao, onde)
+
+func no_cone(npc: Npc, direcao: Vector2) -> bool:
+	var ate = npc.global_position - global_position
+	return ate.length() <= raio_berro and absf(direcao.angle_to(ate)) <= deg_to_rad(abertura_berro) / 2.0
 
 # só chora se tiver exatamente uma pessoa no cômodo dela
 func chorar() -> bool:
@@ -37,3 +85,34 @@ func chorar() -> bool:
 	get_tree().create_timer(duracao_choro).timeout.connect(lagrimas.hide)
 	perto[0].tomar_susto("choro", medo_choro, self)
 	return true
+
+# berra pra onde o jogador clicou: assusta e empurra quem estiver no cone
+func berrar(onde: Vector2) -> bool:
+	direcao_berro = global_position.direction_to(onde)
+	tempo_berro = duracao_onda
+	onomatopeia("IIIIIIH!", Color(0.6, 0.85, 1))
+	var som = GameManager.som.tocar("crianca", 0.8, 0.2)
+	if som:
+		som.pitch_scale = 1.4
+	GameManager.house.camera.tremer(4.0)
+
+	var pegos = get_tree().get_nodes_in_group("npc").filter(func(npc): return no_cone(npc, direcao_berro))
+	var medo = medo_em_grupo(medo_berro, pegos.size())
+	sentir_grupo(pegos)
+	for npc in pegos:
+		npc.velocity += global_position.direction_to(npc.global_position) * empurrao_berro
+		npc.tomar_susto("berro", medo, self)
+	return true
+
+# três arcos saindo da boca no sentido do berro, abrindo e sumindo
+func _desenhar_ondas() -> void:
+	if tempo_berro <= 0.0:
+		return
+	var abertura = deg_to_rad(abertura_berro)
+	var angulo = direcao_berro.angle()
+	for i in 3:
+		var t = clampf((duracao_onda - tempo_berro) / duracao_onda * 1.4 - i * 0.2, 0.0, 1.0)
+		if t <= 0.0 or t >= 1.0:
+			continue
+		var raio = 20.0 + t * (raio_berro - 20.0)
+		ondas.draw_arc(Vector2.ZERO, raio, angulo - abertura / 2.0, angulo + abertura / 2.0, 24, Color(0.8, 0.92, 1, (1.0 - t) * 0.8), 5.0 - 3.0 * t)

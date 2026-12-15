@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://b3hlmb0rdy40m" path="res://scripts/morcego.gd" id="1_4norb"]
 [ext_resource type="Script" uid="uid://dtu3rtcl8iegv" path="res://scripts/acao.gd" id="2_acao"]
 [ext_resource type="Texture2D" uid="uid://podf650q6wdv" path="res://assets/bat-Sheet.png" id="4_a3jf4"]
+[ext_resource type="Texture2D" path="res://assets/UI/acoes/mordida.png" id="5_mordida"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_icone_bater"]
 atlas = ExtResource("4_a3jf4")
@@ -17,6 +18,17 @@ metodo = &"bater_asas"
 resumo = "Bate as asas e o vento empurra quem está em volta"
 propriedade_medo = &"medo_bater_asas"
 em_grupo = true
+
+[sub_resource type="Resource" id="Resource_mordida"]
+script = ExtResource("2_acao")
+nome = "Mordida sanguinária"
+icone = ExtResource("5_mordida")
+descricao = "Gruda no pescoço de quem estiver colado nele e suga o sangue aos goles. Quando acaba, o morcego morre."
+recarga = 3.0
+metodo = &"mordida_sanguinaria"
+resumo = "Gruda em quem está colado e suga até morrer"
+propriedade_medo = &"medo_mordida"
+preco = 1
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_8h54h"]
 atlas = ExtResource("4_a3jf4")
@@ -57,7 +69,7 @@ animations = [{
 [node name="Morcego" type="Node2D" unique_id=494321899]
 script = ExtResource("1_4norb")
 custo = 3
-acoes = Array[ExtResource("2_acao")]([SubResource("Resource_bater_asas")])
+acoes = Array[ExtResource("2_acao")]([SubResource("Resource_bater_asas"), SubResource("Resource_mordida")])
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=990475690]
 texture_filter = 1

@@ -79,17 +79,19 @@
 [ext_resource type="Texture2D" uid="uid://cjnxau6qt84j8" path="res://assets/UI/icon_morte.png" id="74_icone_morte"]
 [ext_resource type="PackedScene" path="res://scene/vitoria.tscn" id="75_vitoria"]
 [ext_resource type="PackedScene" path="res://scene/tutorial.tscn" id="76_tutorial"]
-[ext_resource type="PackedScene" path="res://scene/policial.tscn" id="77_policial"]
-[ext_resource type="PackedScene" path="res://scene/padre.tscn" id="77_padre"]
 [ext_resource type="PackedScene" path="res://scene/cientista.tscn" id="77_cientista"]
+[ext_resource type="PackedScene" path="res://scene/padre.tscn" id="77_padre"]
+[ext_resource type="PackedScene" path="res://scene/policial.tscn" id="77_policial"]
 [ext_resource type="Script" uid="uid://b6cshrshcjpw4" path="res://scripts/baralho.gd" id="78_baralho"]
-[ext_resource type="PackedScene" path="res://scene/lore.tscn" id="79_lore"]
+[ext_resource type="PackedScene" uid="uid://qb38oyv1yqku" path="res://scene/lore.tscn" id="79_lore"]
 [ext_resource type="Script" uid="uid://detu13lvmun48" path="res://scripts/interruptor.gd" id="81_interruptor"]
 [ext_resource type="PackedScene" path="res://scene/endless.tscn" id="82_endless"]
 [ext_resource type="NavigationPolygon" path="res://assets/navegacao_casa.tres" id="nav_casa"]
 [ext_resource type="SpriteFrames" uid="uid://b6uf8awim6umn" path="res://assets/npc/crianca_catarrenta.tres" id="npc_crianca_catarrenta"]
 [ext_resource type="SpriteFrames" uid="uid://cusyb1q5jcg1p" path="res://assets/npc/idoso.tres" id="npc_idoso"]
 [ext_resource type="SpriteFrames" uid="uid://ts4girjdxpvk" path="res://assets/npc/religioso.tres" id="npc_religioso"]
+[ext_resource type="PackedScene" path="res://scene/possuida.tscn" id="possuida_cena"]
+[ext_resource type="Texture2D" uid="uid://dlgpgodbfklwo" path="res://assets/pessoa posssuida/Pessoa Possuida.png" id="possuida_tex"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_morc0"]
 atlas = ExtResource("11_morc")
@@ -122,6 +124,10 @@ region = Rect2(0, 0, 64, 64)
 [sub_resource type="AtlasTexture" id="AtlasTexture_icone_zumbi"]
 atlas = ExtResource("59_zumbi_tex")
 region = Rect2(10, 6, 44, 50)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icone_possuida"]
+atlas = ExtResource("possuida_tex")
+region = Rect2(0, 0, 32, 64)
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_neblina"]
 frequency = 0.012
@@ -443,6 +449,11 @@ icone = ExtResource("56_palhaco_tex")
 layout_mode = 0
 cena = ExtResource("58_zumbi")
 icone = SubResource("AtlasTexture_icone_zumbi")
+
+[node name="card_possuida" parent="UI_main/painel_fantasmas/lista" unique_id=631413755 instance=ExtResource("10_card")]
+layout_mode = 0
+cena = ExtResource("possuida_cena")
+icone = SubResource("AtlasTexture_icone_possuida")
 
 [node name="menu_acoes" type="Control" parent="UI_main" unique_id=1039218413]
 visible = false

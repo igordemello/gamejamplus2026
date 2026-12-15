@@ -62,6 +62,9 @@ var alfa_medidor: float = 0.0
 var saindo: bool = false
 # o mouse está nele (a area_jogo marca): anel de papel no chão, por baixo do desenho
 var em_destaque: bool = false
+# arrastando a carta da possuída e dá pra possuir ele (a area_jogo marca): fica esbranquiçado
+var possuivel_agora: bool = false
+var branco: Sprite2D
 var anel: Node2D
 var alfa_anel: float = 0.0
 
@@ -200,6 +203,7 @@ func _process(delta: float) -> void:
 	alfa_anel = move_toward(alfa_anel, 1.0 if quer_anel else 0.0, 8.0 * minf(delta / maxf(Engine.time_scale, 0.01), 0.05))
 	if alfa_anel > 0.0 or alfa_antes > 0.0:
 		anel.queue_redraw()
+	esbranquecer(possuivel_agora and is_in_group("npc"))
 	if marca:
 		marca.position.y = altura_marca + roundf(sin(Time.get_ticks_msec() / 300.0) * 2.0)
 	if current_estado == Estado.Infarta:
@@ -488,6 +492,10 @@ func tomar_susto(susto: String, pontosDeSusto: int, fantasma: Fantasma = null) -
 		pontos_recebidos *= medo_fugindo
 
 	pular_de_susto()
+	# no raio de um cavaleiro levitando o susto saiu dobrado: mostra isso
+	for cavaleiro in get_tree().get_nodes_in_group("levitacao"):
+		if global_position.distance_to(cavaleiro.global_position) <= cavaleiro.raio_levitacao:
+			cavaleiro.reforcar(self)
 	house.registrar_susto(global_position)
 	somar_medo(pontos_recebidos, fantasma)
 
@@ -572,8 +580,11 @@ func espalhar_medo(delta: float) -> void:
 
 # o mouse está em cima do desenho: o retângulo do quadro, já com escala, respiração e flip
 func mouse_em_cima() -> bool:
+	return desenho_contem(sprite.get_global_mouse_position())
+
+func desenho_contem(pos: Vector2) -> bool:
 	var tamanho = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame).get_size()
-	return Rect2(sprite.offset - tamanho / 2.0, tamanho).has_point(sprite.get_local_mouse_position())
+	return Rect2(sprite.offset - tamanho / 2.0, tamanho).has_point(sprite.to_local(pos))
 
 # nome do tipo, do npc ou, se ele não tiver, do visual
 func dados_lore() -> Dictionary:
@@ -612,6 +623,24 @@ func pular_de_susto() -> void:
 	create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.2)
 	medidor.scale = Vector2(1.4, 1.4)
 	mostrar_exclamacao("!")
+
+# uma cópia branca do desenho por cima, piscando (como a silhueta do ponto da armadura)
+func esbranquecer(sim: bool) -> void:
+	if not sim:
+		if branco:
+			branco.hide()
+		return
+	if branco == null:
+		branco = Sprite2D.new()
+		branco.material = ShaderMaterial.new()
+		branco.material.shader = preload("res://assets/alma.gdshader")
+		branco.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.add_child(branco)
+	branco.texture = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	branco.offset = sprite.offset
+	branco.flip_h = sprite.flip_h
+	branco.modulate.a = 0.45 + 0.15 * sin(Time.get_ticks_msec() / 200.0)
+	branco.show()
 
 # "!" de quadrinho em cima da cabeça
 func mostrar_exclamacao(texto: String) -> void:

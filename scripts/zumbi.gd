@@ -162,7 +162,6 @@ func soltar_nuvens() -> void:
 		nuvem.sprite_frames = sprite.sprite_frames
 		nuvem.animation = &"bafo"
 		nuvem.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		nuvem.z_index = 1
 		nuvem.visible = false
 		nuvem.position = y_sort.to_local(boca + direcao * distancia)
 		nuvem.scale = Vector2.ONE * (1.0 + distancia / raio_bafo * 2.2)

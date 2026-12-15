@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://d2c503jv6oxdh"]
 
-[ext_resource type="Texture2D" path="res://assets/REFACTOR NPCs/Padre.png" id="1_sheet"]
+[ext_resource type="Texture2D" uid="uid://clghcsilyf0yw" path="res://assets/REFACTOR NPCs/Padre.png" id="1_sheet"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_andar0"]
 atlas = ExtResource("1_sheet")

@@ -15,7 +15,6 @@ offsets = PackedFloat32Array(0, 1)
 colors = PackedColorArray(1, 1, 1, 0.75, 1, 1, 1, 0)
 
 [node name="estilhacos" type="CPUParticles2D"]
-z_index = 1
 emitting = false
 amount = 22
 lifetime = 0.8
