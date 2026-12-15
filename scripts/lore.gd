@@ -5,7 +5,7 @@ extends CanvasLayer
 # de baixo pra cima. fecha com o botão, clique fora, botão direito ou Esc
 
 const PAPEL = Color(0.86, 0.84, 0.76)
-const CADEADO = preload("res://assets/UI/cadeado.png")
+const CADEADO = preload("res://assets/UI/cadeado2.png")
 const MARGEM_TELA = 40.0
 
 # câmera lenta enquanto aberto (o mesmo valor do menu de ações)
@@ -15,7 +15,10 @@ const MARGEM_TELA = 40.0
 @onready var retrato: TextureRect = %retrato
 @onready var nome: Label = %nome
 @onready var lbl_medo: Label = %lbl_medo
-@onready var medo: Control = %medo
+@onready var niveis: Control = %niveis
+@onready var barra: Control = %barra
+@onready var lbl_barra: Label = %lbl_barra
+@onready var sanidade: Control = %sanidade
 @onready var lbl_sanidade: Label = %lbl_sanidade
 @onready var arvore: VBoxContainer = %arvore
 @onready var area_jogo = $"../UI_main/area_jogo"
@@ -24,6 +27,9 @@ var npc: Npc
 var aberto: bool = false
 # o nível de medo que a lista mostra (-1 = ainda não montou)
 var nivel_mostrado: int = -1
+# o medidor guarda os últimos valores: o painel ainda aparece sumindo depois que o npc sai
+var barra_mostrada: float = 0.0
+var sanidade_mostrada: float = 1.0
 # lado da tela do painel: 1 = direita (o npc fica na esquerda), -1 = esquerda
 var lado: float = 1.0
 # 0 → 1 quando abre: o painel desliza da borda e aparece
@@ -38,7 +44,9 @@ var estilo_bloqueado: StyleBoxFlat
 func _ready() -> void:
 	hide()
 	%fechar.pressed.connect(fechar)
-	medo.draw.connect(desenhar_medo)
+	niveis.draw.connect(desenhar_niveis)
+	barra.draw.connect(func(): desenhar_barra(barra, barra_mostrada, Color.WHITE))
+	sanidade.draw.connect(func(): desenhar_barra(sanidade, sanidade_mostrada, PAPEL))
 	estilo_liberado = estilo_no(Color(0.17, 0.15, 0.19))
 	estilo_bloqueado = estilo_no(Color(0.1, 0.085, 0.12))
 	for i in Npc.CATEGORIAS.size():
@@ -200,7 +208,12 @@ func _process(_delta: float) -> void:
 	elif npc.nivel_medo != nivel_mostrado:
 		atualizar(true)
 	if is_instance_valid(npc):
-		lbl_sanidade.text = "Sanidade %d" % roundi(npc.sanidade)
+		barra_mostrada = npc.barra_mostrada / 100.0
+		sanidade_mostrada = npc.sanidade / npc.sanidade_maxima
+		lbl_barra.text = "Medo %d/100" % floori(npc.barra_susto)
+		lbl_sanidade.text = "Sanidade %d/%d" % [roundi(npc.sanidade), roundi(npc.sanidade_maxima)]
+		barra.queue_redraw()
+		sanidade.queue_redraw()
 
 func posicionar() -> void:
 	var tela = get_viewport().get_visible_rect().size
@@ -222,8 +235,8 @@ func atualizar(acender: bool) -> void:
 	var antes = nivel_mostrado
 	nivel_mostrado = npc.nivel_medo
 	var tipos = npc.tipos_por_categoria()
-	lbl_medo.text = "Nível de medo %d - %s" % [nivel_mostrado, Npc.NOME_NIVEL[nivel_mostrado]]
-	medo.queue_redraw()
+	lbl_medo.text = "Nível de medo %d/5 - %s" % [nivel_mostrado, Npc.NOME_NIVEL[nivel_mostrado]]
+	niveis.queue_redraw()
 	for i in nos.size():
 		var no = nos[i]
 		var texto: Label = no.texto
@@ -285,8 +298,18 @@ func desenhar_marcador(i: int) -> void:
 	if pulso > 0.0:
 		m.draw_arc(centro, 10.0 + (1.0 - pulso) * 20.0, 0.0, TAU, 32, Color(PAPEL, pulso), 3.0, true)
 
-# os 5 quadradinhos de nível, iguais aos do medidor em cima do npc
-func desenhar_medo() -> void:
+# o medidor de cima do npc (Npc._desenhar_medidor) em 3x: os 5 quadradinhos de nível, a barra de medo e a sanidade
+const CINZA = Color(0.25, 0.25, 0.25)
+
+func desenhar_niveis() -> void:
+	var passo = (niveis.size.x - 6.0 - 27.0) / 4.0
 	for i in 5:
-		var quadrado = Rect2(i * 26.0, 2.0, 18.0, 18.0)
-		medo.draw_rect(quadrado, PAPEL if i < nivel_mostrado else Color(PAPEL, 0.2))
+		var quadrado = Rect2(3.0 + i * passo, 3.0, 27.0, 21.0)
+		niveis.draw_rect(quadrado.grow(3.0), Color.BLACK)
+		niveis.draw_rect(quadrado, Color.WHITE if i < nivel_mostrado else CINZA)
+
+func desenhar_barra(no: Control, valor: float, cor: Color) -> void:
+	var fundo = Rect2(Vector2(3.0, 3.0), no.size - Vector2(6.0, 6.0))
+	no.draw_rect(fundo.grow(3.0), Color.BLACK)
+	no.draw_rect(fundo, CINZA)
+	no.draw_rect(Rect2(fundo.position, Vector2(fundo.size.x * clampf(valor, 0.0, 1.0), fundo.size.y)), cor)

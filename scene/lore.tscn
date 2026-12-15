@@ -1,32 +1,31 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://qb38oyv1yqku"]
 
 [ext_resource type="Script" uid="uid://c08arjd5yfnsi" path="res://scripts/lore.gd" id="1_lore"]
 
-[node name="lore" type="CanvasLayer"]
+[node name="lore" type="CanvasLayer" unique_id=371946163]
 layer = 4
 visible = false
 script = ExtResource("1_lore")
 
-[node name="painel" type="PanelContainer" parent="."]
+[node name="painel" type="PanelContainer" parent="." unique_id=593068247]
 custom_minimum_size = Vector2(700, 0)
-mouse_filter = 0
 
-[node name="margem" type="MarginContainer" parent="painel"]
+[node name="margem" type="MarginContainer" parent="painel" unique_id=382966170]
 layout_mode = 2
 theme_override_constants/margin_left = 28
 theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 28
 theme_override_constants/margin_bottom = 24
 
-[node name="coluna" type="VBoxContainer" parent="painel/margem"]
+[node name="coluna" type="VBoxContainer" parent="painel/margem" unique_id=1129678285]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="topo" type="HBoxContainer" parent="painel/margem/coluna"]
+[node name="topo" type="HBoxContainer" parent="painel/margem/coluna" unique_id=2100997447]
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="retrato" type="TextureRect" parent="painel/margem/coluna/topo"]
+[node name="retrato" type="TextureRect" parent="painel/margem/coluna/topo" unique_id=1986773773]
 unique_name_in_owner = true
 texture_filter = 1
 custom_minimum_size = Vector2(96, 120)
@@ -35,45 +34,68 @@ size_flags_vertical = 4
 expand_mode = 1
 stretch_mode = 5
 
-[node name="textos" type="VBoxContainer" parent="painel/margem/coluna/topo"]
+[node name="textos" type="VBoxContainer" parent="painel/margem/coluna/topo" unique_id=696198611]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_override_constants/separation = 6
 
-[node name="nome" type="Label" parent="painel/margem/coluna/topo/textos"]
+[node name="nome" type="Label" parent="painel/margem/coluna/topo/textos" unique_id=932915106]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.97, 0.95, 0.88, 1)
 theme_override_font_sizes/font_size = 48
 text = "Tipo"
 
-[node name="linha_medo" type="HBoxContainer" parent="painel/margem/coluna/topo/textos"]
+[node name="medidor" type="GridContainer" parent="painel/margem/coluna/topo/textos" unique_id=1042305549]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 4
+columns = 2
 
-[node name="lbl_medo" type="Label" parent="painel/margem/coluna/topo/textos/linha_medo"]
+[node name="niveis" type="Control" parent="painel/margem/coluna/topo/textos/medidor" unique_id=566716705]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.84, 0.76, 1)
-theme_override_font_sizes/font_size = 26
-text = "Nível de medo 0"
-
-[node name="medo" type="Control" parent="painel/margem/coluna/topo/textos/linha_medo"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(124, 22)
+custom_minimum_size = Vector2(186, 27)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="lbl_sanidade" type="Label" parent="painel/margem/coluna/topo/textos"]
+[node name="lbl_medo" type="Label" parent="painel/margem/coluna/topo/textos/medidor" unique_id=245316248]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.84, 0.76, 1)
-theme_override_font_sizes/font_size = 26
-text = "Sanidade 100"
+theme_override_font_sizes/font_size = 24
+text = "Nível de medo 1/5 - Normal"
 
-[node name="fechar" type="Button" parent="painel/margem/coluna/topo"]
+[node name="barra" type="Control" parent="painel/margem/coluna/topo/textos/medidor" unique_id=1884970651]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(186, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="lbl_barra" type="Label" parent="painel/margem/coluna/topo/textos/medidor" unique_id=398578691]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.84, 0.76, 1)
+theme_override_font_sizes/font_size = 24
+text = "Medo 0/100"
+
+[node name="sanidade" type="Control" parent="painel/margem/coluna/topo/textos/medidor" unique_id=2120905213]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(186, 15)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="lbl_sanidade" type="Label" parent="painel/margem/coluna/topo/textos/medidor" unique_id=481902133]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.84, 0.76, 1)
+theme_override_font_sizes/font_size = 24
+text = "Sanidade 100/100"
+
+[node name="fechar" type="Button" parent="painel/margem/coluna/topo" unique_id=929960582]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
@@ -81,10 +103,10 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 22
 text = "Fechar"
 
-[node name="separador" type="HSeparator" parent="painel/margem/coluna"]
+[node name="separador" type="HSeparator" parent="painel/margem/coluna" unique_id=1179703843]
 layout_mode = 2
 
-[node name="arvore" type="VBoxContainer" parent="painel/margem/coluna"]
+[node name="arvore" type="VBoxContainer" parent="painel/margem/coluna" unique_id=760075101]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 0

@@ -232,11 +232,11 @@ theme_override_constants/separation = 0
 [node name="rodape1" type="Label" parent="." unique_id=1526159678]
 layout_mode = 0
 offset_left = 18.0
-offset_top = 476.0
+offset_top = 477.0
 offset_right = 374.0
-offset_bottom = 494.0
-theme_override_font_sizes/font_size = 19
-text = "Pode ser colocado:"
+offset_bottom = 498.0
+theme_override_font_sizes/font_size = 21
+text = "Requisitos:"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -245,9 +245,9 @@ layout_mode = 0
 offset_left = 18.0
 offset_top = 500.0
 offset_right = 374.0
-offset_bottom = 520.0
-theme_override_font_sizes/font_size = 22
-text = "Em qualquer lugar"
+offset_bottom = 522.0
+theme_override_font_sizes/font_size = 20
+text = "- Requisito."
 horizontal_alignment = 1
 vertical_alignment = 1
 

@@ -68,6 +68,7 @@ func _ready() -> void:
 	var area_nome = $nome.size
 	var area_custo = $custo.size
 	var area_tipo = $tipo.size
+	var area_requisito = $rodape2.size
 
 	$arte.texture = icone
 	# uma palavra por linha ("Geleia / Roxa")
@@ -94,9 +95,12 @@ func _ready() -> void:
 	icone_custo.pivot_offset = pivo
 	icone_base = icone_custo.position
 	atualizar_restantes()
-	var textos = rodape()
-	$rodape1.text = textos[0]
-	$rodape2.text = textos[1]
+	# seção de requisitos embaixo; sem requisito ela não aparece
+	var texto = requisito()
+	$rodape1.visible = texto != ""
+	$rodape2.visible = texto != ""
+	$rodape2.text = "- %s." % texto
+	caber($rodape2, area_requisito, 18)
 
 	# uma linha por ação; com 3 cabem só com letras menores
 	var acoes = fantasma.acoes
@@ -166,20 +170,20 @@ func caber(label: Label, area: Vector2, minimo: int) -> void:
 		tamanho -= 2
 		label.add_theme_font_size_override("font_size", tamanho)
 
-func inicial(texto: String) -> String:
-	return texto.substr(0, 1).to_upper() + texto.substr(1)
-
-# as duas linhas de baixo da carta, conforme onde o fantasma pode ser colocado
-func rodape() -> Array[String]:
+# onde o fantasma pode ser colocado, ou vazio se pode em qualquer lugar
+func requisito() -> String:
 	if comodo_spawn != "":
-		return ["Só pode ser colocado em:", inicial(comodo_spawn)]
+		return "Só pode ser colocado " + no_comodo(comodo_spawn)
 	if fora_de_casa:
-		return ["Só pode ser colocado:", "Do lado de fora"]
+		return "Só pode ser colocado do lado de fora"
 	if pontos_spawn != &"":
-		return ["Só pode ser colocado:", {&"lareira": "Na lareira", &"armadura": "Nas armaduras"}.get(pontos_spawn, inicial(pontos_spawn))]
+		return "Só pode ser colocado " + {&"lareira": "na lareira", &"armadura": "nas armaduras"}.get(pontos_spawn, "em " + pontos_spawn)
 	if not comodos_proibidos.is_empty():
-		return ["Não pode ser colocado em:", ", ".join(comodos_proibidos.map(inicial))]
-	return ["Pode ser colocado:", "Em qualquer lugar"]
+		return "Não pode ser colocado " + ", ".join(comodos_proibidos.map(no_comodo))
+	return ""
+
+func no_comodo(comodo: String) -> String:
+	return ("na " if comodo == "cozinha" else "no ") + comodo
 
 # resumo da ação à esquerda, medo à direita
 func criar_habilidade(acao: Acao, fantasma: Fantasma, altura: float, fonte_resumo: int, fonte_medo: int) -> void:
@@ -187,6 +191,17 @@ func criar_habilidade(acao: Acao, fantasma: Fantasma, altura: float, fonte_resum
 	linha.custom_minimum_size.y = altura
 	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	linha.add_theme_constant_override("separation", 8)
+
+	# trancada: cadeado na frente e a linha apagada (libera no menu de ações, com sustos)
+	if acao.preco > 0:
+		var cadeado = TextureRect.new()
+		cadeado.texture = preload("res://assets/UI/cadeado2.png")
+		cadeado.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		cadeado.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		cadeado.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		cadeado.custom_minimum_size = Vector2(24, 24)
+		cadeado.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		linha.add_child(cadeado, true)
 
 	var resumo = Label.new()
 	resumo.text = acao.resumo
@@ -203,6 +218,9 @@ func criar_habilidade(acao: Acao, fantasma: Fantasma, altura: float, fonte_resum
 	medo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	medo.add_theme_font_size_override("font_size", fonte_medo)
 	linha.add_child(medo, true)
+	if acao.preco > 0:
+		resumo.modulate.a = 0.55
+		medo.modulate.a = 0.55
 
 	# nome legível: o endless duplica a carta, e nome automático (@HBoxContainer@...) não duplica
 	$habilidades.add_child(linha, true)

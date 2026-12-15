@@ -51,6 +51,14 @@ Hoje todos aparecem com o mesmo VUUSH + BUU da invocação. Um som próprio dá 
 - [ ] Ação negada (em recarga ou sem alvo): "tum" abafado, bem baixo
 - [ ] Recarga pronta: brilho curtinho, bem baixo (vai tocar muito)
 
+### Falta: desbloquear habilidade
+
+Segurar uma habilidade trancada no menu de ações enche o círculo e compra (`scripts/menu_acoes.gd`, `Fantasma.comprar`).
+
+- [ ] Liberou: cadeado abrindo e caindo, "clack" metálico (`desbloquear habilidade.mp3`). Hoje fica mudo: o `desbloquear carta.mp3` soava como porta e saiu
+- [ ] Enchendo: carga subindo, que dê pra tocar em degraus ou em loop com o tom subindo (`habilidade enchendo.mp3`). Hoje são 5 tiques do `hover generico de ui.mp3`, cada um mais agudo
+- [ ] Sem sustos pra comprar: "não" grave, moeda faltando (`sem sustos.mp3`). Hoje é o `hover generico de ui.mp3` bem grave
+
 ## NPCs
 
 Hoje todo NPC usa os mesmos sons: 6 gritos sorteados (`sustos/susto1..6.mp3`), um "socorro" ao fugir e o infarto. Por isso homem sai com grito de mulher e vice-versa.

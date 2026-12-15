@@ -34,6 +34,7 @@ resumo = "Anda até a pessoa mais perto e dá um arranhão"
 propriedade_medo = &"medo_arranhao"
 recarga = 15.0
 metodo = &"arranhao"
+preco = 3
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_arranhao0"]
 atlas = ExtResource("4_arranhao")

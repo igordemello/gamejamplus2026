@@ -76,6 +76,8 @@ const CONTRA = {
 @export var espera_passeio_max: float = 5.0
 
 var recarga_restante: Dictionary = {}
+# ações com preço que já foram liberadas nesse fantasma
+var compradas: Dictionary = {}
 var selecionado: bool = false
 # cópia por fantasma, senão o brilho de um acende todos
 var material_fantasma: ShaderMaterial = CONTORNO.duplicate()
@@ -167,8 +169,22 @@ func mouse_em_cima() -> bool:
 	var centro = sprite.global_position + sprite.offset * sprite.global_scale
 	return centro.distance_to(get_global_mouse_position()) <= raio_clique * (1.25 if no_hover else 1.0)
 
+func liberada(acao: Acao) -> bool:
+	return acao.preco <= 0 or compradas.has(acao)
+
+# o menu de ações chama quando a ação encheu (já conferiu os sustos)
+func comprar(acao: Acao) -> void:
+	GameManager.sustos -= acao.preco
+	compradas[acao] = true
+	pulinho()
+	onomatopeia("LIBERADO!", Color(0.86, 0.84, 0.76))
+	GameManager.house.camera.tremer(6.0)
+	GameManager.house.pos.chutar(4.0)
+
 func executar(acao: Acao) -> void:
-	if acao.mira and recarga_restante.get(acao, 0.0) <= 0.0:
+	if not liberada(acao):
+		negar()
+	elif acao.mira and recarga_restante.get(acao, 0.0) <= 0.0:
 		GameManager.house.ui.get_node("area_jogo").comecar_mira(self, acao)
 	elif recarga_restante.get(acao, 0.0) <= 0.0 and call(acao.metodo):
 		acao_feita(acao)

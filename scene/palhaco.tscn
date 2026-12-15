@@ -83,6 +83,7 @@ resumo = "Por 8 s, todo susto no cômodo fica 50% mais forte"
 propriedade_medo = &"intensidade_musica"
 recarga = 14.0
 metodo = &"musica_de_circo"
+preco = 3
 
 [sub_resource type="Resource" id="Resource_balao"]
 script = ExtResource("2_acao")

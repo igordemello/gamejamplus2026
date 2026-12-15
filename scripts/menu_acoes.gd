@@ -1,9 +1,16 @@
 extends Control
 
+const CADEADO = preload("res://assets/UI/cadeado2.png")
+const ICONE_SUSTO = preload("res://assets/UI/icon_susto.png")
+const PAPEL = Color(0.86, 0.84, 0.76)
+const VERMELHO = Color(0.9, 0.25, 0.2)
+
 @export var tempo_lento: float = 0.25
 @export var raio_icone: float = 34.0
 @export var distancia_icones: float = 120.0
 @export var espaco_icones: float = 92.0
+# segurando numa ação trancada, quanto tempo (real) até encher e liberar
+@export var tempo_compra: float = 0.9
 
 @onready var painel_descricao: PanelContainer = $painel_descricao
 @onready var titulo: Label = $painel_descricao/textos/titulo
@@ -20,6 +27,19 @@ var abertura: float = 1.0
 var realce: Array[float] = []
 var piscada: Array[float] = []
 var escolhida_antes: Acao
+# ação trancada: o quanto encheu segurando (0 a 1) e a tremida do "sem sustos" (1 a 0)
+var carga: Array[float] = []
+var tremor: Array[float] = []
+var passo_carga: int = 0
+# liberou nesse aperto: soltar o mouse não usa ela de cara
+var comprada_agora: Acao
+# clarão do ícone que acabou de liberar
+var flash: float = 0.0
+var indice_flash: int = -1
+var brilhando: bool = false
+# metades do cadeado e faíscas da compra: {pos, vel, giro, ang, vida, metade (-1 ou 1; 0 = faísca)}
+var pedacos: Array = []
+var tempo: float = 0.0
 
 func abrir(f: Fantasma, onde: Vector2) -> void:
 	fantasma = f
@@ -28,11 +48,14 @@ func abrir(f: Fantasma, onde: Vector2) -> void:
 	bolinha = Vector2.ZERO
 	sentido = -1.0 if onde.y > distancia_icones + raio_icone + 140 else 1.0
 	GameManager.mudar_tempo(tempo_lento, 0.15)
-	realce.resize(f.acoes.size())
+	for lista in [realce, piscada, carga, tremor]:
+		lista.resize(f.acoes.size())
+		lista.fill(0.0)
 	realce.fill(1.0)
-	piscada.resize(f.acoes.size())
-	piscada.fill(0.0)
 	escolhida_antes = null
+	comprada_agora = null
+	flash = 0.0
+	pedacos.clear()
 	abertura = 0.0
 	var tween = create_tween().set_ignore_time_scale()
 	tween.tween_property(self, "abertura", 1.0, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -45,12 +68,16 @@ func soltar() -> void:
 	var quem = fantasma
 	# fecha antes: fechar devolve o tempo, e uma ação com mira deixa ele lento de novo
 	fechar()
-	if acao and is_instance_valid(quem):
+	# trancada não roda: o executar dá o "não"
+	if acao and acao != comprada_agora and is_instance_valid(quem):
 		quem.executar(acao)
 
 func fechar() -> void:
 	if is_instance_valid(fantasma):
 		fantasma.selecionado = false
+		if brilhando:
+			fantasma.material_fantasma.set_shader_parameter("brilho", 0.0)
+	brilhando = false
 	fantasma = null
 	GameManager.mudar_tempo(1.0, 0.1)
 	hide()
@@ -73,13 +100,35 @@ func _process(delta: float) -> void:
 	var acao = acao_na_bolinha()
 	# delta sem a câmera lenta, senão o realce fica arrastado
 	var real = minf(delta / maxf(Engine.time_scale, 0.01), 0.05)
+	tempo += real
+	if acao != escolhida_antes:
+		passo_carga = 0
 	for i in realce.size():
 		var dela = fantasma.acoes[i] == acao
 		realce[i] = lerpf(realce[i], 1.25 if dela else 1.0, minf(20.0 * real, 1.0))
 		piscada[i] = maxf(piscada[i] - 4.0 * real, 0.0)
+		tremor[i] = maxf(tremor[i] - 2.5 * real, 0.0)
 		if dela and acao != escolhida_antes:
 			piscada[i] = 1.0
+		if dela and not fantasma.liberada(acao):
+			segurar_trancada(i, real)
+		else:
+			carga[i] = maxf(carga[i] - 3.0 * real, 0.0)
 	escolhida_antes = acao
+
+	flash = maxf(flash - 3.0 * real, 0.0)
+	for p in pedacos:
+		p.vel += Vector2(0, 900.0 * real)
+		p.pos += p.vel * real
+		p.ang += p.giro * real
+		p.vida -= 1.6 * real
+	pedacos = pedacos.filter(func(p): return p.vida > 0.0)
+	# o fantasma vai ficando branco enquanto enche
+	var brilho = maxf(carga.max() * 0.5, flash)
+	if brilho > 0.0 or brilhando:
+		fantasma.material_fantasma.set_shader_parameter("brilho", brilho)
+	brilhando = brilho > 0.0
+
 	painel_descricao.visible = acao != null
 	if acao:
 		titulo.text = acao.nome
@@ -88,10 +137,60 @@ func _process(delta: float) -> void:
 			descricao.text += "\nMedo " + acao.texto_medo(fantasma)
 		if acao.em_grupo:
 			descricao.text += "\nQuanto mais gente pegar, mais forte!"
-		var borda = (distancia_icones + raio_icone + 14) * sentido
+		if not fantasma.liberada(acao):
+			var falta = acao.preco - GameManager.sustos
+			if falta <= 0:
+				descricao.text += "\nSegure pra liberar!"
+			else:
+				descricao.text += "\nFalta%s %d susto%s pra liberar" % ["m" if falta > 1 else "", falta, "s" if falta > 1 else ""]
+		# com ação trancada em cima dos ícones, o preço precisa de espaço
+		var folga = 48 if sentido < 0 and fantasma.acoes.any(func(a): return not fantasma.liberada(a)) else 0
+		var borda = (distancia_icones + raio_icone + 14 + folga) * sentido
 		painel_descricao.position.x = -painel_descricao.size.x / 2
 		painel_descricao.position.y = borda - painel_descricao.size.y if sentido < 0 else borda
 	queue_redraw()
+
+# bolinha numa ação trancada: com sustos, enche de baixo pra cima e libera; sem, treme e não deixa
+func segurar_trancada(i: int, real: float) -> void:
+	var acao = fantasma.acoes[i]
+	if GameManager.sustos < acao.preco:
+		carga[i] = 0.0
+		if tremor[i] <= 0.0:
+			tremor[i] = 1.0
+			# o som só quando entra, a tremida repete enquanto ficar em cima
+			if acao != escolhida_antes:
+				tocar("hover_ui", 0.5)
+		return
+	carga[i] += real / tempo_compra
+	# tique cada vez mais agudo enquanto enche
+	var passo = int(carga[i] * 5.0)
+	if passo > passo_carga:
+		tocar("hover_ui", 0.9 + 0.2 * passo)
+	passo_carga = passo
+	if carga[i] >= 1.0:
+		liberar(i)
+
+func liberar(i: int) -> void:
+	var acao = fantasma.acoes[i]
+	carga[i] = 0.0
+	comprada_agora = acao
+	realce[i] = 1.8
+	piscada[i] = 1.0
+	flash = 1.0
+	indice_flash = i
+	fantasma.comprar(acao)
+	# o cadeado parte em dois e voam faíscas
+	var c = centro_icone(i)
+	for lado in [-1, 1]:
+		pedacos.append({"pos": c, "vel": Vector2(lado * 170, -280), "giro": lado * 9.0, "ang": 0.0, "vida": 1.0, "metade": lado})
+	for k in 12:
+		var direcao = Vector2.from_angle(TAU * k / 12.0 + randf() * 0.4)
+		pedacos.append({"pos": c + direcao * raio_icone, "vel": direcao * randf_range(220, 400), "giro": 0.0, "ang": 0.0, "vida": randf_range(0.5, 0.9), "metade": 0})
+
+func tocar(nome: String, tom: float) -> void:
+	var som = GameManager.som.tocar_ui(nome)
+	if som:
+		som.pitch_scale = tom
 
 func centro_icone(i: int) -> Vector2:
 	var n = fantasma.acoes.size()
@@ -118,6 +217,9 @@ func _draw() -> void:
 		var acao = fantasma.acoes[i]
 		var c = centro_icone(i) * abertura
 		var r = raio_icone * abertura * realce[i]
+		if not fantasma.liberada(acao):
+			desenhar_trancada(i, c, r, fonte)
+			continue
 		var falta = fantasma.recarga_restante.get(acao, 0.0)
 
 		draw_circle(c, r, Color(0, 0, 0, 0.6), true, -1.0, true)
@@ -133,6 +235,61 @@ func _draw() -> void:
 		draw_arc(c, r, -PI / 2, -PI / 2 + TAU * progresso, 48, Color.WHITE, 3.0 if acao == escolhida else 2.0, true)
 		if falta > 0.0:
 			draw_string(fonte, c + Vector2(-r, 9), str(ceili(falta)), HORIZONTAL_ALIGNMENT_CENTER, r * 2, 26)
+		# acabou de liberar: clarão branco e um anel grande abrindo
+		if i == indice_flash and flash > 0.0:
+			draw_circle(c, r, Color(1, 1, 1, flash * 0.8), true, -1.0, true)
+			draw_arc(c, r * (1.0 + (1.0 - flash) * 1.4), 0, TAU, 48, Color(1, 1, 1, flash), 5.0, true)
 		# anel que abre e some quando a bolinha entra no ícone
 		if piscada[i] > 0.0:
 			draw_arc(c, r * (1.0 + (1.0 - piscada[i]) * 0.5), 0, TAU, 48, Color(1, 1, 1, piscada[i]), 3.0, true)
+
+	for p in pedacos:
+		var alfa = clampf(p.vida * 2.0, 0.0, 1.0)
+		if p.metade == 0:
+			draw_rect(Rect2(p.pos - Vector2(3, 3), Vector2(6, 6)), Color(PAPEL, alfa))
+			continue
+		var lado = raio_icone * 1.2
+		draw_set_transform(p.pos, p.ang)
+		var esquerda = p.metade < 0
+		draw_texture_rect_region(CADEADO, Rect2(-lado / 2 if esquerda else 0.0, -lado / 2, lado / 2, lado), Rect2(0 if esquerda else 16, 0, 16, 32), Color(1, 1, 1, alfa))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+# cadeado no ícone e o preço em cima. segurando, enche de baixo pra cima, treme, o cadeado chacoalha
+# e o preço cresce; sem sustos, o preço fica vermelho e tudo balança de um lado pro outro
+func desenhar_trancada(i: int, c: Vector2, r: float, fonte: Font) -> void:
+	var acao = fantasma.acoes[i]
+	var k = carga[i]
+	var pode = GameManager.sustos >= acao.preco
+	c += Vector2(randf_range(-1, 1), randf_range(-1, 1)) * k * 4.0 + Vector2(sin(tempo * 60.0) * tremor[i] * 7.0, 0.0)
+	r *= 1.0 + 0.15 * k
+
+	draw_circle(c, r, Color(0, 0, 0, 0.75), true, -1.0, true)
+	if acao.icone:
+		var t = acao.icone.get_size()
+		var tam = t * (r * 1.4 / maxf(t.x, t.y))
+		draw_texture_rect(acao.icone, Rect2(c - tam / 2, tam), false, Color(1, 1, 1, 0.15))
+	if k > 0.02:
+		# o pedaço do círculo abaixo da linha da carga: o arco de um lado da linha até o outro, por baixo
+		var a = asin(1.0 - 2.0 * minf(k, 1.0))
+		var pontos = PackedVector2Array()
+		for j in 25:
+			pontos.append(c + Vector2.from_angle(lerpf(a, PI - a, j / 24.0)) * r)
+		draw_colored_polygon(pontos, Color(PAPEL, 0.55))
+		draw_line(pontos[0], pontos[-1], Color.WHITE, 2.0, true)
+	var lado = r * 1.2
+	draw_set_transform(c, sin(tempo * 40.0) * 0.15 * k)
+	draw_texture_rect(CADEADO, Rect2(-lado / 2, -lado / 2, lado, lado), false)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	draw_arc(c, r, 0, TAU, 48, Color(1, 1, 1, 0.25 + 0.75 * k), 2.0 + 2.0 * k, true)
+
+	var texto = str(acao.preco)
+	var largura = fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
+	var icone = 28.0
+	var escala = 1.0 + 0.7 * k + 0.25 * tremor[i]
+	var onde = c + Vector2(0, -r - 8 - 14 * escala) + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * k * 2.5
+	draw_set_transform(onde, sin(tempo * 30.0) * 0.1 * k, Vector2.ONE * escala)
+	var x = -(largura + 4 + icone) / 2
+	draw_rect(Rect2(x - 6, -icone / 2 - 4, largura + icone + 16, icone + 6), Color(0.05, 0.04, 0.06, 0.85))
+	draw_string(fonte, Vector2(x, 9), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, PAPEL.lerp(Color.WHITE, k) if pode else VERMELHO)
+	draw_texture_rect(ICONE_SUSTO, Rect2(x + largura + 4, -icone / 2 - 2, icone, icone), false, Color.WHITE if pode else Color(1, 0.55, 0.5))
+	draw_set_transform_matrix(Transform2D.IDENTITY)

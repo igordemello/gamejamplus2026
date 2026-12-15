@@ -267,6 +267,7 @@ resumo = "Latido invertido que assusta todo mundo no cômodo"
 propriedade_medo = &"medo_latido"
 recarga = 6.0
 metodo = &"latido_feral"
+preco = 2
 em_grupo = true
 
 [node name="Cão Possuído" type="Node2D"]
