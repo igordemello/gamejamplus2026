@@ -1,12 +1,14 @@
 extends Node2D
 
 # interruptor de luz na parede: segurando, a luz do cômodo fica piscando e todo mundo lá dentro leva susto.
-# é o primo do objeto levitável (susto sem fantasma, nunca expulsa ninguém). o desenho ainda é um quadradinho amarelo,
-# e os sons são feitos na hora: trocar por arte e mp3 quando tiver
+# é o primo do objeto levitável (susto sem fantasma, nunca expulsa ninguém). os sons ainda são feitos na hora: trocar por mp3 quando tiver
 
 const AMARELO = Color(1.0, 0.85, 0.2)
 const PAPEL = Color(0.86, 0.84, 0.76)
-const TAMANHO = Vector2(18, 26)
+const PARADO = preload("res://assets/interruptor1.png")
+const SEGURANDO = preload("res://assets/interruptor2.png")
+# o sprite é 24x32; na casa ele fica um pouco menor
+const TAMANHO = Vector2(18, 24)
 
 # o cômodo (em houseRegions) que ele apaga
 @export var comodo: NavigationRegion2D
@@ -45,6 +47,7 @@ func _ready() -> void:
 	add_to_group("interruptor")
 	# o quadradinho e o pisca-pisca não pegam a cor da noite
 	material = preload("res://assets/sem_luz.tres")
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if som_clique == null:
 		som_clique = gerar_som(0.06, func(t): return (randf() * 2.0 - 1.0) * exp(-t * 300.0) * 0.7 + sin(t * TAU * 1800.0) * exp(-t * 180.0) * 0.5)
 		# 100 Hz de lâmpada falhando, com chiado; 0,2 s fecha 20 ondas, então o loop não estala
@@ -179,19 +182,15 @@ func _draw() -> void:
 	for f in faiscas:
 		draw_line(f[0], f[0] - f[1] * 0.04, Color(1, 0.95, 0.6, f[2]), 2.0)
 
-	# a placa amarela, que treme segurando e afunda no clique
+	# a placa, que treme segurando e afunda no clique
 	var carga = minf(tempo / tempo_carga, 1.0) if segurando else 0.0
 	var tremida = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)).round() * 2.0 * carga
 	var tamanho = TAMANHO * (1.0 + 0.15 * realce) * Vector2(1.0 + 0.2 * amasso, 1.0 - 0.2 * amasso)
 	var placa = Rect2(-tamanho / 2.0 + tremida, tamanho)
 	if realce > 0.01:
-		draw_rect(placa.grow(5.0), Color(1, 1, 1, realce * 0.9), false, 2.0)
-	draw_rect(placa.grow(2.0), Color.BLACK)
-	draw_rect(placa, AMARELO.lerp(Color.WHITE, 0.4 * clarao))
-	# a alavanca: em cima desligada, embaixo segurando
-	var alavanca = Vector2(tamanho.x * 0.35, tamanho.y * 0.4)
-	var y = placa.position.y + (tamanho.y * 0.52 if segurando else tamanho.y * 0.08)
-	draw_rect(Rect2(Vector2(placa.get_center().x - alavanca.x / 2.0, y), alavanca), Color(0.3, 0.22, 0.05))
+		draw_rect(placa.grow(2.0), Color(1, 1, 1, realce * 0.4), false, 1.0)
+	# segurando, a alavanca desce (o outro sprite); o relâmpago clareia a placa
+	draw_texture_rect(SEGURANDO if segurando else PARADO, placa, false, Color.WHITE.lerp(Color(1.6, 1.6, 1.5), clarao))
 
 # som de placeholder: amostras de onda(t) em 16 bits
 static func gerar_som(duracao: float, onda: Callable, repetir: bool = false) -> AudioStreamWAV:
