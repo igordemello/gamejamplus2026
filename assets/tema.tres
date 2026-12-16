@@ -125,12 +125,11 @@ content_margin_bottom = 3.0
 bg_color = Color(0.86, 0.84, 0.76, 0.22)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_painel_opaco"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
 bg_color = Color(0.05, 0.04, 0.06, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.86, 0.84, 0.76, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_painel"]
 content_margin_left = 2.0

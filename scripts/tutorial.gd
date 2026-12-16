@@ -74,36 +74,36 @@ func comecar(casa, comeco_da_partida: bool = false) -> void:
 	niveis_inicial = total_de_niveis()
 	var cam = house.camera
 	passos = [
-		{"texto": "Deram uma festa na SUA casa sem convidar você. Hora de assombrar até não sobrar ninguém!"},
-		{"texto": "Segure o botão esquerdo no vaso da seta: todo mundo naquele cômodo leva um susto.",
+		{"texto": "Deram uma festa na SUA casa. Expulse todo mundo!"},
+		{"texto": "Segure o vaso da seta: assusta quem está no cômodo.",
 			"alvo": levitavel_com_gente,
 			"fazendo": func(): return get_tree().get_nodes_in_group("levitavel").any(func(o): return o.segurando),
-			"texto_fazendo": "Isso! Continue segurando até a barra de medo em cima deles encher.",
+			"texto_fazendo": "Isso! Segure até a barra de medo encher.",
 			"trancar": true,
 			"aproximar": true,
 			"feito": func(): return total_de_niveis() > niveis_inicial},
-		{"texto": "Cada nível de medo rende 1 susto, a sua moeda. Olhe o contador subir!",
+		{"texto": "Cada nível de medo vale 1 susto, sua moeda.",
 			"destaque": house.ui.get_node("contadores/sustos"), "auto": 4.0},
-		{"texto": "Gaste seus sustos: arraste uma carta até a casa. Os quadradinhos mostram onde ela cabe.",
+		{"texto": "Arraste uma carta até a casa pra invocar.",
 			"destaque": house.ui.get_node("painel_fantasmas"),
 			"feito": func(): return get_tree().get_nodes_in_group("fantasma").size() > fantasmas_inicial},
-		{"texto": "Um fantasma! Segure o botão esquerdo nele e solte numa ação. O círculo mostra o alcance.",
+		{"texto": "Segure no fantasma e solte numa ação.",
 			"alvo": ultimo_fantasma,
 			"feito": func(): return get_tree().get_nodes_in_group("fantasma").any(func(f): return f.recarga_restante.values().any(func(r): return r > 0.0))},
-		{"texto": "Quanto mais gente dentro do alcance, mais forte o susto. Junte o povo e capriche!", "auto": 5.0},
-		{"texto": "A barrinha de baixo é a sanidade: ela segura o medo. Tier baixo quebra, tier alto assusta!", "auto": 6.0},
-		{"texto": "Cada convidado tem uma fraqueza: um tipo de fantasma. Clique em quem tem a caveira e veja!",
+		{"texto": "Mais gente na área marcada, mais medo!", "auto": 4.0},
+		{"texto": "Sanidade (barra de baixo) segura o medo. Tier baixo quebra.", "auto": 5.0},
+		{"texto": "Cada convidado tem uma fraqueza. Clique no da caveira!",
 			"alvo": marcado_vivo,
 			"feito": func(): return viu_lore and not house.get_node("lore").aberto},
-		{"texto": "No nível %d (%d dos 5 quadradinhos), o fantasma da fraqueza que encher o medo mata do coração!" % [Npc.NIVEL_INFARTO, Npc.NIVEL_INFARTO]},
-		{"texto": "Pra vencer: casa vazia e pelo menos um objetivo cumprido. Eles ficam aqui no canto.",
+		{"texto": "Com %d quadradinhos acesos, a fraqueza mata do coração!" % Npc.NIVEL_INFARTO},
+		{"texto": "Pra vencer: casa vazia + 1 objetivo.",
 			"destaque": house.ui.get_node("objetivos"), "abrir_objetivos": true},
-		{"texto": "Difícil alcançar alguém? O ímã puxa um convidado pra onde quiser e prende ele lá por %d s." % house.ui.poder.tempo_preso,
+		{"texto": "Ímã: prende alguém onde você quiser por %d s." % house.ui.poder.tempo_preso,
 			"destaque": house.ui.poder},
-		{"texto": "Rodinha dá zoom, botão direito arrasta a câmera. Experimente!",
+		{"texto": "Rodinha: zoom. Botão direito: arrasta.",
 			"feito": func(): return absf(cam.zoom_alvo - zoom_inicial) > 0.01 or cam.arrastado - arrastado_inicial > 100.0},
-		{"texto": "Mortes chamam polícia, padre e cientista: eles atrapalham e só a fraqueza deles mata!"},
-		{"texto": "Em %d minutos amanhece e a festa acaba. Esc pausa. Boa assombração!" % int(house.tempo_limite / 60.0)},
+		{"texto": "Mortes chamam inimigos: só a fraqueza deles mata."},
+		{"texto": "Em %d min amanhece. Esc pausa. Boa assombração!" % int(house.tempo_limite / 60.0)},
 	]
 	viu_lore = false
 	vaso_atual = null
@@ -325,7 +325,7 @@ func apagar_destaques() -> void:
 func topo_na_tela(no: CanvasItem) -> Vector2:
 	if no is Npc:
 		# acima da caveira de marcado
-		return no.get_global_transform_with_canvas() * Vector2(0, no.altura_marca - 16.0) if no.marca else no.get_global_transform_with_canvas() * Vector2(0, no.topo_desenho)
+		return no.get_global_transform_with_canvas() * Vector2(0, no.marca.position.y - 16.0) if no.marca else no.get_global_transform_with_canvas() * Vector2(0, no.topo_desenho)
 	if no is Fantasma:
 		var sprite: AnimatedSprite2D = no.get_node("AnimatedSprite2D")
 		return sprite.get_global_transform_with_canvas() * sprite.offset - Vector2(0, no.raio_clique * house.camera.zoom.x)

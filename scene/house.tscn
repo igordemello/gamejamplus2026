@@ -247,7 +247,7 @@ theme_override_constants/separation = 6
 [node name="sustos" type="HBoxContainer" parent="UI_main/contadores" unique_id=1693541514]
 layout_mode = 2
 tooltip_text = "Sustos
-Sua moeda. Toda vez que alguém sobe um nível de medo, você ganha. Use para conjurar fantasmas."
+Sua moeda: +1 quando alguém sobe um nível de medo. Compra fantasmas."
 theme_override_constants/separation = 10
 
 [node name="icone" type="TextureRect" parent="UI_main/contadores/sustos" unique_id=1966020292]
@@ -316,7 +316,7 @@ theme_override_constants/separation = 12
 [node name="titulo" type="Label" parent="UI_main/objetivos/margem/coluna/cabecalho" unique_id=686167761]
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
-text = "Cumpra pelo menos 1"
+text = "Objetivos"
 
 [node name="resumo" type="Label" parent="UI_main/objetivos/margem/coluna/cabecalho" unique_id=1382184531]
 modulate = Color(1, 1, 1, 0)
@@ -356,13 +356,13 @@ mouse_filter = 2
 [node name="casa" type="Label" parent="UI_main/objetivos/margem/coluna/recorte/corpo" unique_id=1602806740]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.84, 0.76, 1)
-text = "Tirar todo mundo da casa"
+text = "Esvaziar a casa"
 
 [node name="um_destes" type="Label" parent="UI_main/objetivos/margem/coluna/recorte/corpo" unique_id=414424472]
 modulate = Color(0.75, 0.75, 0.75, 1)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.84, 0.76, 1)
-text = "e cumprir um destes:"
+text = "+ 1 destes:"
 
 [node name="marcados" type="Label" parent="UI_main/objetivos/margem/coluna/recorte/corpo" unique_id=709234385]
 layout_mode = 2
@@ -377,12 +377,12 @@ theme_override_constants/separation = 8
 [node name="comodos" type="Label" parent="UI_main/objetivos/margem/coluna/recorte/corpo" unique_id=880667902]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.84, 0.76, 1)
-text = "Assustar em todos os cômodos juntos"
+text = "Assustar os cômodos juntos"
 
 [node name="policial" type="Label" parent="UI_main/objetivos/margem/coluna/recorte/corpo" unique_id=230750829]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.84, 0.76, 1)
-text = "Matar um policial"
+text = "Matar o policial"
 
 [node name="painel_fantasmas" type="Control" parent="UI_main" unique_id=2048188518]
 layout_mode = 3
@@ -475,13 +475,13 @@ theme_override_constants/separation = 2
 
 [node name="titulo" type="Label" parent="UI_main/menu_acoes/painel_descricao/textos" unique_id=1465813810]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 26
 horizontal_alignment = 1
 
 [node name="descricao" type="Label" parent="UI_main/menu_acoes/painel_descricao/textos" unique_id=780904053]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -615,44 +615,40 @@ position = Vector2(1586, 836)
 texture = ExtResource("18_7jo04")
 offset = Vector2(-626.00006, -296)
 
-[node name="Sprite2D2" type="Sprite2D" parent="Y-sort" unique_id=1756773224 groups=["quebravel"]]
-texture_filter = 1
-position = Vector2(879, 267)
-
-[node name="Sprite2D3" type="Sprite2D" parent="Y-sort" unique_id=1828273965]
+[node name="Sprite2D3" type="Sprite2D" parent="Y-sort" unique_id=1828273965 groups=["movel"]]
 texture_filter = 1
 position = Vector2(872, 47)
 texture = ExtResource("47_f6gw7")
 
-[node name="Sprite2D4" type="Sprite2D" parent="Y-sort" unique_id=406286221]
+[node name="Sprite2D4" type="Sprite2D" parent="Y-sort" unique_id=406286221 groups=["movel"]]
 texture_filter = 1
 position = Vector2(1356, 237)
 texture = ExtResource("48_q2wo2")
 offset = Vector2(0, 43)
 
-[node name="Sprite2D5" type="Sprite2D" parent="Y-sort" unique_id=1697815559]
+[node name="Sprite2D5" type="Sprite2D" parent="Y-sort" unique_id=1697815559 groups=["movel"]]
 texture_filter = 1
 position = Vector2(1653, 325)
 texture = ExtResource("49_jsx3b")
 
-[node name="Sprite2D6" type="Sprite2D" parent="Y-sort" unique_id=1159096629]
+[node name="Sprite2D6" type="Sprite2D" parent="Y-sort" unique_id=1159096629 groups=["movel"]]
 texture_filter = 1
 position = Vector2(1579, 321)
 texture = ExtResource("50_wneqp")
 
-[node name="Sprite2D7" type="Sprite2D" parent="Y-sort" unique_id=1094918961 groups=["quebravel"]]
+[node name="Sprite2D7" type="Sprite2D" parent="Y-sort" unique_id=1094918961 groups=["quebravel", "movel"]]
 texture_filter = 1
 position = Vector2(1314, 789)
 texture = ExtResource("51_wneqp")
 offset = Vector2(2, -27)
 
-[node name="Sprite2D8" type="Sprite2D" parent="Y-sort" unique_id=1366979769 groups=["quebravel"]]
+[node name="Sprite2D8" type="Sprite2D" parent="Y-sort" unique_id=1366979769 groups=["quebravel", "movel"]]
 texture_filter = 1
 position = Vector2(1377, 792)
 texture = ExtResource("52_drius")
 offset = Vector2(5, -32)
 
-[node name="Sprite2D9" type="Sprite2D" parent="Y-sort" unique_id=713878309]
+[node name="Sprite2D9" type="Sprite2D" parent="Y-sort" unique_id=713878309 groups=["movel"]]
 texture_filter = 1
 position = Vector2(1357, 111)
 texture = ExtResource("53_ot6di")
@@ -717,7 +713,7 @@ texture_filter = 1
 position = Vector2(347, 216)
 texture = ExtResource("60_0j7ji")
 
-[node name="Sprite2D26" type="Sprite2D" parent="Y-sort" unique_id=366651124 groups=["quebravel"]]
+[node name="Sprite2D26" type="Sprite2D" parent="Y-sort" unique_id=366651124 groups=["quebravel", "movel"]]
 texture_filter = 1
 position = Vector2(767, 800)
 texture = ExtResource("61_4itfr")
@@ -737,13 +733,13 @@ texture_filter = 1
 position = Vector2(427, 204)
 texture = ExtResource("57_lrg3j")
 
-[node name="Sprite2D22" type="Sprite2D" parent="Y-sort" unique_id=1167194819 groups=["quebravel"]]
+[node name="Sprite2D22" type="Sprite2D" parent="Y-sort" unique_id=1167194819 groups=["quebravel", "movel"]]
 texture_filter = 1
 position = Vector2(512, 798)
 texture = ExtResource("61_n4uk7")
 offset = Vector2(1, -32)
 
-[node name="Sprite2D27" type="Sprite2D" parent="Y-sort" unique_id=322167262]
+[node name="Sprite2D27" type="Sprite2D" parent="Y-sort" unique_id=322167262 groups=["movel"]]
 texture_filter = 1
 position = Vector2(767, 800)
 texture = ExtResource("61_4itfr")

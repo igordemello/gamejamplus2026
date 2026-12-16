@@ -58,6 +58,11 @@ var assustados_corpo: Dictionary = {}
 var destinos: Array[Vector2] = []
 var cantados: Dictionary = {}
 var descanso: float = 0.0
+# descansando ela bufa: quantos pixels o desenho estica e a velocidade (os convidados: 4 e 2)
+@export var pixels_bufo: int = 10
+@export var velocidade_bufo: float = 6.0
+var tempo_bufo: float = 0.0
+var bufando: bool = false
 
 func _ready() -> void:
 	sprite.frame_changed.connect(_on_quadro_mudou)
@@ -133,6 +138,21 @@ func animar(delta: float) -> void:
 		sprite.speed_scale = 3.0 if etapa == Etapa.Cantando else 1.0
 	else:
 		sprite.stop()
+	if descanso > 0.0:
+		bufar(delta)
+	elif bufando:
+		bufando = false
+		sprite.scale = escala_desenho
+
+# cansada: bufa, o peito sobe e desce como o respirar dos convidados, só que bem mais forte.
+# cresce em pixel inteiro (escala quebrada em pixel art pisca); o pivô fica nos pés
+func bufar(delta: float) -> void:
+	bufando = true
+	tempo_bufo += delta * velocidade_bufo
+	# puxa o ar devagar e solta de uma vez
+	var pixels = roundf(pow((sin(tempo_bufo) + 1.0) / 2.0, 2.0) * pixels_bufo)
+	var altura = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame).get_height()
+	sprite.scale = Vector2(escala_desenho.x, escala_desenho.y + pixels / altura)
 
 func falar(delta: float) -> void:
 	proxima_fala -= delta

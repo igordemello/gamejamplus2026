@@ -29,8 +29,9 @@ var estado_linhas: Dictionary = {}
 # retrato de cada marcado no painel de objetivos
 var retratos: Dictionary = {}
 
-# o tempo que falta até amanhecer, embaixo dos contadores
+# o tempo que falta até amanhecer, embaixo dos contadores (a linha tem a ampulheta e o número)
 var relogio: Label
+var linha_relogio: HBoxContainer
 # o poder do jogador, embaixo do relógio
 var poder: Control
 # os fantasmas que estão na casa, embaixo do ímã
@@ -55,11 +56,21 @@ func _ready() -> void:
 	botao_objetivos.draw.connect(desenhar_seta)
 	restante_objetivos = tempo_objetivos
 	mostrar_objetivos(1.0)
+	# a mesma linha dos contadores: ícone na coluna de 64 e o número do lado
+	linha_relogio = HBoxContainer.new()
+	linha_relogio.add_theme_constant_override("separation", 10)
+	linha_relogio.mouse_filter = Control.MOUSE_FILTER_PASS
+	linha_relogio.tooltip_text = "Tempo\nQuando amanhecer, todos vão embora."
+	var ampulheta = Control.new()
+	ampulheta.custom_minimum_size = Vector2(64, 40)
+	ampulheta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ampulheta.draw.connect(desenhar_ampulheta.bind(ampulheta))
+	linha_relogio.add_child(ampulheta)
 	relogio = Label.new()
-	relogio.add_theme_font_size_override("font_size", 34)
-	relogio.mouse_filter = Control.MOUSE_FILTER_PASS
-	relogio.tooltip_text = "Tempo\nQuando acabar, amanhece e todo mundo vai embora da festa."
-	$contadores.add_child(relogio)
+	relogio.add_theme_font_size_override("font_size", 36)
+	relogio.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	linha_relogio.add_child(relogio)
+	$contadores.add_child(linha_relogio)
 	poder = preload("res://scripts/poder_atrair.gd").new()
 	add_child(poder)
 	lista_fantasmas = preload("res://scripts/lista_fantasmas.gd").new()
@@ -67,7 +78,7 @@ func _ready() -> void:
 	sustos_antes = GameManager.sustos
 	mortes_antes = GameManager.mortes
 	var h = get_parent()
-	$contadores/mortes.tooltip_text = "Mortes\nQuantas pessoas morreram de susto. Com %d chega a polícia, com %d o padre e com %d o cientista." % [h.mortes_para("policial"), h.mortes_para("padre"), h.mortes_para("cientista")]
+	$contadores/mortes.tooltip_text = "Mortes\nCom %d chega o policial, com %d o padre e com %d o cientista." % [h.mortes_para("policial"), h.mortes_para("padre"), h.mortes_para("cientista")]
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -88,6 +99,9 @@ func _process(delta: float) -> void:
 	if painel_objetivos.visible:
 		atualizar_objetivos()
 	atualizar_relogio()
+	# o ímã e a lista de fantasmas vêm logo embaixo dos contadores (no endless a linha do relógio some)
+	poder.position.y = $contadores.get_rect().end.y + 8.0
+	lista_fantasmas.position.y = poder.position.y + poder.size.y + 12.0
 	if objetivos_abertos:
 		# com o mouse em cima não fecha: some uns instantes depois que ele sair
 		if painel_objetivos.get_global_rect().has_point(get_viewport().get_mouse_position()):
@@ -130,7 +144,17 @@ func atualizar_relogio() -> void:
 	relogio.text = "%d:%02d" % [int(ceilf(falta)) / 60, int(ceilf(falta)) % 60]
 	if falta <= 60.0:
 		relogio.add_theme_color_override("font_color", Color(1, 0.25, 0.25))
-		relogio.modulate.a = 0.75 + 0.25 * sin(Time.get_ticks_msec() / 150.0)
+		linha_relogio.modulate.a = 0.75 + 0.25 * sin(Time.get_ticks_msec() / 150.0)
+		linha_relogio.get_child(0).queue_redraw()
+
+# ampulheta em pixel, na cor do número (fica vermelha junto no último minuto)
+func desenhar_ampulheta(no: Control) -> void:
+	var cor = relogio.get_theme_color("font_color")
+	var c = (no.size / 2.0).round()
+	no.draw_rect(Rect2(c + Vector2(-12, -17), Vector2(24, 4)), cor)
+	no.draw_rect(Rect2(c + Vector2(-12, 13), Vector2(24, 4)), cor)
+	no.draw_colored_polygon(PackedVector2Array([c + Vector2(-9, -13), c + Vector2(9, -13), c + Vector2(2, -1), c + Vector2(-2, -1)]), Color(cor, 0.45))
+	no.draw_colored_polygon(PackedVector2Array([c + Vector2(-2, 1), c + Vector2(2, 1), c + Vector2(9, 13), c + Vector2(-9, 13)]), cor)
 
 # fechado fica só a barrinha do cabeçalho (título, resumo e botão); abre e fecha deslizando
 func abrir_objetivos(abrir: bool = true, tempo: float = -1.0) -> void:
@@ -173,12 +197,12 @@ func desenhar_seta() -> void:
 func atualizar_objetivos() -> void:
 	var h = get_parent()
 	var restam = get_tree().get_nodes_in_group("npc").size()
-	objetivos.get_node("casa").text = "Tirar todo mundo da casa (restam %d)" % restam
-	linha(objetivos.get_node("marcados"), ("Matar o marcado" if h.quantos_marcados == 1 else "Matar os %d marcados (%d/%d)" % [h.quantos_marcados, h.marcados_mortos, h.quantos_marcados]),
+	objetivos.get_node("casa").text = "Esvaziar a casa (faltam %d)" % restam
+	linha(objetivos.get_node("marcados"), ("Matar o marcado" if h.quantos_marcados == 1 else "Matar os marcados (%d/%d)" % [h.marcados_mortos, h.quantos_marcados]),
 		h.objetivo_marcados, h.marcado_escapou)
-	linha(objetivos.get_node("comodos"), "Assustar em todos os cômodos juntos (%d/%d)" % [h.comodos_assustados(), h.regionsHouse.size()],
+	linha(objetivos.get_node("comodos"), "Assustar os cômodos juntos (%d/%d)" % [h.comodos_assustados(), h.regionsHouse.size()],
 		h.objetivo_comodos, false)
-	linha(objetivos.get_node("policial"), "Matar um policial" + ("" if h.policia_chamada else " (vem com %d mortes)" % h.mortes_para("policial")),
+	linha(objetivos.get_node("policial"), "Matar o policial" + ("" if h.policia_chamada else " (vem com %d mortes)" % h.mortes_para("policial")),
 		h.objetivo_policial, false)
 	# o que aparece na barra com o painel fechado
 	var feitos = int(h.objetivo_marcados) + int(h.objetivo_comodos) + int(h.objetivo_policial)

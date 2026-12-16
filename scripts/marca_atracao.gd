@@ -240,7 +240,7 @@ func desenhar_correntes() -> void:
 		var meio = corpo()
 		if etapa == Etapa.Puxando:
 			var de = lugar if origem == Vector2.INF else origem
-			desenhar_corrente(acima, de, de.lerp(meio, alcance), Color(cor, alfa), tempo, 0.5 + tremor)
+			desenhar_corrente_caminho(acima, de, alvo.global_position, de, meio, Color(cor, alfa), tempo, 0.5 + tremor, alcance)
 		elif etapa == Etapa.Preso:
 			# quatro correntes da beira do círculo até o corpo
 			for i in 4:
@@ -256,6 +256,26 @@ func desenhar_correntes() -> void:
 		var t = clampf(1.0 - tempo_etapa / 0.6, 0.0, 1.0)
 		var lado = Vector2.from_angle(caco[2]) * 6.0
 		acima.draw_line(caco[0] - lado, caco[0] + lado, Color(cor.lerp(Color.WHITE, 0.3), t), 4.0)
+
+# a corrente pelo caminho da casa (o mesmo dos convidados), pra não passar por baixo das paredes.
+# o caminho vai de "de" até "ate" (os pés, no mundo); as pontas desenhadas são ponta_de e ponta_ate.
+# fracao corta a corrente no meio (ela saindo do ponto)
+static func desenhar_corrente_caminho(tela: Node2D, de: Vector2, ate: Vector2, ponta_de: Vector2, ponta_ate: Vector2, cor: Color, tempo: float, tremor: float = 0.0, fracao: float = 1.0) -> void:
+	var pontos = Array(NavigationServer2D.map_get_path(tela.get_world_2d().navigation_map, de, ate, true, 1))
+	if pontos.size() < 2:
+		pontos = [de, ate]
+	pontos[0] = ponta_de
+	pontos[-1] = ponta_ate
+	var resta = 0.0
+	for i in range(1, pontos.size()):
+		resta += pontos[i - 1].distance_to(pontos[i])
+	resta *= fracao
+	for i in range(1, pontos.size()):
+		var trecho = pontos[i - 1].distance_to(pontos[i])
+		desenhar_corrente(tela, tela.to_local(pontos[i - 1]), tela.to_local(pontos[i - 1].move_toward(pontos[i], resta)), cor, tempo, tremor)
+		resta -= trecho
+		if resta <= 0.0:
+			return
 
 # elos alternando grosso e fino, com uma onda que some nas pontas; tremor faz ela sacudir.
 # também usada na prévia enquanto o jogador escolhe o lugar

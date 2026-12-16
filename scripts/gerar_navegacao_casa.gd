@@ -27,7 +27,7 @@ func _gerar() -> void:
 	for y in tamanho.y:
 		for x in tamanho.x:
 			var pos = Vector2(AREA.position + Vector2i(x, y) * PASSO) + Vector2.ONE * PASSO / 2.0
-			if house.eh_parede(pos) and not CORREDOR.has_point(pos):
+			if (house.eh_parede(pos) or movel(house, pos)) and not CORREDOR.has_point(pos):
 				parede[Vector2i(x, y)] = true
 
 	# de fora = parede ligada à borda da área. o resto (chão e paredes soltas no meio) é a casa
@@ -69,6 +69,14 @@ func _gerar() -> void:
 	ResourceSaver.save(malha, "res://assets/navegacao_casa.tres")
 	print("navegacao_casa.tres: %d polígonos" % malha.get_polygon_count())
 	quit()
+
+# móveis grandes (grupo "movel": mesa, cama, fogão...) também ficam fora da malha, senão a gente anda por cima.
+# não são parede (eh_parede): os que quebram somem e viajam com o diabrete, e a malha é fixa
+func movel(house, pos: Vector2) -> bool:
+	for sprite in house.get_tree().get_nodes_in_group("movel"):
+		if sprite.is_pixel_opaque(sprite.to_local(pos)):
+			return true
+	return false
 
 func para_mundo(contorno: PackedVector2Array) -> PackedVector2Array:
 	var mundo = PackedVector2Array()

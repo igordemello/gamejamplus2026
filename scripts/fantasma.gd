@@ -118,7 +118,7 @@ func _enter_tree() -> void:
 	if pode_mover and acao_mover == null:
 		acao_mover = Acao.new()
 		acao_mover.nome = "Mover"
-		acao_mover.descricao = "Some daqui e aparece no lugar que você escolher."
+		acao_mover.descricao = "Some e reaparece onde você mirar."
 		acao_mover.recarga = recarga_mover
 		acao_mover.metodo = &"mover_para"
 		acao_mover.mira = true

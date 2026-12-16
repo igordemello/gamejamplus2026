@@ -41,7 +41,7 @@ func comecar(casa) -> void:
 	falta_onda = intervalo_onda
 	visuais = get_tree().get_nodes_in_group("npc").map(func(n): return n.sprite.sprite_frames)
 	casa.ui.painel_objetivos.hide()
-	casa.ui.relogio.hide()
+	casa.ui.linha_relogio.hide()
 	$placar.show()
 	$montar_time.abrir(casa.ui.get_node("painel_fantasmas/lista").get_children(), GameManager.time_endless, recorde())
 	atualizar_placar(visuais.size())

@@ -17,10 +17,16 @@ const VERMELHO = Color(0.9, 0.25, 0.2)
 @onready var descricao: Label = $painel_descricao/textos/descricao
 
 var fantasma: Fantasma
-# a bolinha é o mouse arrastado a partir de onde apertou (origem do menu)
+# a bolinha fica embaixo do mouse, presa no alcance dos ícones (em relação ao menu)
 var bolinha: Vector2 = Vector2.ZERO
+# o mouse na tela: o menu segue o fantasma, então a bolinha é refeita todo quadro, mesmo com o mouse parado
+var mouse_tela: Vector2 = Vector2.INF
+# onde apertou, em relação ao fantasma (no mundo): se ele andar ou a câmera mexer, o menu vai junto
+var desvio: Vector2 = Vector2.ZERO
 # -1 = ícones em cima, 1 = embaixo (quando o fantasma está colado no topo da tela)
 var sentido: float = -1.0
+# perto da borda da tela os ícones andam de lado pra caber
+var deslocamento: float = 0.0
 # 0 → 1 quando abre: os ícones saltam pra fora a partir do clique
 var abertura: float = 1.0
 # tamanho de cada ícone (cresce quando a bolinha entra) e o anel que pisca nessa hora
@@ -42,9 +48,12 @@ var tempo: float = 0.0
 func abrir(f: Fantasma, onde: Vector2) -> void:
 	fantasma = f
 	fantasma.selecionado = true
-	position = onde
+	desvio = get_viewport().get_canvas_transform().affine_inverse() * onde - f.global_position
 	bolinha = Vector2.ZERO
-	sentido = -1.0 if onde.y > distancia_icones + raio_icone + 140 else 1.0
+	mouse_tela = Vector2.INF
+	# em cima precisa caber os ícones, o preço das trancadas e a descrição
+	sentido = -1.0 if onde.y > distancia_icones + raio_icone + 220 else 1.0
+	acompanhar()
 	GameManager.mudar_tempo(tempo_lento, 0.15)
 	for lista in [realce, piscada, carga, tremor]:
 		lista.resize(f.acoes.size())
@@ -85,7 +94,22 @@ func _exit_tree() -> void:
 
 func _input(event: InputEvent) -> void:
 	if fantasma and event is InputEventMouseMotion:
-		bolinha = (event.position - position).limit_length(distancia_icones + raio_icone)
+		mouse_tela = event.position
+
+# o menu fica em cima do fantasma (na tela), e os ícones de lado o bastante pra caber na tela
+func acompanhar() -> void:
+	position = get_viewport().get_canvas_transform() * (fantasma.global_position + desvio)
+	var meia = (fantasma.acoes.size() - 1) / 2.0 * espaco_icones + raio_icone + 8.0
+	deslocamento = clampf(position.x, meia, get_viewport_rect().size.x - meia) - position.x
+	if mouse_tela != Vector2.INF:
+		bolinha = (mouse_tela - position).limit_length(alcance())
+
+# até onde a bolinha vai: o ícone mais longe
+func alcance() -> float:
+	var longe = 0.0
+	for i in fantasma.acoes.size():
+		longe = maxf(longe, centro_icone(i).length())
+	return longe + raio_icone
 
 func _process(delta: float) -> void:
 	if fantasma == null:
@@ -93,6 +117,7 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(fantasma):
 		fechar()
 		return
+	acompanhar()
 
 	var acao = acao_na_bolinha()
 	# delta sem a câmera lenta, senão o realce fica arrastado
@@ -133,18 +158,24 @@ func _process(delta: float) -> void:
 		if acao.propriedade_medo != &"":
 			descricao.text += "\nMedo " + acao.texto_medo(fantasma)
 		if acao.em_grupo:
-			descricao.text += "\nQuanto mais gente pegar, mais forte!"
+			descricao.text += "\nMais gente, mais medo!"
 		if not fantasma.liberada(acao):
 			var falta = acao.preco - GameManager.sustos
 			if falta <= 0:
 				descricao.text += "\nSegure pra liberar!"
 			else:
-				descricao.text += "\nFalta%s %d susto%s pra liberar" % ["m" if falta > 1 else "", falta, "s" if falta > 1 else ""]
+				descricao.text += "\nFalta%s %d susto%s" % ["m" if falta > 1 else "", falta, "s" if falta > 1 else ""]
 		# com ação trancada em cima dos ícones, o preço precisa de espaço
 		var folga = 48 if sentido < 0 and fantasma.acoes.any(func(a): return not fantasma.liberada(a)) else 0
 		var borda = (distancia_icones + raio_icone + 14 + folga) * sentido
-		painel_descricao.position.x = -painel_descricao.size.x / 2
-		painel_descricao.position.y = borda - painel_descricao.size.y if sentido < 0 else borda
+		painel_descricao.reset_size()
+		var tamanho = painel_descricao.size
+		var onde = Vector2(deslocamento - tamanho.x / 2, borda - tamanho.y if sentido < 0 else borda)
+		# nunca sai da tela
+		var tela = get_viewport_rect().size
+		painel_descricao.position = Vector2(
+			clampf(position.x + onde.x, 8.0, tela.x - 8.0 - tamanho.x),
+			clampf(position.y + onde.y, 8.0, tela.y - 8.0 - tamanho.y)) - position
 	queue_redraw()
 
 # bolinha numa ação trancada: com sustos, enche de baixo pra cima e libera; sem, treme e não deixa
@@ -190,7 +221,7 @@ func tocar(nome: String, tom: float) -> void:
 
 func centro_icone(i: int) -> Vector2:
 	var n = fantasma.acoes.size()
-	return Vector2((i - (n - 1) / 2.0) * espaco_icones, distancia_icones * sentido)
+	return Vector2((i - (n - 1) / 2.0) * espaco_icones + deslocamento, distancia_icones * sentido)
 
 func acao_na_bolinha() -> Acao:
 	for i in fantasma.acoes.size():

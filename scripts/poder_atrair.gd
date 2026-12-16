@@ -36,8 +36,9 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	custom_minimum_size = Vector2.ONE * TAMANHO
 	size = Vector2.ONE * TAMANHO
-	position = Vector2(16, 176)
-	tooltip_text = "Atrair\nEscolha um convidado e um lugar: ele vai até lá e fica preso por %d s. Recarga de %d s." % [tempo_preso, recarga]
+	# no meio da coluna dos ícones dos contadores; o ui_main põe a altura embaixo deles
+	position = Vector2(6, 176)
+	tooltip_text = "Atrair\nPuxa um convidado até onde quiser e prende por %d s. Recarga: %d s." % [tempo_preso, recarga]
 	mouse_entered.connect(func(): GameManager.som.tocar_ui("hover_ui"))
 
 func ativo() -> bool:
@@ -181,8 +182,11 @@ func _draw() -> void:
 	if icone:
 		var lado = LADO_ICONE * raio / (TAMANHO / 2.0 - 4.0)
 		draw_texture_rect(icone, Rect2(centro - Vector2.ONE * lado / 2.0, Vector2.ONE * lado), false, Color.WHITE if restante <= 0.0 else Color(0.35, 0.35, 0.4))
-	draw_arc(centro, raio, 0.0, TAU, 48, Color(1, 1, 1, 0.2), 2.0, true)
-	draw_arc(centro, raio, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - falta), 48, Color(1, 0.35, 0.3) if ativo() else Color.WHITE, 3.0, true)
+	# sem borda: o arco só aparece recarregando (apagado) ou escolhendo (vermelho)
+	if ativo():
+		draw_arc(centro, raio, 0.0, TAU, 48, Color(1, 0.35, 0.3), 3.0, true)
+	elif restante > 0.0:
+		draw_arc(centro, raio, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - falta), 48, Color(PAPEL, 0.45), 3.0, true)
 	if restante > 0.0:
 		draw_string(get_theme_default_font(), centro + Vector2(-raio, 10.0), str(ceili(restante)), HORIZONTAL_ALIGNMENT_CENTER, raio * 2.0, 30)
 	if piscada > 0.0:

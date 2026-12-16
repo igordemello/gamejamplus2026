@@ -77,7 +77,9 @@ var fraqueza: int = 0
 # um dos marcados pra morrer (objetivo): caveira vermelha em cima da cabeça
 var marcado: bool = false
 var marca: Sprite2D
+# a caveira fica perto da cabeça e sobe pra cima do medidor enquanto ele aparece
 var altura_marca: float = 0.0
+var altura_marca_perto: float = 0.0
 var topo_desenho: float = 0.0
 # cor fixa do desenho; os clarões do infarto voltam pra ela
 var cor_sprite: Color = Color.WHITE
@@ -205,7 +207,7 @@ func _process(delta: float) -> void:
 		anel.queue_redraw()
 	esbranquecer(possuivel_agora and is_in_group("npc"))
 	if marca:
-		marca.position.y = altura_marca + roundf(sin(Time.get_ticks_msec() / 300.0) * 2.0)
+		marca.position.y = roundf(lerpf(altura_marca_perto, altura_marca, alfa_medidor)) + roundf(sin(Time.get_ticks_msec() / 300.0) * 2.0)
 	if current_estado == Estado.Infarta:
 		processar_infarto(delta)
 		return
@@ -262,7 +264,9 @@ func _physics_process(delta: float) -> void:
 		return
 
 	if direcao_correr != Vector2.ZERO:
-		if house.eh_parede(global_position + direcao_correr * 20.0):
+		# para na parede e também no móvel (que não é parede, só fica fora da malha)
+		var frente = global_position + direcao_correr * 20.0
+		if house.eh_parede(frente) or house.ponto_na_casa(frente).distance_to(frente) > 1.0:
 			direcao_correr = Vector2.ZERO
 			atordoar(duracao_stun)
 			return
@@ -297,7 +301,7 @@ func _physics_process(delta: float) -> void:
 	mover_npc(delta)
 
 func mover_npc(delta: float) -> void:
-	var next_point = agent.get_next_path_position()
+	var next_point = proximo_ponto()
 	# desvia de leve de quem está colado, sem sair do caminho
 	var direction = (global_position.direction_to(next_point) + abrir_espaco() * 0.4).normalized()
 
@@ -313,12 +317,27 @@ func mover_npc(delta: float) -> void:
 	ficar_na_malha()
 	verificar_travado(delta)
 
+# o agente troca de ponto uns 20 px antes da quina: indo direto pro próximo, ele cortava a quina por dentro
+# da parede, a malha puxava ele de volta pro outro lado dela e ele ficava preso. vai até a quina primeiro
+func proximo_ponto() -> Vector2:
+	var caminho = agent.get_current_navigation_path()
+	var i = agent.get_current_navigation_path_index()
+	if i >= 1 and i < caminho.size():
+		var quina = caminho[i - 1]
+		# o caminho às vezes repete a quina: a direção de chegada é a do ponto anterior diferente dela
+		var antes = i - 2
+		while antes >= 0 and caminho[antes].distance_to(quina) < 1.0:
+			antes -= 1
+		if antes >= 0 and global_position.distance_to(quina) < agent.path_desired_distance + 4.0 and (global_position - quina).dot(quina - caminho[antes]) < 0.0:
+			return quina
+	return agent.get_next_path_position()
+
 # não tem física de parede: com inércia ele cortava as quinas e entrava nelas. a malha da casa é o limite
 func ficar_na_malha() -> void:
 	var ponto_malha = house.ponto_na_casa(global_position)
 	# só corrige o que dá pra ter andado num quadro: com a malha ainda carregando o ponto vem (0, 0)
 	var distancia = global_position.distance_to(ponto_malha)
-	if distancia > 2.0 and distancia < 40.0:
+	if distancia > 0.5 and distancia < 40.0:
 		global_position = ponto_malha
 
 # direção pra longe de quem está colado nele (zero se ninguém está)
@@ -822,8 +841,12 @@ func marcar() -> void:
 	marca.modulate = Color(1, 0.25, 0.25)
 	# acima do medidor de medo (os quadradinhos de nível sobem até uns 14 px do ponto dele)
 	altura_marca = medidor.position.y - 28.0
+	# sem medidor, logo acima da cabeça: o primeiro pixel do desenho, não o topo do quadro (a criança é baixinha)
+	var imagem = sprite.sprite_frames.get_frame_texture("andar", 0).get_image()
+	var margem = imagem.get_used_rect().position.y if imagem and not imagem.is_empty() else 0
+	altura_marca_perto = topo_desenho + margem * escala_sprite.y - 16.0
 	marca.scale = Vector2(0.6, 0.6)
-	marca.position = Vector2(0, altura_marca)
+	marca.position = Vector2(0, altura_marca_perto)
 	marca.z_index = 2
 	add_child(marca)
 

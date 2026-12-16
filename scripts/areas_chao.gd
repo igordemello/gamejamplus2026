@@ -123,9 +123,11 @@ func _draw() -> void:
 	var poder = GameManager.house.ui.poder
 	if poder.etapa == poder.Etapa.EscolheLugar and is_instance_valid(poder.escolhido):
 		# corrente frouxa do convidado até o mouse, e o círculo de onde ele vai parar
-		var mouse = GameManager.house.get_global_mouse_position() - global_position
+		var mouse_mundo = GameManager.house.get_global_mouse_position()
+		var mouse = to_local(mouse_mundo)
 		var cor = Color(1, 0.3, 0.25) if poder.no_mapa_ok else Color(0.5, 0.5, 0.5, 0.7)
-		MARCA.desenhar_corrente(self, poder.escolhido.global_position - global_position + Vector2(0, -55), mouse, cor, tempo, 0.8)
+		var pe = poder.escolhido.global_position
+		MARCA.desenhar_corrente_caminho(self, pe, mouse_mundo, pe + Vector2(0, -55), mouse_mundo, cor, tempo, 0.8)
 		draw_set_transform(mouse, 0.0, Vector2(1.0, 0.5))
 		draw_arc(Vector2.ZERO, MARCA.RAIO * (1.0 + 0.06 * sin(tempo * 6.0)), 0.0, TAU, 48, cor, 4.0, true)
 		draw_set_transform(Vector2.ZERO)
