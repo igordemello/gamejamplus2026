@@ -50,7 +50,7 @@ const CONTRA = {
 # quantas vezes dá pra comprar esse fantasma na loja
 @export var usos: int = 5
 
-# nome do nó do cômodo em houseRegions onde pode ser colocado, vazio = qualquer lugar
+# nome do nó do cômodo (level/comodos) onde pode ser colocado, vazio = qualquer lugar
 @export var comodo_spawn: String = ""
 @export var comodos_proibidos: Array[String] = []
 # se preenchido, só pode ser colocado num ponto livre desse grupo (ex.: "armadura")

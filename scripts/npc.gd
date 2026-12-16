@@ -52,7 +52,8 @@ var tempo_atividade: float = 0.0
 var tween_pulo: Tween
 # estica/amassa do susto, multiplica a escala do desenho
 var deformacao: Vector2 = Vector2.ONE
-var exclamacao: Label
+# "!" de quadrinho em cima da cabeça (some até o primeiro susto)
+@onready var exclamacao: Label = $exclamacao
 var tween_exclamacao: Tween
 # barrinha de medo em cima da cabeça (desenhada no sinal draw)
 var medidor: Node2D
@@ -154,6 +155,10 @@ var tempo_sem_andar: float = 0.0
 var ultimo_lugar: Vector2
 
 func _ready() -> void:
+	# convidado colocado no level não precisa apontar pra casa: ela se registra antes dos filhos
+	if house == null:
+		house = GameManager.house
+	exclamacao.modulate.a = 0.0
 	if visual:
 		sprite.sprite_frames = visual
 		# desenho menor que os outros (psicopata) vem com metadata "escala" no .tres
@@ -663,16 +668,8 @@ func esbranquecer(sim: bool) -> void:
 
 # "!" de quadrinho em cima da cabeça
 func mostrar_exclamacao(texto: String) -> void:
-	if exclamacao == null:
-		exclamacao = Label.new()
-		exclamacao.z_index = 2
-		exclamacao.material = SEM_LUZ
-		exclamacao.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		exclamacao.add_theme_font_size_override("font_size", 40)
-		exclamacao.size = Vector2(60, 56)
-		exclamacao.pivot_offset = Vector2(30, 56)
-		exclamacao.position = Vector2(-30, -204)
-		add_child(exclamacao)
+	# por cima do medidor e da caveira do marcado, que são criados depois
+	move_child(exclamacao, -1)
 	exclamacao.text = texto
 	exclamacao.modulate.a = 1.0
 	exclamacao.scale = Vector2(0.2, 0.2)

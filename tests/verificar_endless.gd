@@ -23,7 +23,7 @@ func rodar() -> void:
 
 	# campanha: sem endless, com objetivos e tutorial
 	gm.endless = false
-	var house = load("res://scene/house.tscn").instantiate()
+	var house = load("res://scene/fases/casa/casa.tscn").instantiate()
 	root.add_child(house)
 	await process_frame
 	checar(house.endless == null and house.ui.painel_objetivos.visible and house.tutorial.rodando(), "campanha continua com objetivos e tutorial")
@@ -35,7 +35,7 @@ func rodar() -> void:
 	# endless: começa pausado, montando o time
 	gm.endless = true
 	gm.time_endless = []
-	house = load("res://scene/house.tscn").instantiate()
+	house = load("res://scene/fases/casa/casa.tscn").instantiate()
 	root.add_child(house)
 	await process_frame
 	var endless = house.endless

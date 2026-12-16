@@ -8,7 +8,7 @@ extends SceneTree
 
 const PASSO = 4
 const AREA = Rect2i(200, -40, 1560, 1320)
-# a saída pela porta da frente até o PontoFuga: fica além do chão, mas é por onde quem foge vai embora
+# a saída pela porta da frente até o ponto_fuga: fica além do chão, mas é por onde quem foge vai embora
 const CORREDOR = Rect2(866, 1000, 145, 260)
 # folga entre o pé de quem anda e a parede
 const RAIO = 12.0
@@ -18,7 +18,7 @@ func _initialize() -> void:
 
 func _gerar() -> void:
 	await process_frame
-	var house = load("res://scene/house.tscn").instantiate()
+	var house = load("res://scene/fases/casa/casa.tscn").instantiate()
 	root.add_child(house)
 	await process_frame
 

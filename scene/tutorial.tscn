@@ -2,11 +2,22 @@
 
 [ext_resource type="Script" path="res://scripts/tutorial.gd" id="1_tutorial"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_papel"]
+bg_color = Color(0.86, 0.84, 0.76, 1)
+
 [node name="tutorial" type="CanvasLayer"]
 layer = 3
+visible = false
 script = ExtResource("1_tutorial")
 
-[node name="seta" type="Node2D" parent="."]
+[node name="fundo" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
 
 [node name="painel" type="PanelContainer" parent="."]
 anchors_preset = 5
@@ -17,6 +28,7 @@ offset_top = 16.0
 offset_right = 500.0
 offset_bottom = 130.0
 grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_papel")
 
 [node name="margem" type="MarginContainer" parent="painel"]
 layout_mode = 2
@@ -56,3 +68,15 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Pular tutorial"
+
+[node name="contagem" type="Label" parent="painel"]
+top_level = true
+offset_left = 14.0
+offset_top = 2.0
+offset_right = 54.0
+offset_bottom = 25.0
+theme_override_colors/font_color = Color(0.36, 0.34, 0.3, 1)
+theme_override_font_sizes/font_size = 22
+text = "Tutorial 1/14"
+
+[node name="seta" type="Node2D" parent="."]

@@ -5,7 +5,6 @@ extends CanvasLayer
 # de baixo pra cima. fecha com o botão, clique fora, botão direito ou Esc
 
 const PAPEL = Color(0.86, 0.84, 0.76)
-const CADEADO = preload("res://assets/UI/cadeado2.png")
 const MARGEM_TELA = 40.0
 
 # câmera lenta enquanto aberto (o mesmo valor do menu de ações)
@@ -38,8 +37,9 @@ var tween_entrada: Tween
 # cada linha da lista: marcador (a linha e a bolinha), caixa, categoria, cadeado, tipo (com o estilo na cor dele),
 # texto e o pulso quando acende
 var nos: Array[Dictionary] = []
-var estilo_liberado: StyleBoxFlat
-var estilo_bloqueado: StyleBoxFlat
+# fundo da caixa da linha: categoria já revelada e ainda trancada
+@export var estilo_liberado: StyleBoxFlat
+@export var estilo_bloqueado: StyleBoxFlat
 
 func _ready() -> void:
 	hide()
@@ -47,77 +47,15 @@ func _ready() -> void:
 	niveis.draw.connect(desenhar_niveis)
 	barra.draw.connect(func(): desenhar_barra(barra, barra_mostrada, Color.WHITE))
 	sanidade.draw.connect(func(): desenhar_barra(sanidade, sanidade_mostrada, PAPEL))
-	estilo_liberado = estilo_no(Color(0.17, 0.15, 0.19))
-	estilo_bloqueado = estilo_no(Color(0.1, 0.085, 0.12))
-	for i in Npc.CATEGORIAS.size():
-		criar_no(i)
-
-func estilo_no(cor: Color) -> StyleBoxFlat:
-	var estilo = StyleBoxFlat.new()
-	estilo.bg_color = cor
-	estilo.set_content_margin_all(14.0)
-	return estilo
-
-# uma linha da lista: marcador na linha vertical e, do lado, a caixa com a categoria e o tipo (ou o cadeado)
-func criar_no(i: int) -> void:
-	var linha = HBoxContainer.new()
-	linha.add_theme_constant_override("separation", 14)
-	arvore.add_child(linha)
-
-	var marcador = Control.new()
-	marcador.custom_minimum_size.x = 36.0
-	marcador.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	marcador.draw.connect(desenhar_marcador.bind(i))
-	linha.add_child(marcador)
-
-	var espaco = MarginContainer.new()
-	espaco.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	espaco.add_theme_constant_override("margin_top", 7)
-	espaco.add_theme_constant_override("margin_bottom", 7)
-	linha.add_child(espaco)
-
-	var caixa = PanelContainer.new()
-	espaco.add_child(caixa)
-	var conteudo = HBoxContainer.new()
-	conteudo.add_theme_constant_override("separation", 12)
-	caixa.add_child(conteudo)
-
-	var categoria = Label.new()
-	categoria.text = Npc.CATEGORIAS[i]
-	categoria.custom_minimum_size.x = 150.0
-	categoria.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	categoria.add_theme_font_size_override("font_size", 28)
-	categoria.add_theme_color_override("font_color", PAPEL)
-	conteudo.add_child(categoria)
-
-	var cadeado = TextureRect.new()
-	cadeado.texture = CADEADO
-	cadeado.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	cadeado.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	conteudo.add_child(cadeado)
-
-	# o tipo numa faixa da cor dele, igual à das cartas
-	var estilo_tipo = StyleBoxFlat.new()
-	estilo_tipo.content_margin_left = 12.0
-	estilo_tipo.content_margin_right = 12.0
-	estilo_tipo.content_margin_top = 2.0
-	estilo_tipo.content_margin_bottom = 2.0
-	var tipo = Label.new()
-	tipo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	tipo.add_theme_font_size_override("font_size", 28)
-	tipo.add_theme_color_override("font_color", Color(0.96, 0.94, 0.88))
-	tipo.add_theme_stylebox_override("normal", estilo_tipo)
-	conteudo.add_child(tipo)
-
-	var texto = Label.new()
-	texto.custom_minimum_size.x = 160.0
-	texto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	texto.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	texto.add_theme_font_size_override("font_size", 22)
-	conteudo.add_child(texto)
-	nos.append({"marcador": marcador, "caixa": caixa, "categoria": categoria, "cadeado": cadeado, "tipo": tipo,
-		"estilo_tipo": estilo_tipo, "texto": texto, "pulso": 0.0})
+	# as linhas da lista ficam na cena (lore_linha.tscn), na ordem de Npc.CATEGORIAS
+	for i in arvore.get_child_count():
+		var linha = arvore.get_child(i)
+		var marcador: Control = linha.get_node("marcador")
+		marcador.draw.connect(desenhar_marcador.bind(i))
+		var tipo: Label = linha.get_node("espaco/caixa/conteudo/tipo")
+		nos.append({"marcador": marcador, "caixa": linha.get_node("espaco/caixa"),
+			"categoria": linha.get_node("espaco/caixa/conteudo/categoria"), "cadeado": linha.get_node("espaco/caixa/conteudo/cadeado"),
+			"tipo": tipo, "estilo_tipo": tipo.get_theme_stylebox("normal"), "texto": linha.get_node("espaco/caixa/conteudo/texto"), "pulso": 0.0})
 
 func abrir(alvo: Npc) -> void:
 	if aberto and alvo == npc:

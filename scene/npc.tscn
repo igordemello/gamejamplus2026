@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b5ra8fdddq376" path="res://scripts/npc.gd" id="1_np5a4"]
 [ext_resource type="SpriteFrames" uid="uid://cj0axhg677v7v" path="res://assets/npc/gotica.tres" id="2_gotica"]
+[ext_resource type="Material" path="res://assets/sem_luz.tres" id="3_sem_luz"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
 size = Vector2(30, 42)
@@ -37,3 +38,15 @@ text = "67/100"
 label_settings = SubResource("LabelSettings_54ctn")
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="exclamacao" type="Label" parent="."]
+z_index = 2
+material = ExtResource("3_sem_luz")
+offset_left = -30.0
+offset_top = -204.0
+offset_right = 30.0
+offset_bottom = -148.0
+pivot_offset = Vector2(30, 56)
+theme_override_font_sizes/font_size = 40
+text = "!"
+horizontal_alignment = 1

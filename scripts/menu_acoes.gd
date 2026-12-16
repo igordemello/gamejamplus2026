@@ -11,6 +11,8 @@ const VERMELHO = Color(0.9, 0.25, 0.2)
 @export var espaco_icones: float = 92.0
 # segurando numa ação trancada, quanto tempo (real) até encher e liberar
 @export var tempo_compra: float = 0.9
+# a recarga escrita no ícone e o preço da trancada
+@export var tamanho_fonte: int = 26
 
 @onready var painel_descricao: PanelContainer = $painel_descricao
 @onready var titulo: Label = $painel_descricao/textos/titulo
@@ -261,7 +263,7 @@ func _draw() -> void:
 		var progresso = 1.0 - falta / acao.recarga
 		draw_arc(c, r, -PI / 2, -PI / 2 + TAU * progresso, 48, Color.WHITE, 3.0 if acao == escolhida else 2.0, true)
 		if falta > 0.0:
-			draw_string(fonte, c + Vector2(-r, 9), str(ceili(falta)), HORIZONTAL_ALIGNMENT_CENTER, r * 2, 26)
+			draw_string(fonte, c + Vector2(-r, 9), str(ceili(falta)), HORIZONTAL_ALIGNMENT_CENTER, r * 2, tamanho_fonte)
 		# acabou de liberar: clarão branco e um anel grande abrindo
 		if i == indice_flash and flash > 0.0:
 			draw_circle(c, r, Color(1, 1, 1, flash * 0.8), true, -1.0, true)
@@ -310,13 +312,13 @@ func desenhar_trancada(i: int, c: Vector2, r: float, fonte: Font) -> void:
 	draw_arc(c, r, 0, TAU, 48, Color(1, 1, 1, 0.25 + 0.75 * k), 2.0 + 2.0 * k, true)
 
 	var texto = str(acao.preco)
-	var largura = fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
+	var largura = fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho_fonte).x
 	var icone = 28.0
 	var escala = 1.0 + 0.7 * k + 0.25 * tremor[i]
 	var onde = c + Vector2(0, -r - 8 - 14 * escala) + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * k * 2.5
 	draw_set_transform(onde, sin(tempo * 30.0) * 0.1 * k, Vector2.ONE * escala)
 	var x = -(largura + 4 + icone) / 2
 	draw_rect(Rect2(x - 6, -icone / 2 - 4, largura + icone + 16, icone + 6), Color(0.05, 0.04, 0.06, 0.85))
-	draw_string(fonte, Vector2(x, 9), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, PAPEL.lerp(Color.WHITE, k) if pode else VERMELHO)
+	draw_string(fonte, Vector2(x, 9), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho_fonte, PAPEL.lerp(Color.WHITE, k) if pode else VERMELHO)
 	draw_texture_rect(ICONE_SUSTO, Rect2(x + largura + 4, -icone / 2 - 2, icone, icone), false, Color.WHITE if pode else Color(1, 0.55, 0.5))
 	draw_set_transform_matrix(Transform2D.IDENTITY)

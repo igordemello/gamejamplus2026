@@ -18,7 +18,7 @@ func _initialize() -> void:
 
 func _gerar() -> void:
 	await process_frame
-	var house = load("res://scene/house.tscn").instantiate()
+	var house = load("res://scene/fases/casa/casa.tscn").instantiate()
 	root.add_child(house)
 	await process_frame
 

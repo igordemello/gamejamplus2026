@@ -4,9 +4,10 @@ class_name House
 
 var regionsHouse: Array[NavigationRegion2D] = []
 
-@onready var house_regions: Node2D = $houseRegions
+# o level design (cenário, convidados, objetos, luzes, cômodos) fica em level, uma cena à parte
+@onready var house_regions: Node2D = $level/comodos
 # camera.gd, quem quiser chacoalhar a tela chama camera.tremer(forca)
-@onready var camera = $Camera2D
+@onready var camera = $camera
 # ui_main.gd (contador de sustos)
 @onready var ui = $UI_main
 # pos.gd, o pós-processamento: pos.chutar(forca) dá um tranco de aberração cromática
@@ -14,9 +15,9 @@ var regionsHouse: Array[NavigationRegion2D] = []
 @onready var noite: CanvasModulate = $noite
 @onready var tutorial = $tutorial
 # pentagrama da invocação e outros efeitos no chão (por baixo de todo mundo)
-@onready var efeitos_chao: Node2D = $efeitos_chao
+@onready var efeitos_chao: Node2D = $level/efeitos_chao
 # a malha de dentro da casa (a da grama é outra região, no mesmo mapa)
-@onready var malha_casa: NavigationRegion2D = $NavigationRegion2D
+@onready var malha_casa: NavigationRegion2D = $level/navegacao/malha_casa
 
 @export var ponto_fuga: Marker2D
 @export var chao: Sprite2D
@@ -65,8 +66,11 @@ var ultima_morte: Vector2
 # endless.gd (nó endless): ondas de convidados, time e pontos. null na campanha
 var endless = null
 
-func _ready() -> void:
+# antes dos filhos: os convidados do level pegam a casa daqui (Npc.house)
+func _enter_tree() -> void:
 	GameManager.house = self
+
+func _ready() -> void:
 	GameManager.comecar_partida()
 	GameManager.som.tocar_musica("jogo")
 	for region in house_regions.get_children():
@@ -150,7 +154,7 @@ func amanhecer() -> void:
 # casa vazia: vitória se cumpriu algum objetivo, senão fim de festa
 func terminar() -> void:
 	# espera quem ainda está saindo pela porta ou caindo duro (e o inimigo, se chegou agora)
-	while y_sort.get_children().any(func(c): return c is Npc):
+	while y_sort.find_children("*", "", true, false).any(func(c): return c is Npc):
 		await get_tree().process_frame
 	await get_tree().create_timer(0.8).timeout
 	# depois de amanhecer o relógio já zerou: o tempo de quem ainda estava saindo não conta

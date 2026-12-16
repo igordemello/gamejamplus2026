@@ -1,6 +1,5 @@
 extends CanvasLayer
 
-const FOCO = preload("res://assets/foco.gdshader")
 # objetivo em andamento (tom de papel), feito (branco) e falhou (apagado)
 const COR_LINHA = [Color(0.86, 0.84, 0.76), Color.WHITE, Color(0.5, 0.5, 0.5)]
 
@@ -30,20 +29,24 @@ var estado_linhas: Dictionary = {}
 var retratos: Dictionary = {}
 
 # o tempo que falta até amanhecer, embaixo dos contadores (a linha tem a ampulheta e o número)
-var relogio: Label
-var linha_relogio: HBoxContainer
-# o poder do jogador, embaixo do relógio
-var poder: Control
+@onready var relogio: Label = $contadores/relogio/lbl_relogio
+@onready var linha_relogio: HBoxContainer = $contadores/relogio
+# o poder do jogador (ímã), embaixo do relógio
+@onready var poder: Control = $poder
 # os fantasmas que estão na casa, embaixo do ímã
-var lista_fantasmas: Control
+@onready var lista_fantasmas: Control = $lista_fantasmas
+# copiados a cada uso: o "+1" que voa até o contador, o letreiro e o retrato do marcado
+@onready var modelo_mais_um: Label = $modelo_mais_um
+@onready var modelo_letreiro: Label = $modelo_letreiro
+@onready var modelo_retrato: TextureRect = $objetivos/margem/coluna/recorte/corpo/retratos/modelo_retrato
 var sustos_antes: int = 0
 var mortes_antes: int = 0
 var tween_sustos: Tween
 var tween_mortes: Tween
 # sustos que ainda estão voando até o contador (só contam quando chegam)
 var voando: int = 0
-# tela escura em volta de alguém (infarto); criada na primeira vez
-var foco: ColorRect
+# tela escura em volta de alguém (infarto)
+@onready var foco: ColorRect = $foco
 var foco_alvo: Node2D
 var tween_foco: Tween
 # escuridão (0 a 1) e raio do buraco claro, em fração da altura da tela
@@ -56,25 +59,10 @@ func _ready() -> void:
 	botao_objetivos.draw.connect(desenhar_seta)
 	restante_objetivos = tempo_objetivos
 	mostrar_objetivos(1.0)
-	# a mesma linha dos contadores: ícone na coluna de 64 e o número do lado
-	linha_relogio = HBoxContainer.new()
-	linha_relogio.add_theme_constant_override("separation", 10)
-	linha_relogio.mouse_filter = Control.MOUSE_FILTER_PASS
-	linha_relogio.tooltip_text = "Tempo\nQuando amanhecer, todos vão embora."
-	var ampulheta = Control.new()
-	ampulheta.custom_minimum_size = Vector2(64, 40)
-	ampulheta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ampulheta: Control = $contadores/relogio/ampulheta
 	ampulheta.draw.connect(desenhar_ampulheta.bind(ampulheta))
-	linha_relogio.add_child(ampulheta)
-	relogio = Label.new()
-	relogio.add_theme_font_size_override("font_size", 36)
-	relogio.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	linha_relogio.add_child(relogio)
-	$contadores.add_child(linha_relogio)
-	poder = preload("res://scripts/poder_atrair.gd").new()
-	add_child(poder)
-	lista_fantasmas = preload("res://scripts/lista_fantasmas.gd").new()
-	add_child(lista_fantasmas)
+	for modelo in [modelo_mais_um, modelo_letreiro, modelo_retrato, foco]:
+		modelo.hide()
 	sustos_antes = GameManager.sustos
 	mortes_antes = GameManager.mortes
 	var h = get_parent()
@@ -122,13 +110,9 @@ func _process(delta: float) -> void:
 
 func mostrar_marcados(marcados: Array) -> void:
 	for npc in marcados:
-		var retrato = TextureRect.new()
+		var retrato: TextureRect = modelo_retrato.duplicate()
 		retrato.texture = npc.sprite.sprite_frames.get_frame_texture("andar", 0)
-		retrato.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		retrato.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		retrato.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		retrato.custom_minimum_size = Vector2(40, 52)
-		retrato.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		retrato.show()
 		objetivos.get_node("retratos").add_child(retrato)
 		retratos[npc] = retrato
 
@@ -237,9 +221,9 @@ func pular(lbl: Label, tween: Tween, tamanho: float) -> Tween:
 # "+1" que pula da cabeça do npc (posição de tela) e voa em curva até o contador
 func voar_susto(de: Vector2, quantos: int = 1) -> void:
 	voando += quantos
-	var texto = Label.new()
+	var texto: Label = modelo_mais_um.duplicate()
 	texto.text = "+%d" % quantos
-	texto.add_theme_font_size_override("font_size", 34)
+	texto.show()
 	texto.position = de - Vector2(20, 20)
 	texto.pivot_offset = Vector2(20, 20)
 	add_child(texto)
@@ -261,9 +245,9 @@ func chegou(texto: Label, quantos: int) -> void:
 
 # texto grande que bate na tela (posição de tela), fica um pouco e some subindo
 func letreiro(texto: String, de: Vector2) -> void:
-	var label = Label.new()
+	var label: Label = modelo_letreiro.duplicate()
 	label.text = texto
-	label.add_theme_font_size_override("font_size", 52)
+	label.show()
 	add_child(label)
 	label.size = label.get_minimum_size()
 	label.pivot_offset = label.size / 2.0
@@ -280,16 +264,8 @@ func letreiro(texto: String, de: Vector2) -> void:
 	tween.tween_callback(label.queue_free)
 
 # escurece a tela em volta de alguém, fechando até o raio (fração da altura da tela)
+# o foco é o primeiro filho: fica por baixo do resto da interface
 func focar(alvo: Node2D, raio: float) -> void:
-	if foco == null:
-		foco = ColorRect.new()
-		foco.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		foco.set_anchors_preset(Control.PRESET_FULL_RECT)
-		foco.material = ShaderMaterial.new()
-		foco.material.shader = FOCO
-		add_child(foco)
-		# por baixo do resto da interface
-		move_child(foco, 0)
 	foco_alvo = alvo
 	foco.show()
 	if tween_foco:
@@ -299,7 +275,7 @@ func focar(alvo: Node2D, raio: float) -> void:
 	tween_foco.tween_property(self, "foco_raio", raio, 0.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func desfocar() -> void:
-	if foco == null:
+	if not foco.visible:
 		return
 	if tween_foco:
 		tween_foco.kill()

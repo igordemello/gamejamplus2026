@@ -5,11 +5,11 @@ func _initialize() -> void:
 
 func verificar() -> void:
 	await process_frame
-	var house = load("res://scene/house.tscn").instantiate()
+	var house = load("res://scene/fases/casa/casa.tscn").instantiate()
 	root.add_child(house)
 	await process_frame
 	var tutorial = house.get_node("tutorial")
-	var vaso = house.get_node("Y-sort/Sprite2D30")
+	var vaso = house.get_node("level/ysort/vasos/vaso_quarto")
 	var certo = tutorial.passos[1].alvo.call() == vaso and vaso.texture.resource_path == "res://assets/PROPS/flor.png"
 	vaso.ser_pego()
 	certo = certo and tutorial.passos[1].alvo.call() == null

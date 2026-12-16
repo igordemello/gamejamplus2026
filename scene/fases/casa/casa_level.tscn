@@ -1,0 +1,932 @@
+[gd_scene format=3 uid="uid://bobnnc6svda2"]
+
+[ext_resource type="PackedScene" uid="uid://bvro6fjibueab" path="res://scene/npc.tscn" id="1_atexv"]
+[ext_resource type="Script" uid="uid://cl8fiy8r766f2" path="res://scripts/objeto_levitavel.gd" id="5_52fq0"]
+[ext_resource type="Texture2D" uid="uid://qmpjsyiljvbw" path="res://assets/cenario em partes/Casa_gramachao.png" id="11_2iacw"]
+[ext_resource type="Texture2D" uid="uid://gd0regqg5x46" path="res://assets/cenario em partes/Casa_chao.png" id="12_55q24"]
+[ext_resource type="Texture2D" uid="uid://btekpfhu26ebe" path="res://assets/cenario em partes/Casa.png" id="12_mj2rm"]
+[ext_resource type="Texture2D" uid="uid://evv0r7ijhbxn" path="res://assets/cenario em partes/layoutcasa.png" id="13_k1uip"]
+[ext_resource type="Texture2D" uid="uid://d3fg1hde2ttr4" path="res://assets/cenario em partes/paredaoquasebaixomeioesquerda.png" id="14_tabkr"]
+[ext_resource type="Texture2D" uid="uid://dgye8cgkmdnt1" path="res://assets/cenario em partes/parededomeio.png" id="15_3s21c"]
+[ext_resource type="Texture2D" uid="uid://c1ip57kpuinqc" path="res://assets/cenario em partes/paredemeiodireita.png" id="16_lbghd"]
+[ext_resource type="Texture2D" uid="uid://vbqrhm0niecs" path="res://assets/cenario em partes/paredemuitoquasebaixnomeio.png" id="17_27mjc"]
+[ext_resource type="Texture2D" uid="uid://dkrhj5frj058h" path="res://assets/cenario em partes/paredequasebaixonadireitinha.png" id="18_7jo04"]
+[ext_resource type="Texture2D" uid="uid://e2vawelrbt36" path="res://assets/cenario em partes/paredes.png" id="19_wlb85"]
+[ext_resource type="Texture2D" uid="uid://e0rs76m23lwf" path="res://assets/cenario em partes/sombras.png" id="20_si276"]
+[ext_resource type="SpriteFrames" uid="uid://by3mtajcqbmgp" path="res://assets/npc/atleta.tres" id="32_cheer"]
+[ext_resource type="SpriteFrames" uid="uid://dgx33l351u2" path="res://assets/npc/hippie.tres" id="33_hippie"]
+[ext_resource type="SpriteFrames" uid="uid://bqkofi0uvl1ic" path="res://assets/npc/psicopata.tres" id="34_psicopata"]
+[ext_resource type="SpriteFrames" uid="uid://tajn12nb78nh" path="res://assets/npc/advogado.tres" id="35_advogado"]
+[ext_resource type="Script" uid="uid://1ycno03slfgr" path="res://scripts/ponto_spawn.gd" id="43_ponto"]
+[ext_resource type="Texture2D" uid="uid://dohej111kditl" path="res://assets/PROPS/TAPETE.png" id="46_mikqm"]
+[ext_resource type="Texture2D" uid="uid://b7vcby70cu5e3" path="res://assets/PROPS/LAREIRA.png" id="47_f6gw7"]
+[ext_resource type="Texture2D" uid="uid://bdqp6u2sqyx57" path="res://assets/PROPS/MESA.png" id="48_q2wo2"]
+[ext_resource type="Texture2D" uid="uid://4bciw0c0iqmk" path="res://assets/PROPS/PIA.png" id="49_jsx3b"]
+[ext_resource type="Texture2D" uid="uid://bxmlx1dwvv01m" path="res://assets/PROPS/PRIVADA.png" id="50_wneqp"]
+[ext_resource type="Texture2D" uid="uid://oacsoh0o2vm8" path="res://assets/PROPS/fogão.png" id="51_wneqp"]
+[ext_resource type="Texture2D" uid="uid://42fqw8n8nm0u" path="res://assets/PROPS/geladeira.png" id="52_drius"]
+[ext_resource type="Texture2D" uid="uid://chg3yt3crja7n" path="res://assets/PROPS/ESTANTE.png" id="53_ot6di"]
+[ext_resource type="Texture2D" uid="uid://diotrfteacnu" path="res://assets/PROPS/l1.png" id="54_cwgim"]
+[ext_resource type="Texture2D" uid="uid://c3qyatnhoecam" path="res://assets/PROPS/l2.png" id="55_lrg3j"]
+[ext_resource type="Texture2D" uid="uid://2ambjiwlx7bq" path="res://assets/PROPS/l3.png" id="56_xhm3f"]
+[ext_resource type="Script" uid="uid://dchblcsglwm1i" path="res://scripts/ponto_festa.gd" id="57_festa"]
+[ext_resource type="Texture2D" uid="uid://cj75fgxlfkdbj" path="res://assets/PROPS/vela1-8705.png" id="57_lrg3j"]
+[ext_resource type="Texture2D" uid="uid://d1mwmwe78rly6" path="res://assets/PROPS/vela4-870b.png" id="58_so784"]
+[ext_resource type="Texture2D" uid="uid://bvor6ahqs6y2v" path="res://assets/PROPS/vela3-8709.png" id="59_0j7ji"]
+[ext_resource type="Texture2D" uid="uid://cc7yu2yu4n4h3" path="res://assets/PROPS/vela2-8706.png" id="60_0j7ji"]
+[ext_resource type="NavigationPolygon" uid="uid://bxj8f55y1bvtg" path="res://assets/navegacao_fora.tres" id="60_nav_fora"]
+[ext_resource type="Texture2D" uid="uid://dil33ichqbsi" path="res://assets/PROPS/CAMA.png" id="61_4itfr"]
+[ext_resource type="Script" uid="uid://cyy25g11keopn" path="res://scripts/luz.gd" id="61_luz"]
+[ext_resource type="Texture2D" uid="uid://li7fed8avs1x" path="res://assets/PROPS/armario.png" id="61_n4uk7"]
+[ext_resource type="Texture2D" uid="uid://bjdqxsq72odh3" path="res://assets/luz.tres" id="62_luz_tex"]
+[ext_resource type="Texture2D" uid="uid://ctetij5cgt53g" path="res://assets/PROPS/CACTO 1.png" id="63_apy6t"]
+[ext_resource type="Shader" uid="uid://bo6qi60mj0v2y" path="res://assets/neblina.gdshader" id="63_neblina"]
+[ext_resource type="Texture2D" uid="uid://dd717l1o242kn" path="res://assets/PROPS/flor.png" id="64_o622m"]
+[ext_resource type="PackedScene" path="res://scene/abobora.tscn" id="66_abobora"]
+[ext_resource type="PackedScene" path="res://scene/lapide.tscn" id="67_lapide"]
+[ext_resource type="Script" uid="uid://dcthruxnlrw6a" path="res://scripts/varal.gd" id="69_varal"]
+[ext_resource type="Script" uid="uid://ctfnmnbc6pnb0" path="res://scripts/globo.gd" id="70_globo"]
+[ext_resource type="Material" path="res://assets/brilho.tres" id="71_brilho"]
+[ext_resource type="Material" path="res://assets/sem_luz.tres" id="72_sem_luz"]
+[ext_resource type="Script" uid="uid://detu13lvmun48" path="res://scripts/interruptor.gd" id="81_interruptor"]
+[ext_resource type="NavigationPolygon" path="res://assets/navegacao_casa.tres" id="nav_casa"]
+[ext_resource type="SpriteFrames" uid="uid://b6uf8awim6umn" path="res://assets/npc/crianca_catarrenta.tres" id="npc_crianca_catarrenta"]
+[ext_resource type="SpriteFrames" uid="uid://cusyb1q5jcg1p" path="res://assets/npc/idoso.tres" id="npc_idoso"]
+[ext_resource type="SpriteFrames" uid="uid://ts4girjdxpvk" path="res://assets/npc/religioso.tres" id="npc_religioso"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_neblina"]
+frequency = 0.012
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_neblina"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_neblina")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_neblina_fora"]
+shader = ExtResource("63_neblina")
+shader_parameter/ruido = SubResource("NoiseTexture2D_neblina")
+shader_parameter/cor = Color(0.72, 0.74, 0.92, 1)
+shader_parameter/densidade = 0.42
+shader_parameter/vento = Vector2(0.006, 0.002)
+shader_parameter/escala = 2.5
+shader_parameter/tamanho = Vector2(3520, 2100)
+shader_parameter/pixel = 4.0
+shader_parameter/degraus = 4.0
+shader_parameter/borda = 0.0
+
+[sub_resource type="Gradient" id="Gradient_some"]
+offsets = PackedFloat32Array(0, 0.15, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_folhas"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.85, 0.4, 0.1, 1, 0.55, 0.18, 0.08, 1, 0.9, 0.65, 0.15, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fumaca_pista"]
+shader = ExtResource("63_neblina")
+shader_parameter/ruido = SubResource("NoiseTexture2D_neblina")
+shader_parameter/cor = Color(0.95, 0.95, 1, 1)
+shader_parameter/densidade = 0.4
+shader_parameter/vento = Vector2(0.015, 0.004)
+shader_parameter/escala = 1.2
+shader_parameter/tamanho = Vector2(605, 360)
+shader_parameter/pixel = 3.0
+shader_parameter/degraus = 4.0
+shader_parameter/borda = 0.18
+
+[sub_resource type="Gradient" id="Gradient_fogo"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 0.9, 0.45, 1, 1, 0.45, 0.1, 0.9, 0.6, 0.1, 0.05, 0)
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_d0u6y"]
+vertices = PackedVector2Array(240, 199, 559, 199, 559, 690, 240, 690)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(240, 199, 559, 199, 559, 690, 240, 690)])
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_3gngh"]
+vertices = PackedVector2Array(576, 71, 1183, 71, 1183, 434, 576, 434)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(576, 71, 1183, 71, 1183, 434, 576, 434)])
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_fcnqv"]
+vertices = PackedVector2Array(1200, 135, 1519, 135, 1519, 504, 1200, 504)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(1200, 135, 1519, 135, 1519, 504, 1200, 504)])
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_7numd"]
+vertices = PackedVector2Array(496, 775, 800, 775, 800, 1014, 496, 1014)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(496, 775, 800, 775, 800, 1014, 496, 1014)])
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_p1u0y"]
+vertices = PackedVector2Array(1087, 775, 1455, 775, 1455, 1014, 1087, 1014)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(1087, 775, 1455, 775, 1455, 1014, 1087, 1014)])
+
+[node name="casa_level" type="Node2D" unique_id=307359765]
+
+[node name="fundo" type="Node2D" parent="." unique_id=850022791]
+
+[node name="grama" type="Sprite2D" parent="fundo" unique_id=1273986000]
+texture_filter = 1
+position = Vector2(959.99994, 540)
+scale = Vector2(2.045, 2.045)
+texture = ExtResource("11_2iacw")
+metadata/_edit_lock_ = true
+
+[node name="neblina_fora" type="ColorRect" parent="fundo" unique_id=1739269782]
+material = SubResource("ShaderMaterial_neblina_fora")
+offset_left = -800.0
+offset_top = -500.0
+offset_right = 2720.0
+offset_bottom = 1600.0
+mouse_filter = 2
+metadata/_edit_lock_ = true
+
+[node name="folhas" type="CPUParticles2D" parent="fundo" unique_id=1674158153]
+position = Vector2(960, 535)
+amount = 70
+lifetime = 9.0
+preprocess = 9.0
+emission_shape = 3
+emission_rect_extents = Vector2(1760, 1050)
+direction = Vector2(1, 0.35)
+spread = 25.0
+gravity = Vector2(10, 4)
+initial_velocity_min = 15.0
+initial_velocity_max = 40.0
+angular_velocity_min = -120.0
+angular_velocity_max = 120.0
+scale_amount_min = 3.0
+scale_amount_max = 5.0
+color_ramp = SubResource("Gradient_some")
+color_initial_ramp = SubResource("Gradient_folhas")
+
+[node name="fogos_fatuos" type="CPUParticles2D" parent="fundo" unique_id=729932190]
+material = ExtResource("71_brilho")
+position = Vector2(960, 535)
+amount = 18
+lifetime = 7.0
+preprocess = 7.0
+emission_shape = 3
+emission_rect_extents = Vector2(1760, 1050)
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, -2)
+initial_velocity_min = 4.0
+initial_velocity_max = 12.0
+scale_amount_min = 3.0
+scale_amount_max = 4.0
+color = Color(0.55, 1, 0.75, 1)
+color_ramp = SubResource("Gradient_some")
+
+[node name="chao" type="Sprite2D" parent="fundo" unique_id=1750618319]
+texture_filter = 1
+position = Vector2(959.99994, 540)
+texture = ExtResource("12_55q24")
+metadata/_edit_lock_ = true
+
+[node name="tapete" type="Sprite2D" parent="fundo" unique_id=2143294567]
+position = Vector2(879, 267)
+texture = ExtResource("46_mikqm")
+
+[node name="sombras" type="Sprite2D" parent="fundo" unique_id=2140932617]
+texture_filter = 1
+position = Vector2(943, 1190)
+texture = ExtResource("20_si276")
+offset = Vector2(16.999939, -650)
+metadata/_edit_lock_ = true
+
+[node name="fumaca_pista" type="ColorRect" parent="fundo" unique_id=239467769]
+material = SubResource("ShaderMaterial_fumaca_pista")
+offset_left = 580.0
+offset_top = 75.0
+offset_right = 1185.0
+offset_bottom = 435.0
+mouse_filter = 2
+metadata/_edit_lock_ = true
+
+[node name="globo" type="Node2D" parent="fundo" unique_id=2067913518]
+material = ExtResource("71_brilho")
+position = Vector2(880, 260)
+script = ExtResource("70_globo")
+
+[node name="efeitos_chao" type="Node2D" parent="." unique_id=1590873098]
+
+[node name="paredes_por_baixo" type="Node2D" parent="." unique_id=2094521160]
+
+[node name="layoutcasa" type="Sprite2D" parent="paredes_por_baixo" unique_id=267741825 groups=["parede"]]
+texture_filter = 1
+position = Vector2(959.99994, 540)
+texture = ExtResource("13_k1uip")
+metadata/_edit_lock_ = true
+
+[node name="paredes" type="Sprite2D" parent="paredes_por_baixo" unique_id=923571337 groups=["parede"]]
+texture_filter = 1
+position = Vector2(959.99994, 540)
+texture = ExtResource("19_wlb85")
+metadata/_edit_lock_ = true
+
+[node name="ysort" type="Node2D" parent="." unique_id=1688193088]
+y_sort_enabled = true
+
+[node name="paredes" type="Node2D" parent="ysort" unique_id=120924008]
+y_sort_enabled = true
+
+[node name="parede_do_meio" type="Sprite2D" parent="ysort/paredes" unique_id=1849567217 groups=["parede"]]
+texture_filter = 1
+position = Vector2(939, 519)
+texture = ExtResource("15_3s21c")
+offset = Vector2(20.999939, 21)
+metadata/_edit_lock_ = true
+
+[node name="parede_da_frente" type="Sprite2D" parent="ysort/paredes" unique_id=1950870334 groups=["parede"]]
+texture_filter = 1
+position = Vector2(936, 1102)
+texture = ExtResource("12_mj2rm")
+offset = Vector2(23.999939, -562)
+metadata/_edit_lock_ = true
+
+[node name="parede_baixo_esquerda" type="Sprite2D" parent="ysort/paredes" unique_id=1571195807 groups=["parede"]]
+texture_filter = 1
+position = Vector2(936, 776)
+texture = ExtResource("14_tabkr")
+offset = Vector2(23.999939, -236)
+metadata/_edit_lock_ = true
+
+[node name="parede_meio_direita" type="Sprite2D" parent="ysort/paredes" unique_id=754183506 groups=["parede"]]
+texture_filter = 1
+position = Vector2(1466, 587)
+texture = ExtResource("16_lbghd")
+offset = Vector2(-506.00006, -47)
+metadata/_edit_lock_ = true
+
+[node name="parede_baixo_meio" type="Sprite2D" parent="ysort/paredes" unique_id=873489229 groups=["parede"]]
+texture_filter = 1
+position = Vector2(939, 964)
+texture = ExtResource("17_27mjc")
+offset = Vector2(20.999939, -424)
+metadata/_edit_lock_ = true
+
+[node name="parede_baixo_direita" type="Sprite2D" parent="ysort/paredes" unique_id=1350781756 groups=["parede"]]
+texture_filter = 1
+position = Vector2(1586, 836)
+texture = ExtResource("18_7jo04")
+offset = Vector2(-626.00006, -296)
+metadata/_edit_lock_ = true
+
+[node name="moveis" type="Node2D" parent="ysort" unique_id=1841421519]
+y_sort_enabled = true
+
+[node name="lareira" type="Sprite2D" parent="ysort/moveis" unique_id=1828273965 groups=["movel"]]
+texture_filter = 1
+position = Vector2(872, 47)
+texture = ExtResource("47_f6gw7")
+
+[node name="mesa_escritorio" type="Sprite2D" parent="ysort/moveis" unique_id=406286221 groups=["movel"]]
+texture_filter = 1
+position = Vector2(1356, 237)
+texture = ExtResource("48_q2wo2")
+offset = Vector2(0, 43)
+
+[node name="pia" type="Sprite2D" parent="ysort/moveis" unique_id=1697815559 groups=["movel"]]
+texture_filter = 1
+position = Vector2(1653, 325)
+texture = ExtResource("49_jsx3b")
+
+[node name="privada" type="Sprite2D" parent="ysort/moveis" unique_id=1159096629 groups=["movel"]]
+texture_filter = 1
+position = Vector2(1579, 321)
+texture = ExtResource("50_wneqp")
+
+[node name="fogao" type="Sprite2D" parent="ysort/moveis" unique_id=1094918961 groups=["movel", "quebravel"]]
+texture_filter = 1
+position = Vector2(1314, 789)
+texture = ExtResource("51_wneqp")
+offset = Vector2(2, -27)
+
+[node name="geladeira" type="Sprite2D" parent="ysort/moveis" unique_id=1366979769 groups=["movel", "quebravel"]]
+texture_filter = 1
+position = Vector2(1377, 792)
+texture = ExtResource("52_drius")
+offset = Vector2(5, -32)
+
+[node name="estante" type="Sprite2D" parent="ysort/moveis" unique_id=713878309 groups=["movel"]]
+texture_filter = 1
+position = Vector2(1357, 111)
+texture = ExtResource("53_ot6di")
+
+[node name="cama_quarto_roxo" type="Sprite2D" parent="ysort/moveis" unique_id=366651124 groups=["movel", "quebravel"]]
+texture_filter = 1
+position = Vector2(767, 800)
+texture = ExtResource("61_4itfr")
+
+[node name="armario" type="Sprite2D" parent="ysort/moveis" unique_id=1167194819 groups=["movel", "quebravel"]]
+texture_filter = 1
+position = Vector2(512, 798)
+texture = ExtResource("61_n4uk7")
+offset = Vector2(1, -32)
+
+[node name="cama_quarto_roxo_fixa" type="Sprite2D" parent="ysort/moveis" unique_id=322167262 groups=["movel"]]
+texture_filter = 1
+position = Vector2(767, 800)
+texture = ExtResource("61_4itfr")
+
+[node name="objetos" type="Node2D" parent="ysort" unique_id=1347903720]
+y_sort_enabled = true
+
+[node name="livro1" type="Sprite2D" parent="ysort/objetos" unique_id=984082203 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(1437, 265)
+texture = ExtResource("54_cwgim")
+
+[node name="livro2" type="Sprite2D" parent="ysort/objetos" unique_id=19255223 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(1283, 265)
+texture = ExtResource("55_lrg3j")
+
+[node name="livro3" type="Sprite2D" parent="ysort/objetos" unique_id=495725363 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(1391, 275)
+texture = ExtResource("56_xhm3f")
+
+[node name="vela_escritorio" type="Sprite2D" parent="ysort/objetos" unique_id=1022694058 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(1324, 263)
+texture = ExtResource("57_lrg3j")
+
+[node name="vela_sala1" type="Sprite2D" parent="ysort/objetos" unique_id=1991038149 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(984, 77)
+texture = ExtResource("58_so784")
+
+[node name="vela_sala2" type="Sprite2D" parent="ysort/objetos" unique_id=319712464 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(1015, 78)
+texture = ExtResource("59_0j7ji")
+
+[node name="vela_quarto1" type="Sprite2D" parent="ysort/objetos" unique_id=353849971 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(371, 202)
+texture = ExtResource("58_so784")
+
+[node name="vela_quarto2" type="Sprite2D" parent="ysort/objetos" unique_id=924815808 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(305, 204)
+texture = ExtResource("58_so784")
+
+[node name="vela_quarto3" type="Sprite2D" parent="ysort/objetos" unique_id=1087985194 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(402, 203)
+texture = ExtResource("59_0j7ji")
+
+[node name="vela_quarto4" type="Sprite2D" parent="ysort/objetos" unique_id=1108353117 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(339, 201)
+texture = ExtResource("59_0j7ji")
+
+[node name="vela_quarto5" type="Sprite2D" parent="ysort/objetos" unique_id=713298010 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(347, 216)
+texture = ExtResource("60_0j7ji")
+
+[node name="vela_quarto6" type="Sprite2D" parent="ysort/objetos" unique_id=606517307 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(347, 216)
+texture = ExtResource("60_0j7ji")
+
+[node name="vela_quarto7" type="Sprite2D" parent="ysort/objetos" unique_id=1530769041 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(329, 218)
+texture = ExtResource("60_0j7ji")
+
+[node name="vela_quarto8" type="Sprite2D" parent="ysort/objetos" unique_id=1265627023 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(390, 219)
+texture = ExtResource("57_lrg3j")
+
+[node name="vela_quarto9" type="Sprite2D" parent="ysort/objetos" unique_id=2095328763 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(427, 204)
+texture = ExtResource("57_lrg3j")
+
+[node name="cacto1" type="Sprite2D" parent="ysort/objetos" unique_id=1622678561 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(1045, 1042)
+texture = ExtResource("63_apy6t")
+
+[node name="cacto2" type="Sprite2D" parent="ysort/objetos" unique_id=806373843 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(851, 1048)
+texture = ExtResource("63_apy6t")
+
+[node name="vasos" type="Node2D" parent="ysort" unique_id=1927496309]
+y_sort_enabled = true
+
+[node name="vaso_quarto" type="Sprite2D" parent="ysort/vasos" unique_id=290248021 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(513, 376)
+texture = ExtResource("64_o622m")
+script = ExtResource("5_52fq0")
+
+[node name="vaso_banheiro" type="Sprite2D" parent="ysort/vasos" unique_id=1607851343 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(1659, 473)
+texture = ExtResource("64_o622m")
+script = ExtResource("5_52fq0")
+
+[node name="vaso_sala" type="Sprite2D" parent="ysort/vasos" unique_id=1207043935 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(767, 79)
+texture = ExtResource("64_o622m")
+script = ExtResource("5_52fq0")
+
+[node name="vaso_cozinha" type="Sprite2D" parent="ysort/vasos" unique_id=1785566728 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(1119, 786)
+texture = ExtResource("64_o622m")
+script = ExtResource("5_52fq0")
+
+[node name="vaso_quarto_roxo" type="Sprite2D" parent="ysort/vasos" unique_id=1842136900 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(521, 906)
+texture = ExtResource("64_o622m")
+script = ExtResource("5_52fq0")
+
+[node name="vaso_escritorio" type="Sprite2D" parent="ysort/vasos" unique_id=2119392761 groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(1232, 158)
+texture = ExtResource("64_o622m")
+script = ExtResource("5_52fq0")
+
+[node name="vaso_corredor" type="Sprite2D" parent="ysort/vasos" unique_id=1460113600 node_paths=PackedStringArray("area_susto") groups=["quebravel"]]
+texture_filter = 1
+position = Vector2(1662, 593)
+texture = ExtResource("64_o622m")
+script = ExtResource("5_52fq0")
+area_susto = NodePath("../../../area_vaso_corredor")
+
+[node name="convidados" type="Node2D" parent="ysort" unique_id=626215425]
+y_sort_enabled = true
+
+[node name="gotica" parent="ysort/convidados" unique_id=815893788 instance=ExtResource("1_atexv")]
+position = Vector2(308, 326)
+collision_layer = 2
+preferencia = "conversar"
+
+[node name="atleta" parent="ysort/convidados" unique_id=997912080 instance=ExtResource("1_atexv")]
+position = Vector2(894, 410)
+collision_layer = 2
+visual = ExtResource("32_cheer")
+preferencia = "dançar"
+
+[node name="hippie" parent="ysort/convidados" unique_id=1187792258 instance=ExtResource("1_atexv")]
+position = Vector2(963, 283)
+collision_layer = 2
+visual = ExtResource("33_hippie")
+preferencia = "descansar"
+
+[node name="psicopata" parent="ysort/convidados" unique_id=2047802193 instance=ExtResource("1_atexv")]
+position = Vector2(705, 331)
+collision_layer = 2
+visual = ExtResource("34_psicopata")
+preferencia = "beber"
+
+[node name="crianca" parent="ysort/convidados" unique_id=674207968 instance=ExtResource("1_atexv")]
+position = Vector2(960, 720)
+collision_layer = 2
+visual = ExtResource("npc_crianca_catarrenta")
+preferencia = "descansar"
+
+[node name="idoso" parent="ysort/convidados" unique_id=821055622 instance=ExtResource("1_atexv")]
+position = Vector2(620, 975)
+collision_layer = 2
+visual = ExtResource("npc_idoso")
+preferencia = "dançar"
+
+[node name="advogado" parent="ysort/convidados" unique_id=1532609554 instance=ExtResource("1_atexv")]
+position = Vector2(1453, 683)
+collision_layer = 2
+visual = ExtResource("35_advogado")
+preferencia = "conversar"
+
+[node name="religioso" parent="ysort/convidados" unique_id=1190665817 instance=ExtResource("1_atexv")]
+position = Vector2(1233, 388)
+collision_layer = 2
+visual = ExtResource("npc_religioso")
+preferencia = "beber"
+
+[node name="aboboras" type="Node2D" parent="ysort" unique_id=457168102]
+y_sort_enabled = true
+
+[node name="abobora1" parent="ysort/aboboras" unique_id=2098279457 groups=["quebravel"] instance=ExtResource("66_abobora")]
+position = Vector2(850, 1005)
+
+[node name="abobora2" parent="ysort/aboboras" unique_id=1554601587 groups=["quebravel"] instance=ExtResource("66_abobora")]
+position = Vector2(1041, 1004)
+
+[node name="abobora3" parent="ysort/aboboras" unique_id=356275542 groups=["quebravel"] instance=ExtResource("66_abobora")]
+position = Vector2(389, 858)
+
+[node name="abobora4" parent="ysort/aboboras" unique_id=1363656805 groups=["quebravel"] instance=ExtResource("66_abobora")]
+position = Vector2(1574, 926)
+
+[node name="abobora5" parent="ysort/aboboras" unique_id=1356549775 groups=["quebravel"] instance=ExtResource("66_abobora")]
+position = Vector2(618, 113)
+
+[node name="abobora6" parent="ysort/aboboras" unique_id=446341505 groups=["quebravel"] instance=ExtResource("66_abobora")]
+position = Vector2(1128, 109)
+
+[node name="abobora7" parent="ysort/aboboras" unique_id=1600116655 groups=["quebravel"] instance=ExtResource("66_abobora")]
+position = Vector2(1472, 180)
+
+[node name="lapides" type="Node2D" parent="ysort" unique_id=929704665]
+y_sort_enabled = true
+
+[node name="lapide1" parent="ysort/lapides" unique_id=1337280467 instance=ExtResource("67_lapide")]
+position = Vector2(70, 280)
+
+[node name="lapide2" parent="ysort/lapides" unique_id=743656308 instance=ExtResource("67_lapide")]
+position = Vector2(150, 440)
+
+[node name="lapide3" parent="ysort/lapides" unique_id=138983852 instance=ExtResource("67_lapide")]
+position = Vector2(60, 610)
+
+[node name="lapide4" parent="ysort/lapides" unique_id=2066672736 instance=ExtResource("67_lapide")]
+position = Vector2(200, 1070)
+
+[node name="lapide5" parent="ysort/lapides" unique_id=935285433 instance=ExtResource("67_lapide")]
+position = Vector2(640, 1170)
+
+[node name="lapide6" parent="ysort/lapides" unique_id=568834696 instance=ExtResource("67_lapide")]
+position = Vector2(1500, 1120)
+
+[node name="interruptores" type="Node2D" parent="." unique_id=795425564]
+
+[node name="interruptor_quarto" type="Node2D" parent="interruptores" unique_id=2135525362 node_paths=PackedStringArray("comodo")]
+position = Vector2(273, 167)
+script = ExtResource("81_interruptor")
+comodo = NodePath("../../comodos/quarto")
+
+[node name="interruptor_sala" type="Node2D" parent="interruptores" unique_id=423946139 node_paths=PackedStringArray("comodo")]
+position = Vector2(640, 48)
+script = ExtResource("81_interruptor")
+comodo = NodePath("../../comodos/sala")
+
+[node name="interruptor_escritorio" type="Node2D" parent="interruptores" unique_id=947876999 node_paths=PackedStringArray("comodo")]
+position = Vector2(1222, 118)
+script = ExtResource("81_interruptor")
+comodo = NodePath("../../comodos/escritorio")
+
+[node name="interruptor_quarto2" type="Node2D" parent="interruptores" unique_id=1497871144 node_paths=PackedStringArray("comodo")]
+position = Vector2(652, 745)
+script = ExtResource("81_interruptor")
+comodo = NodePath("../../comodos/quarto2")
+
+[node name="interruptor_cozinha" type="Node2D" parent="interruptores" unique_id=203694312 node_paths=PackedStringArray("comodo")]
+position = Vector2(1170, 742)
+script = ExtResource("81_interruptor")
+comodo = NodePath("../../comodos/cozinha")
+
+[node name="decoracao" type="Node2D" parent="." unique_id=1124829277]
+
+[node name="varal" type="Node2D" parent="decoracao" unique_id=34211832]
+material = ExtResource("72_sem_luz")
+position = Vector2(578, 7)
+script = ExtResource("69_varal")
+fim = Vector2(590, 0)
+caida = 45.0
+lampadas = 16
+
+[node name="fogo_lareira" type="CPUParticles2D" parent="." unique_id=815584450]
+material = ExtResource("71_brilho")
+position = Vector2(875, 76)
+amount = 30
+lifetime = 0.7
+emission_shape = 3
+emission_rect_extents = Vector2(13, 2)
+direction = Vector2(0, -1)
+spread = 12.0
+gravity = Vector2(0, -60)
+initial_velocity_min = 10.0
+initial_velocity_max = 40.0
+scale_amount_min = 4.0
+scale_amount_max = 6.0
+color_ramp = SubResource("Gradient_fogo")
+
+[node name="luzes" type="Node2D" parent="." unique_id=802874722]
+
+[node name="lareira" type="PointLight2D" parent="luzes" unique_id=1566802471]
+position = Vector2(861, 120)
+color = Color(1, 0.5, 0.18, 1)
+energy = 1.3
+texture = ExtResource("62_luz_tex")
+texture_scale = 1.6
+script = ExtResource("61_luz")
+tremor = 0.35
+velocidade_tremor = 1.2
+
+[node name="pista1" type="PointLight2D" parent="luzes" unique_id=1077292158]
+position = Vector2(880, 270)
+color = Color(1, 0.5, 0.1, 1)
+energy = 1.8
+texture = ExtResource("62_luz_tex")
+texture_scale = 1.15
+script = ExtResource("61_luz")
+tremor = 0.0
+cores = Array[Color]([Color(1, 0.5, 0.1, 1), Color(0.7, 0.3, 1, 1), Color(0.45, 1, 0.3, 1)])
+bpm = 118.0
+raio_orbita = 140.0
+velocidade_orbita = 0.12
+
+[node name="pista2" type="PointLight2D" parent="luzes" unique_id=254979207]
+position = Vector2(880, 270)
+color = Color(1, 0.5, 0.1, 1)
+energy = 1.8
+texture = ExtResource("62_luz_tex")
+texture_scale = 1.15
+script = ExtResource("61_luz")
+tremor = 0.0
+cores = Array[Color]([Color(1, 0.5, 0.1, 1), Color(0.7, 0.3, 1, 1), Color(0.45, 1, 0.3, 1)])
+bpm = 118.0
+raio_orbita = 140.0
+velocidade_orbita = 0.12
+fase = 0.333
+
+[node name="pista3" type="PointLight2D" parent="luzes" unique_id=1498575704]
+position = Vector2(880, 270)
+color = Color(1, 0.5, 0.1, 1)
+energy = 1.8
+texture = ExtResource("62_luz_tex")
+texture_scale = 1.15
+script = ExtResource("61_luz")
+tremor = 0.0
+cores = Array[Color]([Color(1, 0.5, 0.1, 1), Color(0.7, 0.3, 1, 1), Color(0.45, 1, 0.3, 1)])
+bpm = 118.0
+raio_orbita = 140.0
+velocidade_orbita = 0.12
+fase = 0.667
+
+[node name="quarto" type="PointLight2D" parent="luzes" unique_id=1189558036]
+position = Vector2(330, 300)
+color = Color(1, 0.68, 0.38, 1)
+texture = ExtResource("62_luz_tex")
+texture_scale = 2.2
+script = ExtResource("61_luz")
+
+[node name="escritorio" type="PointLight2D" parent="luzes" unique_id=240842663]
+position = Vector2(1360, 280)
+color = Color(1, 0.85, 0.55, 1)
+energy = 1.1
+texture = ExtResource("62_luz_tex")
+texture_scale = 2.0
+script = ExtResource("61_luz")
+tremor = 0.06
+
+[node name="banheiro" type="PointLight2D" parent="luzes" unique_id=1119332059]
+position = Vector2(1612, 400)
+color = Color(0.62, 0.9, 1, 1)
+energy = 0.9
+texture = ExtResource("62_luz_tex")
+texture_scale = 1.3
+script = ExtResource("61_luz")
+tremor = 0.02
+falha = 0.5
+
+[node name="corredor1" type="PointLight2D" parent="luzes" unique_id=606306940]
+position = Vector2(430, 610)
+color = Color(1, 0.58, 0.3, 1)
+energy = 0.9
+texture = ExtResource("62_luz_tex")
+texture_scale = 1.6
+script = ExtResource("61_luz")
+tremor = 0.12
+
+[node name="corredor2" type="PointLight2D" parent="luzes" unique_id=324837805]
+position = Vector2(820, 610)
+color = Color(1, 0.58, 0.3, 1)
+energy = 0.9
+texture = ExtResource("62_luz_tex")
+texture_scale = 1.6
+script = ExtResource("61_luz")
+tremor = 0.12
+
+[node name="corredor3" type="PointLight2D" parent="luzes" unique_id=580379072]
+position = Vector2(1180, 610)
+color = Color(1, 0.58, 0.3, 1)
+energy = 0.9
+texture = ExtResource("62_luz_tex")
+texture_scale = 1.6
+script = ExtResource("61_luz")
+tremor = 0.12
+
+[node name="corredor4" type="PointLight2D" parent="luzes" unique_id=1718841572]
+position = Vector2(1560, 640)
+color = Color(1, 0.58, 0.3, 1)
+energy = 0.9
+texture = ExtResource("62_luz_tex")
+texture_scale = 1.6
+script = ExtResource("61_luz")
+tremor = 0.12
+
+[node name="quarto_roxo" type="PointLight2D" parent="luzes" unique_id=977424405]
+position = Vector2(650, 880)
+color = Color(0.78, 0.3, 1, 1)
+energy = 0.7
+texture = ExtResource("62_luz_tex")
+texture_scale = 1.9
+script = ExtResource("61_luz")
+tremor = 0.05
+
+[node name="cozinha" type="PointLight2D" parent="luzes" unique_id=2087613402]
+position = Vector2(1270, 820)
+color = Color(0.92, 0.95, 1, 1)
+energy = 0.35
+texture = ExtResource("62_luz_tex")
+texture_scale = 2.0
+script = ExtResource("61_luz")
+tremor = 0.04
+
+[node name="ponche" type="PointLight2D" parent="luzes" unique_id=694013579]
+position = Vector2(1270, 860)
+color = Color(0.4, 1, 0.35, 1)
+energy = 0.6
+texture = ExtResource("62_luz_tex")
+texture_scale = 0.8
+script = ExtResource("61_luz")
+tremor = 0.35
+velocidade_tremor = 0.8
+
+[node name="corredor_porta" type="PointLight2D" parent="luzes" unique_id=1418707]
+position = Vector2(945, 860)
+color = Color(1, 0.6, 0.3, 1)
+energy = 0.7
+texture = ExtResource("62_luz_tex")
+texture_scale = 1.5
+script = ExtResource("61_luz")
+
+[node name="varanda" type="PointLight2D" parent="luzes" unique_id=1873606686]
+position = Vector2(945, 1080)
+color = Color(1, 0.66, 0.38, 1)
+energy = 0.95
+texture = ExtResource("62_luz_tex")
+texture_scale = 1.7
+script = ExtResource("61_luz")
+tremor = 0.05
+
+[node name="lua" type="PointLight2D" parent="luzes" unique_id=1271593354]
+position = Vector2(2150, -200)
+color = Color(0.55, 0.65, 1, 1)
+energy = 0.55
+texture = ExtResource("62_luz_tex")
+texture_scale = 14.0
+script = ExtResource("61_luz")
+tremor = 0.0
+
+[node name="navegacao" type="Node2D" parent="." unique_id=2092934096]
+
+[node name="malha_casa" type="NavigationRegion2D" parent="navegacao" unique_id=2079252784]
+navigation_polygon = ExtResource("nav_casa")
+
+[node name="malha_fora" type="NavigationRegion2D" parent="navegacao" unique_id=1093417781]
+navigation_polygon = ExtResource("60_nav_fora")
+navigation_layers = 2
+
+[node name="porta_esquerda" type="NavigationLink2D" parent="navegacao" unique_id=1093417782]
+navigation_layers = 2
+start_position = Vector2(845, 1090)
+end_position = Vector2(900, 1090)
+
+[node name="porta_direita" type="NavigationLink2D" parent="navegacao" unique_id=1093417783]
+navigation_layers = 2
+start_position = Vector2(1032, 1090)
+end_position = Vector2(985, 1090)
+
+[node name="comodos" type="Node2D" parent="." unique_id=871958387]
+
+[node name="quarto" type="NavigationRegion2D" parent="comodos" unique_id=1811081575]
+navigation_polygon = SubResource("NavigationPolygon_d0u6y")
+
+[node name="sala" type="NavigationRegion2D" parent="comodos" unique_id=1807572632]
+navigation_polygon = SubResource("NavigationPolygon_3gngh")
+
+[node name="escritorio" type="NavigationRegion2D" parent="comodos" unique_id=245711093]
+navigation_polygon = SubResource("NavigationPolygon_fcnqv")
+
+[node name="quarto2" type="NavigationRegion2D" parent="comodos" unique_id=734023014]
+navigation_polygon = SubResource("NavigationPolygon_7numd")
+
+[node name="cozinha" type="NavigationRegion2D" parent="comodos" unique_id=985053179]
+navigation_polygon = SubResource("NavigationPolygon_p1u0y")
+
+[node name="pontos_festa" type="Node2D" parent="." unique_id=1730245511]
+
+[node name="pista" type="Marker2D" parent="pontos_festa" unique_id=1730245512]
+position = Vector2(880, 344)
+script = ExtResource("57_festa")
+atividade = "dançar"
+vagas = 5
+raio = 90.0
+tempo_min = 15.0
+tempo_max = 40.0
+
+[node name="papo_sala" type="Marker2D" parent="pontos_festa" unique_id=1730245513]
+position = Vector2(700, 244)
+script = ExtResource("57_festa")
+tempo_min = 12.0
+tempo_max = 35.0
+
+[node name="bebidas" type="Marker2D" parent="pontos_festa" unique_id=1730245514]
+position = Vector2(1270, 904)
+script = ExtResource("57_festa")
+atividade = "beber"
+vagas = 4
+raio = 60.0
+tempo_min = 8.0
+tempo_max = 20.0
+
+[node name="petiscos" type="Marker2D" parent="pontos_festa" unique_id=1730245515]
+position = Vector2(450, 620)
+script = ExtResource("57_festa")
+atividade = "beber"
+tempo_min = 8.0
+tempo_max = 20.0
+
+[node name="cama_quarto" type="Marker2D" parent="pontos_festa" unique_id=1730245516]
+position = Vector2(400, 374)
+script = ExtResource("57_festa")
+atividade = "descansar"
+raio = 60.0
+tempo_min = 15.0
+tempo_max = 40.0
+
+[node name="cama_quarto_roxo" type="Marker2D" parent="pontos_festa" unique_id=1730245517]
+position = Vector2(650, 944)
+script = ExtResource("57_festa")
+atividade = "descansar"
+vagas = 2
+tempo_min = 15.0
+tempo_max = 40.0
+
+[node name="papo_escritorio" type="Marker2D" parent="pontos_festa" unique_id=1730245518]
+position = Vector2(1355, 374)
+script = ExtResource("57_festa")
+raio = 60.0
+tempo_min = 12.0
+tempo_max = 35.0
+
+[node name="banheiro" type="Marker2D" parent="pontos_festa" unique_id=1730245519]
+position = Vector2(1610, 464)
+script = ExtResource("57_festa")
+atividade = "banheiro"
+vagas = 1
+raio = 10.0
+tempo_min = 4.0
+tempo_max = 8.0
+
+[node name="papo_corredor" type="Marker2D" parent="pontos_festa" unique_id=1730245520]
+position = Vector2(1000, 694)
+script = ExtResource("57_festa")
+vagas = 4
+raio = 70.0
+
+[node name="papo_corredor2" type="Marker2D" parent="pontos_festa" unique_id=1730245521]
+position = Vector2(1500, 704)
+script = ExtResource("57_festa")
+
+[node name="pontos_armadura" type="Node2D" parent="." unique_id=1291650868]
+
+[node name="armadura1" type="Marker2D" parent="pontos_armadura" unique_id=1611377192 groups=["armadura"]]
+position = Vector2(499, 230)
+script = ExtResource("43_ponto")
+
+[node name="armadura2" type="Marker2D" parent="pontos_armadura" unique_id=249402928 groups=["armadura"]]
+position = Vector2(610, 557)
+script = ExtResource("43_ponto")
+
+[node name="armadura3" type="Marker2D" parent="pontos_armadura" unique_id=729981785 groups=["armadura"]]
+position = Vector2(1011, 557)
+script = ExtResource("43_ponto")
+
+[node name="armadura4" type="Marker2D" parent="pontos_armadura" unique_id=2048828231 groups=["armadura"]]
+position = Vector2(1386, 620)
+script = ExtResource("43_ponto")
+
+[node name="armadura5" type="Marker2D" parent="pontos_armadura" unique_id=11866569 groups=["armadura"]]
+position = Vector2(1649, 620)
+script = ExtResource("43_ponto")
+
+[node name="pontos_lareira" type="Node2D" parent="." unique_id=2008083306]
+
+[node name="lareira1" type="Marker2D" parent="pontos_lareira" unique_id=279216836 groups=["lareira"]]
+position = Vector2(877, 125)
+script = ExtResource("43_ponto")
+
+[node name="area_vaso_corredor" type="Polygon2D" parent="." unique_id=1730245599]
+visible = false
+polygon = PackedVector2Array(1269, 583, 1711, 583, 1711, 710, 1691, 710, 1691, 754, 1471, 754, 1471, 690, 1269, 690)
+
+[node name="ponto_fuga" type="Marker2D" parent="." unique_id=241806709]
+position = Vector2(945, 1195)

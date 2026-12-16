@@ -1,10 +1,11 @@
 extends Control
 
 # os fantasmas que estão na casa, em ícones embaixo do ímã. mouse em cima acende o contorno dele no mapa,
-# clique aproxima a câmera dele. o ui_main cria isso
+# clique aproxima a câmera dele. fica na hud.tscn: o x vem da cena e o ui_main põe a altura embaixo do ímã
 
 const LADO = 52.0
 const ESPACO = 8.0
+# onde começam os ícones, embaixo do título (o Label filho)
 const TOPO = 34.0
 const COLUNAS = 2
 # passando disso, mais colunas (senão a lista desceria até as cartas)
@@ -17,7 +18,6 @@ var realce: float = 0.0
 var soco: Array = []
 
 func _ready() -> void:
-	position = Vector2(16, 270)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_exited.connect(func(): trocar_hover(-1))
@@ -102,7 +102,6 @@ func _get_tooltip(at_position: Vector2) -> String:
 	return itens[i].nome if i >= 0 else ""
 
 func _draw() -> void:
-	draw_string(get_theme_default_font(), Vector2(0, TOPO - 10.0), "Fantasmas", HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
 	for i in itens.size():
 		var caixa = retangulo(i)
 		var em_cima = i == hover

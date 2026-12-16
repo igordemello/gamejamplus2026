@@ -2,6 +2,9 @@ extends Button
 
 @export var cena: PackedScene
 @export var icone: Texture2D
+# letra das habilidades com 3 ações (com 1 ou 2 vale a do modelo_habilidade da cena)
+@export var fonte_resumo_apertada: int = 19
+@export var fonte_medo_apertada: int = 40
 
 var custo: int = 0
 # quantas vezes ainda dá pra comprar (começa no "usos" do fantasma)
@@ -108,7 +111,7 @@ func _ready() -> void:
 	var acoes = fantasma.acoes
 	var altura = 142.0 / maxi(acoes.size(), 2)
 	for acao in acoes:
-		criar_habilidade(acao, fantasma, altura, 19 if acoes.size() > 2 else 22, 40 if acoes.size() > 2 else 52)
+		criar_habilidade(acao, fantasma, altura, acoes.size() > 2)
 	fantasma.free()
 
 	# carta travada: escura, com o cadeado e o que falta pra liberar
@@ -189,42 +192,26 @@ func requisito() -> String:
 func no_comodo(comodo: String) -> String:
 	return ("na " if comodo == "cozinha" else "no ") + comodo
 
-# resumo da ação à esquerda, medo à direita
-func criar_habilidade(acao: Acao, fantasma: Fantasma, altura: float, fonte_resumo: int, fonte_medo: int) -> void:
-	var linha = HBoxContainer.new()
+# resumo da ação à esquerda, medo à direita: cópia do modelo_habilidade da cena
+func criar_habilidade(acao: Acao, fantasma: Fantasma, altura: float, apertada: bool) -> void:
+	var linha: HBoxContainer = $modelo_habilidade.duplicate()
+	linha.name = "habilidade"
 	linha.custom_minimum_size.y = altura
-	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	linha.add_theme_constant_override("separation", 8)
+	linha.show()
+	var resumo: Label = linha.get_node("resumo")
+	var medo: Label = linha.get_node("medo")
+	resumo.text = acao.resumo
+	medo.text = acao.texto_medo(fantasma)
+	if apertada:
+		resumo.add_theme_font_size_override("font_size", fonte_resumo_apertada)
+		medo.add_theme_font_size_override("font_size", fonte_medo_apertada)
 
 	# trancada: cadeado na frente e a linha apagada (libera no menu de ações, com sustos)
 	if acao.preco > 0:
-		var cadeado = TextureRect.new()
-		cadeado.texture = preload("res://assets/UI/cadeado2.png")
-		cadeado.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		cadeado.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		cadeado.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		cadeado.custom_minimum_size = Vector2(24, 24)
-		cadeado.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		linha.add_child(cadeado, true)
-
-	var resumo = Label.new()
-	resumo.text = acao.resumo
-	resumo.autowrap_mode = TextServer.AUTOWRAP_WORD
-	resumo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	resumo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	resumo.add_theme_font_size_override("font_size", fonte_resumo)
-	linha.add_child(resumo, true)
-
-	var medo = Label.new()
-	medo.text = acao.texto_medo(fantasma)
-	medo.custom_minimum_size.x = 64
-	medo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	medo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	medo.add_theme_font_size_override("font_size", fonte_medo)
-	linha.add_child(medo, true)
-	if acao.preco > 0:
 		resumo.modulate.a = 0.55
 		medo.modulate.a = 0.55
+	else:
+		linha.get_node("cadeado").free()
 
 	# nome legível: o endless duplica a carta, e nome automático (@HBoxContainer@...) não duplica
 	$habilidades.add_child(linha, true)

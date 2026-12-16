@@ -2,6 +2,9 @@ extends Control
 
 const INVOCACAO = preload("res://scene/invocacao.tscn")
 
+# a dica escrita ao lado da mira
+@export var tamanho_fonte: int = 24
+
 @onready var menu_acoes = $"../menu_acoes"
 @onready var lore = $"../../lore"
 
@@ -169,7 +172,7 @@ func desenhar_mira(texto: String, valido: bool) -> void:
 	var cor = Color(1, 1, 1, 0.9) if valido else Color(1, 0.35, 0.35, 0.8)
 	draw_arc(mouse, 26.0, 0.0, TAU, 40, cor, 3.0, true)
 	draw_circle(mouse, 4.0, cor)
-	draw_string(get_theme_default_font(), mouse + Vector2(36, 8), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, cor)
+	draw_string(get_theme_default_font(), mouse + Vector2(36, 8), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho_fonte, cor)
 
 func _can_drop_data(_at_position: Vector2, card: Variant) -> bool:
 	var pode = pode_soltar(card)

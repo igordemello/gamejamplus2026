@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" uid="uid://bd6y804bpplm4" path="res://assets/pos.gdshader" id="64_pos"]
+[ext_resource type="Script" uid="uid://cppofi6aqxbco" path="res://scripts/pos.gd" id="65_pos_script"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pos"]
+shader = ExtResource("64_pos")
+shader_parameter/cor_sombra = Color(0.09, 0.03, 0.14, 1)
+shader_parameter/cor_luz = Color(1.06, 0.98, 0.9, 1)
+shader_parameter/saturacao = 1.15
+shader_parameter/contraste = 1.08
+shader_parameter/vinheta = 0.55
+shader_parameter/grao = 0.025
+shader_parameter/aberracao = 1.0
+
+[node name="pos" type="CanvasLayer"]
+
+[node name="tela" type="ColorRect" parent="." unique_id=1267507882]
+material = SubResource("ShaderMaterial_pos")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("65_pos_script")
+metadata/_edit_lock_ = true

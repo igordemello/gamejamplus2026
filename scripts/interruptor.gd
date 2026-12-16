@@ -10,7 +10,7 @@ const SEGURANDO = preload("res://assets/interruptor2.png")
 # o sprite é 24x32; na casa ele fica um pouco menor
 const TAMANHO = Vector2(18, 24)
 
-# o cômodo (em houseRegions) que ele apaga
+# o cômodo (em level/comodos) que ele apaga
 @export var comodo: NavigationRegion2D
 @export var tipo_susto: String = "luz"
 @export var pontos_susto: int = 15

@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" uid="uid://cqgvqa1n2u6h8" path="res://assets/UI/cadeado2.png" id="1_cadeado"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tipo"]
+resource_local_to_scene = true
+content_margin_left = 12.0
+content_margin_top = 2.0
+content_margin_right = 12.0
+content_margin_bottom = 2.0
+
+[node name="linha" type="HBoxContainer"]
+theme_override_constants/separation = 14
+
+[node name="marcador" type="Control" parent="."]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="espaco" type="MarginContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_bottom = 7
+
+[node name="caixa" type="PanelContainer" parent="espaco"]
+layout_mode = 2
+
+[node name="conteudo" type="HBoxContainer" parent="espaco/caixa"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="categoria" type="Label" parent="espaco/caixa/conteudo"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.86, 0.84, 0.76, 1)
+theme_override_font_sizes/font_size = 28
+text = "Fraqueza"
+
+[node name="cadeado" type="TextureRect" parent="espaco/caixa/conteudo"]
+texture_filter = 1
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("1_cadeado")
+
+[node name="tipo" type="Label" parent="espaco/caixa/conteudo"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.96, 0.94, 0.88, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_tipo")
+text = "Tipo"
+
+[node name="texto" type="Label" parent="espaco/caixa/conteudo"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 22
+text = "Medo x1"
+autowrap_mode = 3

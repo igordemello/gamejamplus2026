@@ -21,7 +21,7 @@ func esperar(quadros: int) -> void:
 func rodar() -> void:
 	await process_frame
 	var gm = root.get_node("GameManager")
-	var house = load("res://scene/house.tscn").instantiate()
+	var house = load("res://scene/fases/casa/casa.tscn").instantiate()
 	root.add_child(house)
 	await process_frame
 	# 6) passo do vaso no tutorial: a câmera chega perto do vaso da seta, que sai de baixo do painel
@@ -52,7 +52,7 @@ func rodar() -> void:
 		if house.comodo_proibido(cao.global_position, cao.comodos_proibidos):
 			entrou = true
 	checar(not entrou, "cão passeando nunca entra no quarto (%s)" % cao.global_position)
-	var npc = house.y_sort.get_node("npc")
+	var npc = house.y_sort.get_node("convidados/gotica")
 	npc.global_position = cao.global_position + Vector2(80, 0)
 	npc.atordoar(3.0)
 	var comodo_cao = house.comodo_em(cao.global_position)
@@ -98,10 +98,10 @@ func rodar() -> void:
 	checar(not poder.ativo(), "clique direito sem arrastar cancela o ímã")
 
 	# 5) o vaso do corredor levita e assusta quem está no pedaço de corredor dele, não o escritório do lado
-	var vaso = house.y_sort.get_node("Sprite2D32")
+	var vaso = house.y_sort.get_node("vasos/vaso_corredor")
 	checar(vaso.is_in_group("levitavel") and vaso.has_method("ser_pego"), "vaso do corredor é levitável")
-	var no_corredor = house.y_sort.get_node("npc4")
-	var no_escritorio = house.y_sort.get_node("npc5")
+	var no_corredor = house.y_sort.get_node("convidados/psicopata")
+	var no_escritorio = house.y_sort.get_node("convidados/crianca")
 	no_corredor.global_position = Vector2(1550, 730)
 	no_escritorio.global_position = Vector2(1350, 374)
 	var barras = [no_corredor.barra_susto + no_corredor.nivel_medo * 100, no_escritorio.barra_susto + no_escritorio.nivel_medo * 100]
@@ -113,7 +113,7 @@ func rodar() -> void:
 	# 4) diabrete no canto do quarto2 com gente descansando no meio: vai num objeto que pega eles
 	for n in get_nodes_in_group("npc"):
 		n.global_position = Vector2(2000, 2000)
-	var perto = [house.y_sort.get_node("npc2"), house.y_sort.get_node("npc3")]
+	var perto = [house.y_sort.get_node("convidados/atleta"), house.y_sort.get_node("convidados/hippie")]
 	perto[0].global_position = Vector2(620, 950)
 	perto[1].global_position = Vector2(680, 960)
 	var diabrete = load("res://scene/diabrete.tscn").instantiate()
@@ -126,17 +126,17 @@ func rodar() -> void:
 	var interruptores = get_nodes_in_group("interruptor")
 	var comodos = interruptores.map(func(i): return i.comodo.name)
 	checar(interruptores.size() == house.regionsHouse.size() and comodos.all(func(c): return comodos.count(c) == 1), "um interruptor em cada cômodo %s" % [comodos])
-	var fora = house.y_sort.get_node("npc4")
+	var fora = house.y_sort.get_node("convidados/psicopata")
 	fora.global_position = Vector2(1250, 900)
 	var medo_de = func(n): return n.barra_susto + n.nivel_medo * 100
 	var antes_dentro = medo_de.call(perto[0])
 	var antes_fora = medo_de.call(fora)
-	var interruptor = house.get_node("interruptores/interruptor_quarto2")
+	var interruptor = house.get_node("level/interruptores/interruptor_quarto2")
 	interruptor.ligar()
 	var apagou = false
 	for i in 70:
 		await process_frame
-		apagou = apagou or house.get_node("luzes/quarto_roxo").tempo_apagada > 0.0
+		apagou = apagou or house.get_node("level/luzes/quarto_roxo").tempo_apagada > 0.0
 	interruptor.desligar()
 	checar(apagou, "interruptor apaga a luz do quarto2")
 	checar(medo_de.call(perto[0]) > antes_dentro, "interruptor assusta quem está no quarto2")

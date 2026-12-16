@@ -15,7 +15,7 @@ func esperar(quadros: int) -> void:
 
 func _initialize() -> void:
 	await process_frame
-	var house = load("res://scene/house.tscn").instantiate()
+	var house = load("res://scene/fases/casa/casa.tscn").instantiate()
 	root.add_child(house)
 	await esperar(5)
 	var gm = root.get_node("GameManager")

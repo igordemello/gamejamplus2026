@@ -26,7 +26,7 @@ func centro_desenho(npc) -> Vector2:
 
 func _initialize() -> void:
 	await process_frame
-	house = load("res://scene/house.tscn").instantiate()
+	house = load("res://scene/fases/casa/casa.tscn").instantiate()
 	root.add_child(house)
 	await esperar(10)
 	house.tutorial.terminar()

@@ -24,11 +24,13 @@ var posicao_caixa: Vector2
 var tempo_selo: float = 0.0
 var carimbado: bool = false
 # em volta da letra: desenhado no sinal draw do selo
-var selo: Control
-var clarao: ColorRect
-var rotulo: Label
-var letra: Label
-var comentario: Label
+@onready var selo: Control = $selo
+@onready var clarao: ColorRect = $clarao
+@onready var rotulo: Label = $rotulo
+@onready var letra: Label = $letra
+@onready var comentario: Label = $comentario
+# tamanho da pontuação no endless (no lugar da letra do rank)
+@export var tamanho_pontos: int = 150
 var centro: Vector2
 # anéis que saem do carimbo: [raio, alfa]. almas subindo (A e S): [posição, velocidade, tamanho]
 var aneis: Array = []
@@ -38,32 +40,10 @@ func _ready() -> void:
 	hide()
 	%jogar_de_novo.pressed.connect(_on_jogar_de_novo)
 	%menu.pressed.connect(_on_menu)
-	selo = Control.new()
-	selo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	selo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	selo.draw.connect(desenhar_selo)
-	add_child(selo)
-	move_child(selo, 1)
-	rotulo = criar_texto(40)
-	rotulo.text = "Rank"
-	letra = criar_texto(340)
-	comentario = criar_texto(30)
-	comentario.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	comentario.custom_minimum_size.x = 500.0
-	clarao = ColorRect.new()
-	clarao.color = Color(1, 1, 1, 0)
-	clarao.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	clarao.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(clarao)
-
-func criar_texto(tamanho: int) -> Label:
-	var label = Label.new()
-	label.add_theme_font_size_override("font_size", tamanho)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.modulate.a = 0.0
-	add_child(label)
-	return label
+	# os textos do rank entram aparecendo
+	for label in [rotulo, letra, comentario]:
+		label.modulate.a = 0.0
 
 # o Esc da pausa não vale aqui; clicar durante a animação pula pro fim
 func _unhandled_input(event: InputEvent) -> void:
@@ -101,7 +81,7 @@ func mostrar_endless(pontos: int, ondas: int, fugiram: int, mortes: int, tempo: 
 	%jogar_de_novo.text = "Jogar de novo"
 	rotulo.text = "Pontos"
 	letra.text = str(pontos)
-	letra.add_theme_font_size_override("font_size", 150)
+	letra.add_theme_font_size_override("font_size", tamanho_pontos)
 	comentario.text = "Novo recorde!" if novo_recorde else "Recorde: %d" % recorde
 	animar(fugiram, mortes, tempo)
 

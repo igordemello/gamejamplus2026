@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://btm2eagscihy0" path="res://assets/UI/fundo carta teste.png" id="4_teste"]
 [ext_resource type="Shader" uid="uid://bry4wku2hy3eh" path="res://assets/carta_raridade.gdshader" id="5_raridade"]
 [ext_resource type="Texture2D" uid="uid://2le8espmmkpk" path="res://assets/UI/icon_susto.png" id="6_susto"]
+[ext_resource type="Texture2D" uid="uid://cqgvqa1n2u6h8" path="res://assets/UI/cadeado2.png" id="7_cadeado2"]
 
 [sub_resource type="Theme" id="Theme_carta"]
 Label/colors/font_color = Color(0.08, 0.08, 0.08, 1)
@@ -228,6 +229,41 @@ offset_right = 374.0
 offset_bottom = 470.0
 mouse_filter = 2
 theme_override_constants/separation = 0
+
+[node name="modelo_habilidade" type="HBoxContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 18.0
+offset_top = 328.0
+offset_right = 374.0
+offset_bottom = 399.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="cadeado" type="TextureRect" parent="modelo_habilidade"]
+texture_filter = 1
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("7_cadeado2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="resumo" type="Label" parent="modelo_habilidade"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "Resumo da ação"
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="medo" type="Label" parent="modelo_habilidade"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 52
+text = "30"
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="rodape1" type="Label" parent="." unique_id=1526159678]
 layout_mode = 0

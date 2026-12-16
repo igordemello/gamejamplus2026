@@ -7,6 +7,7 @@
 [node name="vitoria" type="CanvasLayer"]
 process_mode = 3
 layer = 11
+visible = false
 script = ExtResource("1_vitoria")
 
 [node name="fundo" type="ColorRect" parent="."]
@@ -16,6 +17,14 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.85)
+
+[node name="selo" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="caixa" type="VBoxContainer" parent="."]
 anchors_preset = 8
@@ -106,3 +115,29 @@ custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "Menu principal"
+
+[node name="rotulo" type="Label" parent="."]
+theme_override_font_sizes/font_size = 40
+text = "Rank"
+horizontal_alignment = 1
+
+[node name="letra" type="Label" parent="."]
+theme_override_font_sizes/font_size = 340
+text = "S"
+horizontal_alignment = 1
+
+[node name="comentario" type="Label" parent="."]
+custom_minimum_size = Vector2(500, 0)
+theme_override_font_sizes/font_size = 30
+text = "Comentário do rank"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="clarao" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0)

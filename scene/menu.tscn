@@ -273,7 +273,7 @@ text = "Festa de Halloween"
 icon = ExtResource("12_festa")
 icon_alignment = 1
 vertical_icon_alignment = 0
-metadata/cena = "res://scene/house.tscn"
+metadata/cena = "res://scene/fases/casa/casa.tscn"
 
 [node name="em_breve" type="Button" parent="fases/lista" unique_id=1777652994]
 custom_minimum_size = Vector2(620, 490)

@@ -50,7 +50,7 @@ func _ready() -> void:
 	material.shader = CONTORNO
 
 func _process(delta: float) -> void:
-	# fora do chão fica por cima: o Y-sort usa a posição, e subir faria ele passar pra trás da parede
+	# fora do chão fica por cima: o ysort usa a posição, e subir faria ele passar pra trás da parede
 	z_index = 1 if segurando or posicao_original.y - position.y > 0.5 else 0
 	atualizar_marca()
 	if segurando:

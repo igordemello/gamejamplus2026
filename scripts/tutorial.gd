@@ -39,34 +39,18 @@ var niveis_inicial: int = 0
 # o painel é de papel. no primeiro passo ele fica no meio da tela, com o resto escurecido, e depois sobe pro topo
 const ALTURA_TOPO = 16.0
 @onready var painel: PanelContainer = $painel
-var estilo: StyleBoxFlat
-var fundo: ColorRect
-var contagem: Label
+# escurece o resto da tela no primeiro passo
+@onready var fundo: ColorRect = $fundo
+# "Tutorial n/14" no canto do painel (top_level: o _process cola ele no painel)
+@onready var contagem: Label = $painel/contagem
 var tween_painel: Tween
 
+# a seta é o último filho: fica por cima do painel, o alvo pode estar logo atrás dele
 func _ready() -> void:
 	hide()
 	%pular.pressed.connect(terminar)
 	proximo.pressed.connect(avancar)
 	seta.draw.connect(desenhar_seta)
-	estilo = StyleBoxFlat.new()
-	estilo.bg_color = Color(0.86, 0.84, 0.76)
-	painel.add_theme_stylebox_override("panel", estilo)
-	fundo = ColorRect.new()
-	fundo.color = Color(0, 0, 0, 0)
-	fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(fundo)
-	move_child(fundo, 0)
-	contagem = Label.new()
-	contagem.add_theme_font_size_override("font_size", 22)
-	contagem.add_theme_color_override("font_color", Color(0.36, 0.34, 0.3))
-	contagem.position = Vector2(14, 2)
-	contagem.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	painel.add_child(contagem)
-	contagem.top_level = true
-	# a seta fica por cima do painel: o alvo pode estar logo atrás dele
-	move_child(seta, get_child_count() - 1)
 
 func comecar(casa, comeco_da_partida: bool = false) -> void:
 	house = casa

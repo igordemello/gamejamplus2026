@@ -12,6 +12,9 @@ const LADO_ICONE = 64.0
 @export var recarga: float = 120.0
 @export var tempo_preso: float = 30.0
 @export var tempo_lento: float = 0.25
+@export var icone: Texture2D
+# os segundos da recarga escritos no meio do botão
+@export var tamanho_fonte: int = 30
 
 enum Etapa { Nada, EscolheNpc, EscolheLugar }
 
@@ -29,15 +32,11 @@ var comodos_proibidos: Array[String] = []
 var pontos_spawn: StringName = &""
 var fora_de_casa: bool = false
 
-var icone: Texture2D
-
+# o x vem da cena (no meio da coluna dos ícones dos contadores); o ui_main põe a altura embaixo deles
 func _ready() -> void:
-	icone = load("res://assets/magnet.png")
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	custom_minimum_size = Vector2.ONE * TAMANHO
 	size = Vector2.ONE * TAMANHO
-	# no meio da coluna dos ícones dos contadores; o ui_main põe a altura embaixo deles
-	position = Vector2(6, 176)
 	tooltip_text = "Atrair\nPuxa um convidado até onde quiser e prende por %d s. Recarga: %d s." % [tempo_preso, recarga]
 	mouse_entered.connect(func(): GameManager.som.tocar_ui("hover_ui"))
 
@@ -188,6 +187,6 @@ func _draw() -> void:
 	elif restante > 0.0:
 		draw_arc(centro, raio, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - falta), 48, Color(PAPEL, 0.45), 3.0, true)
 	if restante > 0.0:
-		draw_string(get_theme_default_font(), centro + Vector2(-raio, 10.0), str(ceili(restante)), HORIZONTAL_ALIGNMENT_CENTER, raio * 2.0, 30)
+		draw_string(get_theme_default_font(), centro + Vector2(-raio, 10.0), str(ceili(restante)), HORIZONTAL_ALIGNMENT_CENTER, raio * 2.0, tamanho_fonte)
 	if piscada > 0.0:
 		draw_arc(centro, raio * (1.0 + (1.0 - piscada) * 0.5), 0.0, TAU, 48, Color(1, 1, 1, piscada), 3.0, true)
