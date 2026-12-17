@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://bvro6fjibueab" path="res://scene/npc.tscn" id="1_npc"]
 [ext_resource type="SpriteFrames" path="res://assets/npc/padre.tres" id="2_visual"]
 [ext_resource type="Script" path="res://scripts/padre.gd" id="3_script"]
+[ext_resource type="Texture2D" path="res://assets/UI/cruz.png" id="4_cruz"]
 
 [node name="padre" instance=ExtResource("1_npc")]
 collision_layer = 2
@@ -17,3 +18,4 @@ preparo = 1.2
 letreiro = "PADRE!"
 grito_chegada = "VADE RETRO!"
 cores_chegada = Array[Color]([Color(1, 0.75, 0.3, 1), Color(1, 0.95, 0.85, 1)])
+textura_icone = ExtResource("4_cruz")

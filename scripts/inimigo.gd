@@ -27,6 +27,8 @@ const COR_INIMIGO = Color(0.85, 0.12, 0.12)
 @export var grito_chegada: String = ""
 # a luz da porta pisca nessas cores quando ele chega
 @export var cores_chegada: Array[Color] = []
+# o ícone da habilidade no selo, em tamanho real e centralizado; vazio, usa o icone() em pixels
+@export var textura_icone: Texture2D
 
 var restante: float = 0.0
 var alvo: Node2D
@@ -75,6 +77,7 @@ func _ready() -> void:
 	selo = Node2D.new()
 	selo.z_index = 2
 	selo.material = SEM_LUZ
+	selo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	selo.position = Vector2(0, topo_desenho - 54.0)
 	selo.draw.connect(_desenhar_selo)
 	add_child(selo)
@@ -286,6 +289,11 @@ func _desenhar_selo() -> void:
 	selo.draw_arc(Vector2.ZERO, raio - 2.0, 0.0, TAU, 32, Color(1, 1, 1, 0.12 * alfa), 3.0)
 	var cor_anel = Color.WHITE if prep and fmod(tempo_fx, 0.12) < 0.06 else cor_aura
 	selo.draw_arc(Vector2.ZERO, raio - 2.0, -PI / 2.0, -PI / 2.0 + TAU * cheio, 32, Color(cor_anel, alfa), 3.0)
+	if textura_icone:
+		var tam = textura_icone.get_size()
+		var tinta = Color(1, 1, 1, alfa) if pronto else Color(0.45, 0.45, 0.5, alfa)
+		selo.draw_texture_rect(textura_icone, Rect2(-tam / 2.0, tam), false, tinta)
+		return
 	var desenho = icone()
 	if desenho.is_empty():
 		return

@@ -1,13 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Texture2D" uid="uid://cqgvqa1n2u6h8" path="res://assets/UI/cadeado2.png" id="1_cadeado"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tipo"]
-resource_local_to_scene = true
-content_margin_left = 12.0
-content_margin_top = 2.0
-content_margin_right = 12.0
-content_margin_bottom = 2.0
+[ext_resource type="PackedScene" path="res://scene/ui/etiqueta_tipo.tscn" id="2_etiqueta"]
 
 [node name="linha" type="HBoxContainer"]
 theme_override_constants/separation = 14
@@ -44,13 +38,20 @@ layout_mode = 2
 size_flags_vertical = 4
 texture = ExtResource("1_cadeado")
 
-[node name="tipo" type="Label" parent="espaco/caixa/conteudo"]
+[node name="tipo" type="Control" parent="espaco/caixa/conteudo"]
+custom_minimum_size = Vector2(172, 50)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.96, 0.94, 0.88, 1)
-theme_override_font_sizes/font_size = 28
-theme_override_styles/normal = SubResource("StyleBoxFlat_tipo")
-text = "Tipo"
+mouse_filter = 2
+
+[node name="etiqueta" parent="espaco/caixa/conteudo/tipo" instance=ExtResource("2_etiqueta")]
+layout_mode = 0
+offset_left = -34.5
+offset_top = -26.5
+offset_right = 206.5
+offset_bottom = 76.5
+rotation = 0.07
+scale = Vector2(0.72, 0.72)
 
 [node name="texto" type="Label" parent="espaco/caixa/conteudo"]
 custom_minimum_size = Vector2(160, 0)

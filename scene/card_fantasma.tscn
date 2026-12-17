@@ -7,6 +7,7 @@
 [ext_resource type="Shader" uid="uid://bry4wku2hy3eh" path="res://assets/carta_raridade.gdshader" id="5_raridade"]
 [ext_resource type="Texture2D" uid="uid://2le8espmmkpk" path="res://assets/UI/icon_susto.png" id="6_susto"]
 [ext_resource type="Texture2D" uid="uid://cqgvqa1n2u6h8" path="res://assets/UI/cadeado2.png" id="7_cadeado2"]
+[ext_resource type="PackedScene" uid="uid://dbo1xmnvd5e6i" path="res://scene/ui/etiqueta_tipo.tscn" id="8_etiqueta"]
 
 [sub_resource type="Theme" id="Theme_carta"]
 Label/colors/font_color = Color(0.08, 0.08, 0.08, 1)
@@ -57,14 +58,6 @@ shader_parameter/foil = 1.0
 shader_parameter/foil_cor_a = Color(1, 0.82, 0.38, 1)
 shader_parameter/foil_cor_b = Color(0.5, 0.02, 0.03, 1)
 shader_parameter/arco_iris = 0.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tipo"]
-resource_local_to_scene = true
-content_margin_left = 12.0
-content_margin_top = 2.0
-content_margin_right = 12.0
-content_margin_bottom = 2.0
-bg_color = Color(0.3, 0.3, 0.3, 1)
 
 [node name="card_fantasma" type="Button" unique_id=581921413]
 custom_minimum_size = Vector2(392, 540)
@@ -137,24 +130,12 @@ expand_mode = 1
 [node name="nome" type="Label" parent="." unique_id=1676294705]
 layout_mode = 0
 offset_left = 18.0
-offset_top = 50.0
+offset_top = 60.0
 offset_right = 290.0
 offset_bottom = 160.0
 theme_override_font_sizes/font_size = 64
 text = "Nome"
 autowrap_mode = 2
-
-[node name="tipo" type="Label" parent="." unique_id=1418613167]
-layout_mode = 0
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 196.0
-offset_bottom = 46.0
-theme_override_colors/font_color = Color(0.96, 0.94, 0.88, 1)
-theme_override_font_sizes/font_size = 32
-theme_override_styles/normal = SubResource("StyleBoxFlat_tipo")
-text = "Tipo"
-vertical_alignment = 1
 
 [node name="custo" type="Label" parent="." unique_id=1260809526]
 layout_mode = 0
@@ -230,7 +211,7 @@ offset_bottom = 470.0
 mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="modelo_habilidade" type="HBoxContainer" parent="."]
+[node name="modelo_habilidade" type="HBoxContainer" parent="." unique_id=378558400]
 visible = false
 layout_mode = 0
 offset_left = 18.0
@@ -240,7 +221,7 @@ offset_bottom = 399.0
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="cadeado" type="TextureRect" parent="modelo_habilidade"]
+[node name="cadeado" type="TextureRect" parent="modelo_habilidade" unique_id=1179844384]
 texture_filter = 1
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
@@ -249,7 +230,7 @@ texture = ExtResource("7_cadeado2")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="resumo" type="Label" parent="modelo_habilidade"]
+[node name="resumo" type="Label" parent="modelo_habilidade" unique_id=1077809413]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -257,7 +238,7 @@ text = "Resumo da ação"
 vertical_alignment = 1
 autowrap_mode = 2
 
-[node name="medo" type="Label" parent="modelo_habilidade"]
+[node name="medo" type="Label" parent="modelo_habilidade" unique_id=938022100]
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 52
@@ -332,6 +313,14 @@ theme_override_font_sizes/font_size = 32
 text = "Libera com 2 mortes"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="etiqueta" parent="." unique_id=99170269 instance=ExtResource("8_etiqueta")]
+layout_mode = 0
+offset_left = -46.0
+offset_top = -28.0
+offset_right = 195.0
+offset_bottom = 75.0
+scale = Vector2(0.7, 0.7)
 
 [node name="brilho" type="TextureRect" parent="." unique_id=2001623544]
 visible = false

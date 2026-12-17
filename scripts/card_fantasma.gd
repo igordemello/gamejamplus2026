@@ -72,18 +72,14 @@ func _ready() -> void:
 	# o que cada texto pode ocupar, antes de mexer na fonte
 	var area_nome = $nome.size
 	var area_custo = $custo.size
-	var area_tipo = $tipo.size
 	var area_requisito = $rodape2.size
 
 	$arte.texture = icone
 	# uma palavra por linha ("Geleia / Roxa")
 	$nome.text = fantasma.name.replace(" ", "\n")
 	caber($nome, area_nome, 32)
-	# faixa do tipo, na cor dele, no canto de cima (o nome fica embaixo), do tamanho do texto
-	$tipo.text = Fantasma.NOME_TIPO[tipo]
-	$tipo.get_theme_stylebox("normal").bg_color = Fantasma.COR_TIPO[tipo]
-	caber($tipo, area_tipo, 18)
-	$tipo.size = $tipo.get_minimum_size()
+	# a etiqueta do tipo no canto de cima (o nome fica embaixo)
+	$etiqueta.mostrar(tipo)
 	# nome de duas linhas: a arte desce pra não bater nele
 	$arte.offset_top = maxf($arte.offset_top, $nome.position.y + $nome.get_minimum_size().y)
 	# o ícone do susto fica onde está no editor, que é do lado do "0" da cena; o número é alinhado
@@ -226,6 +222,9 @@ func _process(_delta: float) -> void:
 	# sem sustos ou sem usos a carta escurece (a travada já tem o escuro por cima);
 	# transparente não, senão aparecem as outras cartas do leque por trás
 	modulate = Color(0.45, 0.45, 0.45) if disabled and not trancada else Color.WHITE
+	# a etiqueta sai pra fora da carta, onde o escuro da trava não chega: fica por cima dele e escurece sozinha
+	var escuro = 1.0 - $trava/escuro.modulate.a
+	$etiqueta.modulate = Color(escuro, escuro, escuro) if trancada else Color.WHITE
 	if trancada != estava_travada:
 		$trava.visible = trancada
 		if not trancada:

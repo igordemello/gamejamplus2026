@@ -2,7 +2,7 @@ extends SceneTree
 
 # bugs do playtest: cão preso entre a parede e o quarto, tempo da tela final, ímã x câmera,
 # vaso do corredor (levitar e área dele), diabrete no quarto roxo e câmera no vaso do tutorial.
-# também: interruptores de luz, faixa do tipo nas cartas e seleção de fases (com a segunda trancada)
+# também: interruptores de luz, etiqueta do tipo nas cartas e seleção de fases (com a segunda trancada)
 
 var falhas: Array = []
 
@@ -142,13 +142,13 @@ func rodar() -> void:
 	checar(medo_de.call(perto[0]) > antes_dentro, "interruptor assusta quem está no quarto2")
 	checar(medo_de.call(fora) <= antes_fora, "interruptor do quarto2 não assusta a cozinha")
 
-	# 8) cartas: faixa do tipo na cor dele, só com o tipo, no canto de cima, do tamanho do texto e acima do nome
-	var cores = load("res://scripts/fantasma.gd").COR_TIPO
+	# 8) cartas: a etiqueta do tipo (a arte dele, com o nome escrito) no canto de cima, acima do nome
+	var faixas = load("res://scripts/etiqueta_tipo.gd").FAIXAS
 	var faixas_ok = true
 	for carta in cards.get_children():
-		var faixa = carta.get_node("tipo")
-		faixas_ok = faixas_ok and faixa.get_theme_stylebox("normal").bg_color == cores[carta.tipo] and faixa.get_rect().end.y <= carta.get_node("nome").position.y and faixa.position == Vector2(8, 8) and faixa.size.x < carta.size.x / 2.0 and faixa.text == load("res://scripts/fantasma.gd").NOME_TIPO[carta.tipo]
-	checar(faixas_ok, "faixa do tipo colorida, só com o tipo, no canto de cima e acima do nome, em todas as cartas")
+		var etiqueta = carta.get_node("etiqueta")
+		faixas_ok = faixas_ok and etiqueta.texture.atlas == faixas[carta.tipo] and etiqueta.get_node("nome").text == load("res://scripts/fantasma.gd").NOME_TIPO[carta.tipo] and etiqueta.get_global_rect().position.y < carta.get_node("nome").get_global_rect().position.y
+	checar(faixas_ok, "etiqueta do tipo com a arte e o nome dele, no canto de cima e acima do nome, em todas as cartas")
 
 	# 9) menu: Jogar abre a seleção de fases, cada fase aponta pra uma cena que existe, Voltar volta
 	var menu = load("res://scene/menu.tscn").instantiate()

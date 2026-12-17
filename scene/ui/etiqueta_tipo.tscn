@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://dbo1xmnvd5e6i"]
+
+[ext_resource type="Script" uid="uid://rhm4jp5ly4ul" path="res://scripts/etiqueta_tipo.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://31sthrxlh6wm" path="res://assets/UI/etiqueta_poltergeist.png" id="2_faixa"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_faixa"]
+resource_local_to_scene = true
+atlas = ExtResource("2_faixa")
+region = Rect2(9, 124, 241, 103)
+
+[node name="etiqueta" type="TextureRect" unique_id=2105353858]
+texture_filter = 1
+offset_right = 241.0
+offset_bottom = 103.0
+pivot_offset = Vector2(120.5, 51.5)
+mouse_filter = 2
+texture = SubResource("AtlasTexture_faixa")
+script = ExtResource("1_script")
+
+[node name="nome" type="Label" parent="." unique_id=1105220692]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 25.0
+offset_right = 208.0
+offset_bottom = 87.0
+theme_override_colors/font_color = Color(0.96, 0.94, 0.88, 1)
+theme_override_font_sizes/font_size = 40
+text = "Poltergeist"
+horizontal_alignment = 1
+vertical_alignment = 1

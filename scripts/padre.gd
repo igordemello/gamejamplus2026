@@ -44,19 +44,6 @@ func _process(delta: float) -> void:
 	cruzes = cruzes.filter(func(cruz): return cruz[1] < 1.2)
 	circulo.queue_redraw()
 
-# cruz
-func icone() -> Array:
-	return [
-		"..##..",
-		"..##..",
-		"######",
-		"######",
-		"..##..",
-		"..##..",
-		"..##..",
-		"..##..",
-	]
-
 func procurar_alvo() -> Node2D:
 	var melhor: Node2D = null
 	for npc in get_tree().get_nodes_in_group("npc"):

@@ -45,10 +45,14 @@ func ocupado() -> bool:
 func _process(delta: float) -> void:
 	super(delta)
 
-	# flutua devagar; com música, dança de um lado pro outro
+	# flutua devagar; com música, dança de um lado pro outro; passeando, balança como o zumbi
 	tempo_balanco += delta
 	sprite.position.y = altura_sprite + roundf(sin(tempo_balanco * 2.5) * 3.0)
-	var giro = sin(tempo_balanco * 9.0) * 0.15 if tempo_musica > 0.0 else 0.0
+	var giro = 0.0
+	if tempo_musica > 0.0:
+		giro = sin(tempo_balanco * 9.0) * 0.15
+	elif destino_passeio != Vector2.INF:
+		giro = sin(tempo_balanco * 5.0) * 0.12
 	sprite.rotation = lerpf(sprite.rotation, giro, minf(10.0 * delta, 1.0))
 
 	if tempo_musica > 0.0:

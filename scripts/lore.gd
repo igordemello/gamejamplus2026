@@ -53,10 +53,10 @@ func _ready() -> void:
 		var linha = arvore.get_child(i)
 		var marcador: Control = linha.get_node("marcador")
 		marcador.draw.connect(desenhar_marcador.bind(i))
-		var tipo: Label = linha.get_node("espaco/caixa/conteudo/tipo")
+		var tipo: Control = linha.get_node("espaco/caixa/conteudo/tipo")
 		nos.append({"marcador": marcador, "caixa": linha.get_node("espaco/caixa"),
 			"categoria": linha.get_node("espaco/caixa/conteudo/categoria"), "cadeado": linha.get_node("espaco/caixa/conteudo/cadeado"),
-			"tipo": tipo, "estilo_tipo": tipo.get_theme_stylebox("normal"), "texto": linha.get_node("espaco/caixa/conteudo/texto"), "pulso": 0.0})
+			"tipo": tipo, "etiqueta": tipo.get_node("etiqueta"), "texto": linha.get_node("espaco/caixa/conteudo/texto"), "pulso": 0.0})
 
 func abrir(alvo: Npc) -> void:
 	if aberto and alvo == npc:
@@ -185,8 +185,7 @@ func atualizar(acender: bool) -> void:
 		no.tipo.visible = vista
 		no.categoria.modulate.a = 1.0 if vista else (0.7 if proxima(i) else 0.4)
 		if vista:
-			no.tipo.text = Fantasma.NOME_TIPO[tipos[i]]
-			no.estilo_tipo.bg_color = Fantasma.COR_TIPO[tipos[i]]
+			no.etiqueta.mostrar(tipos[i])
 			var vezes: float = Npc.MEDO_CATEGORIA[i]
 			texto.text = "Medo x%s" % (str(int(vezes)) if vezes == int(vezes) else str(vezes)) + (" e mata do coração" if i == 0 else "")
 			texto.add_theme_color_override("font_color", PAPEL)
