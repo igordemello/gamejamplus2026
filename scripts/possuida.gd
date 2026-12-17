@@ -33,7 +33,7 @@ enum Etapa { Livre, IndoAtacar, Atacando, IndoConversar, Conversando, Cantando }
 @export var velocidade_cantar: float = 330.0
 @export var comodos_cantar: int = 4
 @export var tempo_max_cantar: float = 14.0
-@export var medo_cantar: int = 36
+@export var medo_cantar: int = 41
 # no corredor, que não é cômodo, pega quem estiver nesse raio
 @export var raio_cantar: float = 160.0
 
@@ -263,7 +263,7 @@ func esfaquear() -> void:
 	if facadas == 1:
 		var comodo = house.comodo_em(alvo.global_position)
 		for npc in get_tree().get_nodes_in_group("npc"):
-			if npc != alvo and npc.global_position.distance_to(alvo.global_position) <= raio_testemunha and house.comodo_em(npc.global_position) == comodo:
+			if npc != alvo and npc.global_position.distance_to(alvo.global_position) <= raio_testemunha and house.comodo_em(npc.global_position) == comodo and house.linha_livre(alvo.global_position, npc.global_position):
 				npc.tomar_susto("testemunha", medo_testemunha, self)
 	alvo.tomar_susto("facada%d" % facadas, roundi(medo_ataque / float(quadros_facada.size())), self)
 	Onomatopeia.soltar(["TCHAK!", "SHLAK!", "TCHAK!"][(facadas - 1) % 3], alvo.global_position + Vector2(randf_range(-30.0, 30.0), -150.0), COR, 3.0 + facadas * 0.5)
@@ -357,7 +357,7 @@ func possessao(delta: float) -> void:
 		hospedeiro.global_position = global_position
 	if is_instance_valid(corpo):
 		for npc in get_tree().get_nodes_in_group("npc"):
-			if not assustados_corpo.has(npc) and npc.global_position.distance_to(corpo.global_position) <= raio_corpo:
+			if not assustados_corpo.has(npc) and npc.global_position.distance_to(corpo.global_position) <= raio_corpo and ve(npc.global_position, corpo.global_position):
 				assustados_corpo[npc] = true
 				npc.tomar_susto("corpo", medo_corpo, self)
 				Onomatopeia.soltar("UM CORPO!", npc.global_position + Vector2(0, -200), PAPEL, 3.0)
@@ -435,10 +435,7 @@ func correr_cantando(delta: float) -> void:
 
 # todo mundo do cômodo em que ela está (no corredor, quem estiver perto), uma vez cada
 func assustar_cantando() -> void:
-	var house = GameManager.house
-	var comodo = house.comodo_em(global_position)
-	var novos = get_tree().get_nodes_in_group("npc").filter(func(npc):
-		return not cantados.has(npc) and ((comodo != "" and house.comodo_em(npc.global_position) == comodo) or global_position.distance_to(npc.global_position) <= raio_cantar))
+	var novos = get_tree().get_nodes_in_group("npc").filter(func(npc): return not cantados.has(npc) and no_meu_comodo(npc.global_position, raio_cantar))
 	if novos.is_empty():
 		return
 	for npc in novos:

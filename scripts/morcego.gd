@@ -130,7 +130,7 @@ func mordida_sanguinaria() -> bool:
 	var alvo: Npc = null
 	for npc in get_tree().get_nodes_in_group("npc"):
 		var distancia = global_position.distance_to(npc.global_position)
-		if distancia <= raio_mordida and (alvo == null or distancia < global_position.distance_to(alvo.global_position)):
+		if distancia <= raio_mordida and ve(npc.global_position) and (alvo == null or distancia < global_position.distance_to(alvo.global_position)):
 			alvo = npc
 	if alvo == null:
 		onomatopeia("LONGE DEMAIS!", Color(1, 0.45, 0.45))
@@ -205,7 +205,7 @@ func bater_asas() -> bool:
 	# duas piscadas brancas, cada uma do tamanho de um quadro do voo
 	piscar(2, 1.0 / sprite.sprite_frames.get_animation_speed(sprite.animation))
 
-	var perto = get_tree().get_nodes_in_group("npc").filter(func(npc): return global_position.distance_to(npc.global_position) <= raio_bater_asas)
+	var perto = get_tree().get_nodes_in_group("npc").filter(func(npc): return global_position.distance_to(npc.global_position) <= raio_bater_asas and ve(npc.global_position))
 	var medo = medo_em_grupo(medo_bater_asas, perto.size())
 	sentir_grupo(perto)
 	for npc in perto:

@@ -41,7 +41,7 @@ func area_de(acao: Acao) -> Dictionary:
 	return area_raio(alcance_comida) if acao.mira else area_comodo()
 
 func mira_valida(_acao: Acao, onde: Vector2) -> bool:
-	return global_position.distance_to(onde) <= alcance_comida and not GameManager.house.eh_parede(onde)
+	return global_position.distance_to(onde) <= alcance_comida and not GameManager.house.eh_parede(onde) and ve(onde)
 
 func comer_e_regorfar(onde: Vector2) -> bool:
 	if ocupada():

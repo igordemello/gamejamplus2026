@@ -9,6 +9,8 @@ enum Etapa { Puxando, Preso, Fim }
 
 const COR = Color(1, 0.3, 0.25)
 const RAIO = 56.0
+# até onde o desenho vai (o anel do impacto), pra calcular a parede uma vez só
+const RAIO_MAXIMO = RAIO * 1.25 + 170.0
 # tempo que falta pra piscar e fazer tique-taque
 const ALERTA = 5.0
 
@@ -220,19 +222,23 @@ func _draw() -> void:
 	var pulso = 0.8 + 0.2 * sin(tempo * 6.0)
 	# abre de pequeno no começo e ganha tamanho ao bater
 	var raio = RAIO * (lerpf(0.55, 1.0, minf(tempo * 3.0, 1.0)) if etapa == Etapa.Puxando else 1.0 + impacto * 0.25)
-	draw_set_transform(lugar, 0.0, Vector2(1.0, 0.5))
-	draw_circle(Vector2.ZERO, raio, Color(cor, (0.14 + impacto * 0.4) * pulso * alfa))
-	draw_arc(Vector2.ZERO, raio, 0.0, TAU, 64, Color(cor, 0.3 * alfa), 2.0, true)
-	draw_arc(Vector2.ZERO, raio, -PI / 2.0, -PI / 2.0 + TAU * falta, 64, Color(cor, pulso * pisca * alfa), 6.0, true)
-	# runas: tracinhos girando, mais rápido na puxada
+	# tudo cortado na parede (o contorno é uma elipse no chão, achatada pela metade)
+	var house = GameManager.house
+	var contorno = house.contorno_livre(lugar, RAIO_MAXIMO, 0.5, 0.0, TAU, raio)
+	House.pintar_contorno(self, lugar, contorno, Color(cor, (0.14 + impacto * 0.4) * pulso * alfa))
+	draw_polyline(contorno, Color(cor, 0.3 * alfa), 2.0, true)
+	draw_polyline(house.contorno_livre(lugar, RAIO_MAXIMO, 0.5, -PI / 2.0, -PI / 2.0 + TAU * falta, raio), Color(cor, pulso * pisca * alfa), 6.0, true)
+	# runas: tracinhos girando, mais rápido na puxada (só os que não caem na parede)
 	var giro = tempo * (2.5 if etapa == Etapa.Puxando else 0.8)
+	var livre = house.livres(lugar, RAIO_MAXIMO, 0.5)
 	for i in 8:
-		var direcao = Vector2.from_angle(giro + TAU * i / 8.0)
-		draw_line(direcao * (raio + 8.0), direcao * (raio + 20.0), Color(cor, 0.8 * pisca * alfa), 4.0)
+		var angulo = giro + TAU * i / 8.0
+		var direcao = Vector2.from_angle(angulo) * Vector2(1.0, 0.5)
+		if livre[House.indice_vista(angulo)] >= raio + 20.0:
+			draw_line(lugar + direcao * (raio + 8.0), lugar + direcao * (raio + 20.0), Color(cor, 0.8 * pisca * alfa), 4.0)
 	# anéis do impacto
 	if impacto > 0.0:
-		draw_arc(Vector2.ZERO, raio + (1.0 - impacto) * 170.0, 0.0, TAU, 64, Color(Color.WHITE, impacto * 0.8), 3.0 + 8.0 * impacto, true)
-	draw_set_transform(Vector2.ZERO)
+		draw_polyline(house.contorno_livre(lugar, RAIO_MAXIMO, 0.5, 0.0, TAU, raio + (1.0 - impacto) * 170.0), Color(Color.WHITE, impacto * 0.8), 3.0 + 8.0 * impacto, true)
 
 func desenhar_correntes() -> void:
 	var alfa = alfa_geral()
@@ -242,14 +248,21 @@ func desenhar_correntes() -> void:
 			var de = lugar if origem == Vector2.INF else origem
 			desenhar_corrente_caminho(acima, de, alvo.global_position, de, meio, Color(cor, alfa), tempo, 0.5 + tremor, alcance)
 		elif etapa == Etapa.Preso:
-			# quatro correntes da beira do círculo até o corpo
+			# quatro correntes da beira do círculo até o corpo (a beira para na parede)
+			var house = GameManager.house
+			var livre = house.livres(lugar, RAIO_MAXIMO, 0.5)
 			for i in 4:
 				var angulo = PI / 4.0 + TAU * i / 4.0
-				var ponta = lugar + Vector2(cos(angulo) * RAIO, sin(angulo) * RAIO * 0.5)
+				var r = minf(RAIO, livre[House.indice_vista(angulo)])
+				var ponta = lugar + Vector2(cos(angulo), sin(angulo) * 0.5) * r
 				desenhar_corrente(acima, ponta, meio + Vector2(cos(angulo) * 14.0, sin(angulo) * 26.0), Color(cor, alfa), tempo + i, tremor)
 			if alvo.tempo_preso > 0.0:
 				var escala = 1.0 + impacto * 0.6
-				acima.draw_set_transform(lugar + Vector2(0, 40), 0.0, Vector2.ONE * escala)
+				# embaixo dele; encostado numa parede embaixo, em cima da cabeça
+				var onde = lugar + Vector2(0, 40)
+				if not house.linha_livre(lugar, onde + Vector2(0, 35)):
+					onde = meio - Vector2(0, 60)
+				acima.draw_set_transform(onde, 0.0, Vector2.ONE * escala)
 				acima.draw_string(ThemeDB.get_project_theme().default_font, Vector2(-30, 10), str(ceili(alvo.tempo_preso)), HORIZONTAL_ALIGNMENT_CENTER, 60, 30, Color(Color.WHITE, 0.95))
 				acima.draw_set_transform(Vector2.ZERO)
 	for caco in cacos:

@@ -4,7 +4,7 @@ const SEM_LUZ = preload("res://assets/sem_luz.tres")
 
 # no corredor, que não é cômodo, vale esse raio
 @export var raio_choro: float = 250.0
-@export var medo_choro: int = 36
+@export var medo_choro: int = 40
 @export var duracao_choro: float = 1.5
 
 # berro em cone, na direção que o jogador escolher
@@ -61,17 +61,14 @@ func area_de(acao: Acao) -> Dictionary:
 func mira_valida(acao: Acao, onde: Vector2) -> bool:
 	return acao.metodo == &"berrar" or super(acao, onde)
 
+# no cone e sem parede no meio (o ve por último: é o teste mais caro, e a mira roda todo quadro)
 func no_cone(npc: Npc, direcao: Vector2) -> bool:
 	var ate = npc.global_position - global_position
-	return ate.length() <= raio_berro and absf(direcao.angle_to(ate)) <= deg_to_rad(abertura_berro) / 2.0
+	return ate.length() <= raio_berro and absf(direcao.angle_to(ate)) <= deg_to_rad(abertura_berro) / 2.0 and ve(npc.global_position)
 
 # só chora se tiver exatamente uma pessoa no cômodo dela
 func chorar() -> bool:
-	var house = GameManager.house
-	var comodo = house.comodo_em(global_position)
-	var perto = get_tree().get_nodes_in_group("npc").filter(func(npc):
-		return house.comodo_em(npc.global_position) == comodo if comodo != "" else global_position.distance_to(npc.global_position) <= raio_choro
-	)
+	var perto = get_tree().get_nodes_in_group("npc").filter(func(npc): return no_meu_comodo(npc.global_position, raio_choro))
 	if perto.size() != 1:
 		# o motivo aparece em cima dela (a fonte das onomatopeias não tem acento)
 		onomatopeia("MUITA GENTE!" if perto.size() > 1 else "NINGUEM AQUI!", Color(0.6, 0.85, 1))
@@ -115,4 +112,8 @@ func _desenhar_ondas() -> void:
 		if t <= 0.0 or t >= 1.0:
 			continue
 		var raio = 20.0 + t * (raio_berro - 20.0)
-		ondas.draw_arc(Vector2.ZERO, raio, angulo - abertura / 2.0, angulo + abertura / 2.0, 24, Color(0.8, 0.92, 1, (1.0 - t) * 0.8), 5.0 - 3.0 * t)
+		# o mesmo cone do susto: o arco para na parede
+		var pontos = GameManager.house.contorno_livre(global_position, raio_berro, 1.0, angulo - abertura / 2.0, angulo + abertura / 2.0, raio)
+		for j in pontos.size():
+			pontos[j] = ondas.to_local(pontos[j])
+		ondas.draw_polyline(pontos, Color(0.8, 0.92, 1, (1.0 - t) * 0.8), 5.0 - 3.0 * t)

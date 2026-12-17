@@ -26,6 +26,7 @@ metodo = &"bafo_do_medo"
 resumo = "Bafo em volta dele que assusta e paralisa"
 propriedade_medo = &"medo_bafo"
 em_grupo = true
+preco = 3
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_icone_arranhao"]
 atlas = ExtResource("direita_atacando")
@@ -40,7 +41,6 @@ recarga = 15.0
 metodo = &"arranhao"
 resumo = "Anda até a pessoa mais perto e dá um arranhão"
 propriedade_medo = &"medo_arranhao"
-preco = 3
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_costas_andando0"]
 atlas = ExtResource("costas_andando")
@@ -352,7 +352,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"andar_direita",
-"speed": 6.0
+"speed": 4.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -375,7 +375,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"andar_esquerda",
-"speed": 6.0
+"speed": 4.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -554,7 +554,7 @@ animations = [{
 
 [node name="Zumbi" type="Node2D" unique_id=1550264278]
 script = ExtResource("1_script")
-custo = 8
+custo = 7
 tier = 2
 tipo = 3
 fora_de_casa = true
@@ -566,7 +566,7 @@ passeia = true
 texture_filter = 1
 scale = Vector2(2.58, 2.58)
 sprite_frames = SubResource("SpriteFrames_zumbi")
-animation = &"andar_frente"
+animation = &"arranhao_esquerda"
 offset = Vector2(0, -24)
 
 [node name="NavigationAgent2D" type="NavigationAgent2D" parent="." unique_id=120780350]

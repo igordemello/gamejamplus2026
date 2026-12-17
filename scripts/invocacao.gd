@@ -64,7 +64,7 @@ func _soltar_fantasma() -> void:
 
 # o clarão assusta quem está em volta do pentagrama
 func assustar_perto() -> void:
-	var perto = get_tree().get_nodes_in_group("npc").filter(func(npc): return pentagrama.global_position.distance_to(npc.global_position) <= raio_susto)
+	var perto = get_tree().get_nodes_in_group("npc").filter(func(npc): return pentagrama.global_position.distance_to(npc.global_position) <= raio_susto and GameManager.house.linha_livre(pentagrama.global_position, npc.global_position))
 	var medo = fantasma.medo_em_grupo(medo_susto, perto.size())
 	fantasma.sentir_grupo(perto, pentagrama.global_position)
 	for npc in perto:

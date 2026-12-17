@@ -37,7 +37,7 @@ func _initialize() -> void:
 	var npcs = get_nodes_in_group("npc").filter(func(n): return not n.marcado)
 
 	# ---------- carta
-	checar(card.custo == 15 and card.restantes == 1 and card.tier == 3 and card.tipo == 1, "carta: custo 15, um uso, tier 3, poltergeist")
+	checar(card.custo == 12 and card.restantes == 1 and card.tier == 3 and card.tipo == 1, "carta: custo 12, um uso, tier 3, poltergeist")
 	checar(card.requisito().contains("50 de sanidade"), "requisito na carta: " + card.requisito())
 
 	# ---------- só nasce em cima de quem tem sanidade baixa (marcado também: a marca passa pra outro)
@@ -67,7 +67,7 @@ func _initialize() -> void:
 	vitima.global_position += mouse - centro_desenho(vitima)
 	checar(area.pode_soltar(card), "com o mouse em cima dela, pode soltar")
 	area._drop_data(Vector2.ZERO, card)
-	checar(gm.sustos == 5 and card.restantes == 0, "cobrou 15 e acabou o único uso")
+	checar(gm.sustos == 8 and card.restantes == 0, "cobrou 12 e acabou o único uso")
 	var achou = await ate(func(): return not get_nodes_in_group("fantasma").is_empty(), 200)
 	var possuida = get_nodes_in_group("fantasma")[0] if achou else null
 	checar(possuida != null and possuida.global_position.distance_to(mouse) < 80.0, "a possuída sai do pentagrama em cima dela")
@@ -79,7 +79,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	for acao in possuida.acoes:
-		possuida.compradas[acao] = true
+		house.liberadas[possuida.chave_de(possuida.scene_file_path, acao)] = true
 	var atacar = possuida.acoes[0]
 	var manipular = possuida.acoes[1]
 	var cantar = possuida.acoes[2]

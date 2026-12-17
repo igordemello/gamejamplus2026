@@ -138,7 +138,7 @@ func _physics_process(delta: float) -> void:
 	alvo.esperar_inimigo()
 	tempo_atividade = 1.0
 	tempo_cacando += delta
-	var perto = global_position.distance_to(alvo.global_position) <= alcance
+	var perto = global_position.distance_to(alvo.global_position) <= alcance and GameManager.house.linha_livre(global_position, alvo.global_position)
 	if preparando >= 0.0:
 		preparando += delta
 		if preparando >= preparo:

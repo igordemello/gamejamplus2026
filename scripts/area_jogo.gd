@@ -40,9 +40,12 @@ func _process(_delta: float) -> void:
 	for npc in get_tree().get_nodes_in_group("npc"):
 		npc.possuivel_agora = possuivel(npc, carta)
 		npc.em_destaque = npc == alvo or npc.possuivel_agora
-	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if alvo or objeto else Control.CURSOR_ARROW
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if alvo or objeto or menu_acoes.acao_no_mouse() else Control.CURSOR_ARROW
+	# interruptor pifado: o cursor de proibido (o timer aparece do lado dele)
+	if get_tree().get_nodes_in_group("interruptor").any(func(i): return i.pifado() and i.mouse_em_cima()):
+		mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN
 
-# clicar e segurar num fantasma abre o menu de ações, soltar executa a que estiver no mouse;
+# clicar num fantasma abre o menu de ações (que fica aberto e cuida dos próprios cliques, menu_acoes.gd);
 # clicar num npc (sem fantasma na frente) abre a lore dele
 func _gui_input(event: InputEvent) -> void:
 	var poder = GameManager.house.ui.poder
@@ -61,22 +64,19 @@ func _gui_input(event: InputEvent) -> void:
 			confirmar_mira()
 			accept_event()
 		return
-	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
+	if not clique:
 		return
-	if event.pressed:
-		var fantasma = fantasma_sob_mouse()
-		if fantasma:
-			lore.fechar(false)
-			if fantasma.congelado():
-				fantasma.avisar_preso()
-			else:
-				menu_acoes.abrir(fantasma, event.global_position)
-			return
-		var npc = npc_sob_mouse()
-		if npc and not objeto_sob_mouse():
-			lore.abrir(npc)
-	else:
-		menu_acoes.soltar()
+	var fantasma = fantasma_sob_mouse()
+	if fantasma:
+		lore.fechar(false)
+		if fantasma.congelado():
+			fantasma.avisar_preso()
+		else:
+			menu_acoes.abrir(fantasma, event.global_position)
+		return
+	var npc = npc_sob_mouse()
+	if npc and not objeto_sob_mouse():
+		lore.abrir(npc)
 
 # mirando (ímã ou ação com mira), o botão direito ainda arrasta a câmera: só cancela se for um clique,
 # soltando sem ter arrastado. a rodinha também passa direto pra câmera
@@ -189,9 +189,13 @@ func pode_soltar_em(card: Variant, pos: Vector2) -> bool:
 	if card.pontos_spawn != &"":
 		return ponto_livre_perto(card.pontos_spawn, pos) != null
 	var house = GameManager.house
+	# o corpo inteiro tem que caber, não só o pé (o poder de atrair não tem corpo)
+	var meia = card.get("meia_largura")
+	if not Fantasma.cabe(pos, meia if meia else 0.0, card.fora_de_casa):
+		return false
 	if card.fora_de_casa:
-		return house.fora_de_casa(pos)
-	if house.eh_parede(pos) or house.comodo_proibido(pos, card.comodos_proibidos):
+		return true
+	if house.comodo_proibido(pos, card.comodos_proibidos):
 		return false
 	# o cômodo vale como prefixo: "quarto" pega quarto, quarto2...
 	return card.comodo_spawn == "" or house.comodo_em(pos).begins_with(card.comodo_spawn)

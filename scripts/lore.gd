@@ -236,11 +236,16 @@ func desenhar_marcador(i: int) -> void:
 	if pulso > 0.0:
 		m.draw_arc(centro, 10.0 + (1.0 - pulso) * 20.0, 0.0, TAU, 32, Color(PAPEL, pulso), 3.0, true)
 
-# o medidor de cima do npc (Npc._desenhar_medidor) maior: o emoji do nível (em 2x), a barra de medo e a sanidade
+# o medidor de cima do npc (Npc._desenhar_medidor) maior: os emojis dos níveis (em 2x), a barra de medo e a sanidade
 const CINZA = Color(0.25, 0.25, 0.25)
+# os emojis dos níveis em que ele não está
+const EMOJI_APAGADO = Color(0.5, 0.5, 0.5, 0.35)
 
+# os 5 níveis lado a lado, de ponta a ponta da barra de medo (que fica logo embaixo); só o de agora tem cor
 func desenhar_niveis() -> void:
-	niveis.draw_texture_rect(Npc.emoji(nivel_mostrado), Rect2(0, 0, 32, 32), false)
+	for nivel in range(1, 6):
+		var x = roundf((nivel - 1) * (barra.size.x - 32.0) / 4.0)
+		niveis.draw_texture_rect(Npc.emoji(nivel), Rect2(x, 0, 32, 32), false, Color.WHITE if nivel == nivel_mostrado else EMOJI_APAGADO)
 
 func desenhar_barra(no: Control, valor: float, cor: Color) -> void:
 	var fundo = Rect2(Vector2(3.0, 3.0), no.size - Vector2(6.0, 6.0))

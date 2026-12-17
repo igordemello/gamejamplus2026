@@ -80,8 +80,6 @@ var possuido: Npc
 @export var espera_passeio_max: float = 5.0
 
 var recarga_restante: Dictionary = {}
-# ações com preço que já foram liberadas nesse fantasma
-var compradas: Dictionary = {}
 var selecionado: bool = false
 # cópia por fantasma, senão o brilho de um acende todos
 var material_fantasma: ShaderMaterial = CONTORNO.duplicate()
@@ -112,9 +110,13 @@ var quadro_caminho: int = 0
 var tempo_preso: float = 0.0
 # > 0: um inimigo vem vindo, não passeia
 var esperando: float = 0.0
+# metade da largura do desenho (medir_largura): até onde o corpo vai pros lados
+var meia_largura: float = -1.0
 
 func _enter_tree() -> void:
 	add_to_group("fantasma")
+	if meia_largura < 0.0:
+		meia_largura = medir_largura()
 	if pode_mover and acao_mover == null:
 		acao_mover = Acao.new()
 		acao_mover.nome = "Mover"
@@ -179,12 +181,16 @@ func mouse_em_cima() -> bool:
 	return centro.distance_to(get_global_mouse_position()) <= raio_clique * (1.25 if no_hover else 1.0)
 
 func liberada(acao: Acao) -> bool:
-	return acao.preco <= 0 or compradas.has(acao)
+	return acao.preco <= 0 or GameManager.house.liberadas.has(chave_de(scene_file_path, acao))
+
+# a ação liberada vale pra todo fantasma da mesma cena até o fim da fase (a casa guarda; a carta também lê)
+static func chave_de(cena: String, acao: Acao) -> String:
+	return cena + ":" + acao.metodo
 
 # o menu de ações chama quando a ação encheu (já conferiu os sustos)
 func comprar(acao: Acao) -> void:
 	GameManager.sustos -= acao.preco
-	compradas[acao] = true
+	GameManager.house.liberadas[chave_de(scene_file_path, acao)] = true
 	pulinho()
 	onomatopeia("LIBERADO!", Color(0.86, 0.84, 0.76))
 	GameManager.house.camera.tremer(6.0)
@@ -221,6 +227,7 @@ func acao_feita(acao: Acao) -> void:
 func area_de(_acao: Acao) -> Dictionary:
 	return {}
 
+# o desenho corta na parede (o susto não passa dela); quem atravessa parede põe "atravessa"
 func area_raio(raio: float) -> Dictionary:
 	return {"centro": global_position, "raio": raio}
 
@@ -228,6 +235,44 @@ func area_raio(raio: float) -> Dictionary:
 func area_comodo(raio_corredor: float = 250.0) -> Dictionary:
 	var comodo = GameManager.house.comodo_em(global_position)
 	return area_raio(raio_corredor) if comodo == "" else {"comodo": comodo}
+
+# metade da largura do que está desenhado no 1º quadro, a partir da origem (sem ler a imagem, como
+# no headless, fica o quadro inteiro)
+func medir_largura() -> float:
+	var sprite: AnimatedSprite2D = get_node("AnimatedSprite2D")
+	var textura = sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
+	var usado = Rect2(Vector2.ZERO, textura.get_size())
+	var imagem = textura.get_image()
+	if imagem and not imagem.is_empty():
+		usado = Rect2(imagem.get_used_rect())
+	var x = Vector2(usado.position.x, usado.end.x) + Vector2.ONE * (sprite.offset.x - (textura.get_width() / 2.0 if sprite.centered else 0.0))
+	x = x * sprite.scale.x + Vector2.ONE * sprite.position.x
+	return maxf(absf(x.x), absf(x.y)) * absf(scale.x)
+
+# o corpo inteiro cabe em pos: o pé e as beiradas do desenho (meia pra cada lado) no chão da casa,
+# ou fora dela pra quem fica lá fora. as paredes do lado ficam por baixo de todo mundo, e sem isso
+# o desenho passava por cima delas
+static func cabe(pos: Vector2, meia: float, fora: bool) -> bool:
+	var house = GameManager.house
+	for x in [0.0, -meia, meia]:
+		var ponto = pos + Vector2(x, 0.0)
+		if (not house.fora_de_casa(ponto)) if fora else house.eh_parede(ponto):
+			return false
+	return true
+
+func cabe_em(pos: Vector2) -> bool:
+	return cabe(pos, meia_largura, fora_de_casa)
+
+# a área de area_comodo: o mesmo cômodo dele; no corredor, perto e sem parede no meio
+func no_meu_comodo(pos: Vector2, raio_corredor: float = 250.0) -> bool:
+	var comodo = GameManager.house.comodo_em(global_position)
+	if comodo != "":
+		return GameManager.house.comodo_em(pos) == comodo
+	return global_position.distance_to(pos) <= raio_corredor and ve(pos)
+
+# susto não atravessa parede: só pega quem dá pra ver dele (ou do ponto de, se passar)
+func ve(pos: Vector2, de: Vector2 = Vector2.INF) -> bool:
+	return GameManager.house.linha_livre(global_position if de == Vector2.INF else de, pos)
 
 # quanto o susto em área vale pra cada um quando pega essa quantidade de gente
 func bonus_em_grupo(quantos: int) -> float:
@@ -296,9 +341,8 @@ static var textura_mover: ImageTexture
 
 # seta em quatro direções, em pixel (é a única ação sem arte própria)
 static func icone_mover() -> ImageTexture:
-	if textura_mover:
-		return textura_mover
-	var desenho = [
+	if textura_mover == null:
+		textura_mover = icone_pixel([
 		"......##......",
 		".....####.....",
 		"....######....",
@@ -313,15 +357,18 @@ static func icone_mover() -> ImageTexture:
 		"....######....",
 		".....####.....",
 		"......##......",
-	]
-	var imagem = Image.create(14, 14, false, Image.FORMAT_RGBA8)
-	for y in 14:
-		for x in 14:
-			if desenho[y][x] == "#":
-				imagem.set_pixel(x, y, Color(0.86, 0.84, 0.76))
-	imagem.resize(56, 56, Image.INTERPOLATE_NEAREST)
-	textura_mover = ImageTexture.create_from_image(imagem)
+		], {"#": Color(0.86, 0.84, 0.76)})
 	return textura_mover
+
+# ícone a partir de linhas de texto: cada letra de `cores` vira um pixel daquela cor (4x)
+static func icone_pixel(desenho: Array, cores: Dictionary) -> ImageTexture:
+	var imagem = Image.create(desenho[0].length(), desenho.size(), false, Image.FORMAT_RGBA8)
+	for y in desenho.size():
+		for x in desenho[y].length():
+			if cores.has(desenho[y][x]):
+				imagem.set_pixel(x, y, cores[desenho[y][x]])
+	imagem.resize(imagem.get_width() * 4, imagem.get_height() * 4, Image.INTERPOLATE_NEAREST)
+	return ImageTexture.create_from_image(imagem)
 
 # chamado quando é solto da loja: cresce com um pulinho e aparece
 func aparecer() -> void:
@@ -440,7 +487,7 @@ func sortear_passeio() -> Vector2:
 	for i in 12:
 		var longe = global_position + Vector2.from_angle(randf() * TAU) * randf_range(alcance * 0.3, alcance)
 		var ponto = house.ponto_na_casa(longe)
-		if house.eh_parede(ponto) or house.comodo_proibido(ponto, comodos_proibidos):
+		if not cabe_em(ponto) or house.comodo_proibido(ponto, comodos_proibidos):
 			continue
 		if not passeio_casa and not saindo and house.comodo_em(ponto) != comodo:
 			continue
@@ -500,11 +547,10 @@ func andar_pelo_caminho(destino: Vector2, passo: float) -> void:
 	global_position = global_position.move_toward(proximo, passo)
 
 func npc_mais_perto() -> Npc:
-	var meu_comodo = GameManager.house.comodo_em(global_position)
 	var mais_perto: Npc = null
 
 	for npc in get_tree().get_nodes_in_group("npc"):
-		if GameManager.house.comodo_em(npc.global_position) != meu_comodo:
+		if not no_meu_comodo(npc.global_position):
 			continue
 		if mais_perto == null or global_position.distance_to(npc.global_position) < global_position.distance_to(mais_perto.global_position):
 			mais_perto = npc

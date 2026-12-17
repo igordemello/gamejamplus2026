@@ -179,7 +179,7 @@ animations = [{
 [node name="Geleia Roxa" type="Node2D" unique_id=1509536684]
 script = ExtResource("1_geleia")
 cena_comida = ExtResource("4_comida")
-custo = 7
+custo = 6
 passeia = true
 tier = 2
 comodo_spawn = "cozinha"

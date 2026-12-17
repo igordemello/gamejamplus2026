@@ -30,6 +30,17 @@ metodo = &"balao"
 resumo = "A cabeça incha e assusta a pessoa mais perto do cômodo"
 propriedade_medo = &"medo_balao"
 
+[sub_resource type="Resource" id="Resource_repartir"]
+script = ExtResource("2_acao")
+nome = "Se Repartir ao Meio"
+descricao = "Racha ao meio: assusta todo mundo do cômodo e engole a pessoa mais perto, que leva mais susto e fica presa 5 s."
+recarga = 45.0
+metodo = &"repartir"
+resumo = "Racha ao meio, assusta o cômodo e engole o mais perto"
+propriedade_medo = &"medo_repartir"
+em_grupo = true
+preco = 4
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_balao0"]
 atlas = ExtResource("4_balao")
 region = Rect2(0, 0, 64, 64)
@@ -97,11 +108,11 @@ animations = [{
 
 [node name="Palhaço" type="Node2D" unique_id=425184676]
 script = ExtResource("1_script")
-custo = 14
+custo = 11
 tier = 3
 tipo = 1
 comodo_spawn = "quarto"
-acoes = Array[ExtResource("2_acao")]([SubResource("Resource_musica"), SubResource("Resource_balao")])
+acoes = Array[ExtResource("2_acao")]([SubResource("Resource_musica"), SubResource("Resource_balao"), SubResource("Resource_repartir")])
 raio_clique = 45.0
 mortes_para_liberar = 2
 pode_mover = true

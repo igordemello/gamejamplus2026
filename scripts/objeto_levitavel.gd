@@ -22,7 +22,7 @@ var primeiro_susto: bool = false
 # a partir desse nível de medo o objeto quase não faz efeito: quem termina o serviço são os fantasmas
 @export var nivel_fraco: int = 3
 @export var pontos_susto_fraco: int = 3
-@export var intervalo_susto: float = 1.0
+@export var intervalo_susto: float = 1.1
 # fora de cômodo (no corredor): assusta quem estiver dentro desse polígono, em vez do cômodo mais perto
 @export var area_susto: Polygon2D
 
@@ -33,8 +33,11 @@ var tween_queda: Tween
 var som_levitando: AudioStreamPlayer
 # o próprio desenho escuro e achatado, que fica no chão enquanto o objeto sobe
 var sombra: Sprite2D
-# borda clara quando o mouse passa por cima, mostrando que dá pra pegar
+# borda em volta: fraquinha sempre (bate o olho e sabe que dá pra levitar), clara com o mouse em cima
 const CONTORNO = preload("res://assets/contorno_levitavel.gdshader")
+@export var cor_contorno: Color = Color(0.86, 0.84, 0.76, 0.45)
+# outro pedindo a borda numa cor (o diabrete escolhendo o que quebrar); transparente = a de sempre
+var cor_extra: Color = Color(0, 0, 0, 0)
 
 func _ready() -> void:
 	add_to_group("levitavel")
@@ -93,7 +96,7 @@ func _process(delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed and mouse_em_cima() and not GameManager.house.mirando:
+		if event.pressed and mouse_em_cima() and GameManager.house.clique_livre():
 			levantar()
 		elif not event.pressed and segurando:
 			soltar()
@@ -102,7 +105,8 @@ func mouse_em_cima() -> bool:
 	return get_rect().has_point(to_local(get_global_mouse_position()))
 
 func atualizar_marca() -> void:
-	material.set_shader_parameter("cor", Color(1, 1, 1, 1.0 if segurando or mouse_em_cima() else 0.0))
+	var cor = Color.WHITE if segurando or mouse_em_cima() else cor_contorno
+	material.set_shader_parameter("cor", cor_extra if cor_extra.a > 0.0 else cor)
 	material.set_shader_parameter("noite", GameManager.house.noite.color)
 
 func levantar() -> void:

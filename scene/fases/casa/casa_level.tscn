@@ -823,6 +823,11 @@ navigation_layers = 2
 start_position = Vector2(1032, 1090)
 end_position = Vector2(985, 1090)
 
+[node name="porta_lateral" type="NavigationLink2D" parent="navegacao" unique_id=1093417784]
+navigation_layers = 2
+start_position = Vector2(1730, 650)
+end_position = Vector2(1694, 650)
+
 [node name="comodos" type="Node2D" parent="." unique_id=871958387]
 
 [node name="quarto" type="NavigationRegion2D" parent="comodos" unique_id=1811081575]

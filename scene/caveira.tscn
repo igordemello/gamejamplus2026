@@ -287,11 +287,10 @@ resumo = "Persegue e dá uma cabeçada que deixa a pessoa tonta"
 propriedade_medo = &"medo_cabecada"
 recarga = 20.0
 metodo = &"cabecada"
-preco = 4
 
 [node name="Caveira" type="Node2D"]
 script = ExtResource("1_script")
-custo = 12
+custo = 9
 tier = 3
 mortes_para_liberar = 2
 pontos_spawn = &"lareira"

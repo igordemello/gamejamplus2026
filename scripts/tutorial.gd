@@ -53,6 +53,9 @@ func _ready() -> void:
 	seta.draw.connect(desenhar_seta)
 
 func comecar(casa, comeco_da_partida: bool = false) -> void:
+	# fase sem tutorial (o hospital): nunca roda, venha o pedido de onde vier
+	if not casa.tem_tutorial:
+		return
 	house = casa
 	do_comeco = comeco_da_partida
 	niveis_inicial = total_de_niveis()
@@ -71,7 +74,7 @@ func comecar(casa, comeco_da_partida: bool = false) -> void:
 		{"texto": "Arraste uma carta até a casa pra invocar.",
 			"destaque": house.ui.get_node("painel_fantasmas"),
 			"feito": func(): return get_tree().get_nodes_in_group("fantasma").size() > fantasmas_inicial},
-		{"texto": "Segure no fantasma e solte numa ação.",
+		{"texto": "Clique no fantasma e depois numa ação.",
 			"alvo": ultimo_fantasma,
 			"feito": func(): return get_tree().get_nodes_in_group("fantasma").any(func(f): return f.recarga_restante.values().any(func(r): return r > 0.0))},
 		{"texto": "Mais gente na área marcada, mais medo!", "auto": 4.0},

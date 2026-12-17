@@ -69,7 +69,7 @@ func susto_de_espada() -> bool:
 	var alvo: Npc = null
 	for npc in get_tree().get_nodes_in_group("npc"):
 		var distancia = global_position.distance_to(npc.global_position)
-		if distancia <= raio_espada and (alvo == null or distancia < global_position.distance_to(alvo.global_position)):
+		if distancia <= raio_espada and ve(npc.global_position) and (alvo == null or distancia < global_position.distance_to(alvo.global_position)):
 			alvo = npc
 	if alvo == null:
 		return false
@@ -116,7 +116,7 @@ func levitacao() -> bool:
 # as peças sobem: assusta quem está no raio e só aí o x2 começa (esse susto não é dobrado)
 func subir() -> void:
 	rateando = false
-	var perto = get_tree().get_nodes_in_group("npc").filter(func(npc): return global_position.distance_to(npc.global_position) <= raio_levitacao)
+	var perto = get_tree().get_nodes_in_group("npc").filter(func(npc): return global_position.distance_to(npc.global_position) <= raio_levitacao and ve(npc.global_position))
 	var medo = medo_em_grupo(medo_levitacao, perto.size())
 	sentir_grupo(perto)
 	for npc in perto:

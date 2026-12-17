@@ -17,12 +17,15 @@ const VERMELHO = Color(0.9, 0.25, 0.2)
 @onready var painel_descricao: PanelContainer = $painel_descricao
 @onready var titulo: Label = $painel_descricao/textos/titulo
 @onready var descricao: Label = $painel_descricao/textos/descricao
+@onready var area_jogo: Control = $"../area_jogo"
 
+# um clique no fantasma abre e o menu fica aberto; clique numa ação usa, clique fora fecha.
+# ação trancada: segurar o clique em cima dela enche e libera
 var fantasma: Fantasma
-# a bolinha fica embaixo do mouse, presa no alcance dos ícones (em relação ao menu)
-var bolinha: Vector2 = Vector2.ZERO
-# o mouse na tela: o menu segue o fantasma, então a bolinha é refeita todo quadro, mesmo com o mouse parado
-var mouse_tela: Vector2 = Vector2.INF
+# o mouse na tela: o menu segue o fantasma, então a ação embaixo dele muda mesmo com o mouse parado
+var mouse_tela: Vector2 = Vector2.ZERO
+# a ação trancada em que o clique está segurando (null solto)
+var segurando: Acao
 # onde apertou, em relação ao fantasma (no mundo): se ele andar ou a câmera mexer, o menu vai junto
 var desvio: Vector2 = Vector2.ZERO
 # -1 = ícones em cima, 1 = embaixo (quando o fantasma está colado no topo da tela)
@@ -31,7 +34,7 @@ var sentido: float = -1.0
 var deslocamento: float = 0.0
 # 0 → 1 quando abre: os ícones saltam pra fora a partir do clique
 var abertura: float = 1.0
-# tamanho de cada ícone (cresce quando a bolinha entra) e o anel que pisca nessa hora
+# tamanho de cada ícone (cresce quando o mouse entra) e o anel que pisca nessa hora
 var realce: Array[float] = []
 var piscada: Array[float] = []
 var escolhida_antes: Acao
@@ -51,8 +54,8 @@ func abrir(f: Fantasma, onde: Vector2) -> void:
 	fantasma = f
 	fantasma.selecionado = true
 	desvio = get_viewport().get_canvas_transform().affine_inverse() * onde - f.global_position
-	bolinha = Vector2.ZERO
-	mouse_tela = Vector2.INF
+	mouse_tela = onde
+	segurando = null
 	# em cima precisa caber os ícones, o preço das trancadas e a descrição
 	sentido = -1.0 if onde.y > distancia_icones + raio_icone + 220 else 1.0
 	acompanhar()
@@ -69,15 +72,12 @@ func abrir(f: Fantasma, onde: Vector2) -> void:
 	tween.tween_property(self, "abertura", 1.0, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	show()
 
-func soltar() -> void:
-	if fantasma == null:
-		return
-	var acao = acao_na_bolinha()
+# usa a ação (a trancada não roda: o executar dá o "não")
+func usar(acao: Acao) -> void:
 	var quem = fantasma
 	# fecha antes: fechar devolve o tempo, e uma ação com mira deixa ele lento de novo
 	fechar()
-	# trancada não roda: o executar dá o "não". acabou de liberar: já usa
-	if acao and is_instance_valid(quem):
+	if is_instance_valid(quem):
 		quem.executar(acao)
 
 func fechar() -> void:
@@ -87,31 +87,51 @@ func fechar() -> void:
 			fantasma.material_fantasma.set_shader_parameter("brilho", 0.0)
 	brilhando = false
 	fantasma = null
+	segurando = null
 	GameManager.mudar_tempo(1.0, 0.1)
 	hide()
+
+func _input(event: InputEvent) -> void:
+	if fantasma == null:
+		return
+	if event is InputEventMouse:
+		mouse_tela = event.position
+	if event.is_action_pressed("ui_cancel") or area_jogo.cancelou_com_direito(event):
+		fechar()
+		get_viewport().set_input_as_handled()
+		return
+	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if not event.pressed:
+		segurando = null
+		return
+	var acao = acao_no_mouse()
+	if acao:
+		get_viewport().set_input_as_handled()
+		if fantasma.liberada(acao):
+			usar(acao)
+		else:
+			segurando = acao
+			if GameManager.sustos < acao.preco:
+				tocar("hover_ui", 0.5)
+		return
+	# fora dos ícones fecha. no mundo, o clique só fecha (não abre a ficha de quem estiver embaixo),
+	# a não ser que seja em outro fantasma: aí a area_jogo já abre o menu dele
+	var quem = fantasma
+	var outro = area_jogo.fantasma_sob_mouse()
+	fechar()
+	if get_viewport().gui_get_hovered_control() == area_jogo and (outro == null or outro == quem):
+		get_viewport().set_input_as_handled()
 
 # saiu da casa (voltou pro menu) no meio da câmera lenta: o tempo volta ao normal
 func _exit_tree() -> void:
 	GameManager.tempo_normal()
-
-func _input(event: InputEvent) -> void:
-	if fantasma and event is InputEventMouseMotion:
-		mouse_tela = event.position
 
 # o menu fica em cima do fantasma (na tela), e os ícones de lado o bastante pra caber na tela
 func acompanhar() -> void:
 	position = get_viewport().get_canvas_transform() * (fantasma.global_position + desvio)
 	var meia = (fantasma.acoes.size() - 1) / 2.0 * espaco_icones + raio_icone + 8.0
 	deslocamento = clampf(position.x, meia, get_viewport_rect().size.x - meia) - position.x
-	if mouse_tela != Vector2.INF:
-		bolinha = (mouse_tela - position).limit_length(alcance())
-
-# até onde a bolinha vai: o ícone mais longe
-func alcance() -> float:
-	var longe = 0.0
-	for i in fantasma.acoes.size():
-		longe = maxf(longe, centro_icone(i).length())
-	return longe + raio_icone
 
 func _process(delta: float) -> void:
 	if fantasma == null:
@@ -121,7 +141,7 @@ func _process(delta: float) -> void:
 		return
 	acompanhar()
 
-	var acao = acao_na_bolinha()
+	var acao = acao_no_mouse()
 	# delta sem a câmera lenta, senão o realce fica arrastado
 	var real = minf(delta / maxf(Engine.time_scale, 0.01), 0.05)
 	tempo += real
@@ -134,7 +154,7 @@ func _process(delta: float) -> void:
 		tremor[i] = maxf(tremor[i] - 2.5 * real, 0.0)
 		if dela and acao != escolhida_antes:
 			piscada[i] = 1.0
-		if dela and not fantasma.liberada(acao):
+		if dela and segurando == acao and not fantasma.liberada(acao):
 			segurar_trancada(i, real)
 		else:
 			carga[i] = maxf(carga[i] - 3.0 * real, 0.0)
@@ -164,7 +184,7 @@ func _process(delta: float) -> void:
 		if not fantasma.liberada(acao):
 			var falta = acao.preco - GameManager.sustos
 			if falta <= 0:
-				descricao.text += "\nSegure pra liberar!"
+				descricao.text += "\nSegure o clique pra liberar!"
 			else:
 				descricao.text += "\nFalta%s %d susto%s" % ["m" if falta > 1 else "", falta, "s" if falta > 1 else ""]
 		# com ação trancada em cima dos ícones, o preço precisa de espaço
@@ -180,16 +200,14 @@ func _process(delta: float) -> void:
 			clampf(position.y + onde.y, 8.0, tela.y - 8.0 - tamanho.y)) - position
 	queue_redraw()
 
-# bolinha numa ação trancada: com sustos, enche de baixo pra cima e libera; sem, treme e não deixa
+# segurando o clique numa ação trancada: com sustos, enche de baixo pra cima e libera; sem, treme e não deixa
 func segurar_trancada(i: int, real: float) -> void:
 	var acao = fantasma.acoes[i]
 	if GameManager.sustos < acao.preco:
 		carga[i] = 0.0
+		# a tremida repete enquanto segurar (o "não" toca no clique)
 		if tremor[i] <= 0.0:
 			tremor[i] = 1.0
-			# o som só quando entra, a tremida repete enquanto ficar em cima
-			if acao != escolhida_antes:
-				tocar("hover_ui", 0.5)
 		return
 	carga[i] += real / tempo_compra
 	# tique cada vez mais agudo enquanto enche
@@ -225,22 +243,21 @@ func centro_icone(i: int) -> Vector2:
 	var n = fantasma.acoes.size()
 	return Vector2((i - (n - 1) / 2.0) * espaco_icones + deslocamento, distancia_icones * sentido)
 
-func acao_na_bolinha() -> Acao:
+# a ação com o ícone embaixo do mouse (o ícone que cresceu conta: tem uma folguinha)
+func acao_no_mouse() -> Acao:
+	if fantasma == null:
+		return null
+	var mouse = mouse_tela - position
 	for i in fantasma.acoes.size():
-		if bolinha.distance_to(centro_icone(i)) <= raio_icone:
+		if mouse.distance_to(centro_icone(i)) <= raio_icone * 1.15:
 			return fantasma.acoes[i]
 	return null
 
 func _draw() -> void:
 	if fantasma == null:
 		return
-	var escolhida = acao_na_bolinha()
+	var escolhida = acao_no_mouse()
 	var fonte = get_theme_default_font()
-
-	# trilho e bolinha por baixo, então a bolinha some dentro do ícone escolhido
-	draw_arc(Vector2.ZERO, 12, 0, TAU, 32, Color(1, 1, 1, 0.4), 2.0, true)
-	draw_line(Vector2.ZERO, bolinha, Color(1, 1, 1, 0.3), 3.0, true)
-	draw_circle(bolinha, 10, Color.WHITE, true, -1.0, true)
 
 	for i in fantasma.acoes.size():
 		var acao = fantasma.acoes[i]
@@ -268,7 +285,7 @@ func _draw() -> void:
 		if i == indice_flash and flash > 0.0:
 			draw_circle(c, r, Color(1, 1, 1, flash * 0.8), true, -1.0, true)
 			draw_arc(c, r * (1.0 + (1.0 - flash) * 1.4), 0, TAU, 48, Color(1, 1, 1, flash), 5.0, true)
-		# anel que abre e some quando a bolinha entra no ícone
+		# anel que abre e some quando o mouse entra no ícone
 		if piscada[i] > 0.0:
 			draw_arc(c, r * (1.0 + (1.0 - piscada[i]) * 0.5), 0, TAU, 48, Color(1, 1, 1, piscada[i]), 3.0, true)
 

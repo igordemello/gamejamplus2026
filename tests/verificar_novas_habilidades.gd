@@ -1,6 +1,6 @@
 extends SceneTree
 
-# mordida do morcego, berro da criança, cutucada do diabrete e levitação do cavaleiro
+# mordida do morcego, berro da criança, cutucada do diabrete, levitação do cavaleiro e o palhaço repartido
 var falhas: int = 0
 var house
 
@@ -20,7 +20,7 @@ func colocar(cena: String, onde: Vector2):
 	await esperar(2)
 	# libera as ações trancadas
 	for acao in fantasma.acoes:
-		fantasma.compradas[acao] = true
+		house.liberadas[fantasma.chave_de(fantasma.scene_file_path, acao)] = true
 	return fantasma
 
 func _initialize() -> void:
@@ -53,7 +53,7 @@ func _initialize() -> void:
 	checar(not is_instance_valid(morcego), "e some")
 
 	# ---------- criança
-	var crianca = await colocar("res://scene/crianca.tscn", a.global_position + Vector2(-500, 0))
+	var crianca = await colocar("res://scene/crianca.tscn", house.ponto_na_casa(a.global_position + Vector2(-500, 0)))
 	var berro = crianca.acoes[1]
 	checar(berro.mira and berro.em_grupo, "berro tem mira e conta grupo")
 	crianca.executar(berro)
@@ -120,6 +120,40 @@ func _initialize() -> void:
 	await esperar(60)
 	checar(not cavaleiro.levitando() and cavaleiro.sprite.animation == &"parada", "acabou: as peças voltam pro lugar")
 	checar(house.intensidade_susto(perto) == 1.0, "e o susto volta a valer 1")
+
+	# ---------- palhaço: se repartir ao meio
+	var quarto = house.get_node("level/comodos/quarto")
+	var contorno = quarto.navigation_polygon.get_outline(0)
+	var soma = Vector2.ZERO
+	for p in contorno:
+		soma += p
+	var meio = house.ponto_na_casa(quarto.to_global(soma / contorno.size()))
+	for npc in get_nodes_in_group("npc"):
+		npc.atordoar(20.0)
+		npc.global_position = house.ponto_na_casa(meio + Vector2(0, 900))
+	var palhaco = await colocar("res://scene/palhaco.tscn", meio)
+	var repartir = palhaco.acoes[2]
+	checar(repartir.recarga == 45.0 and repartir.em_grupo and repartir.icone != null, "repartir: recarga 45, em grupo e com ícone")
+	a.global_position = meio + Vector2(40, 10)
+	b.global_position = house.ponto_na_casa(meio + Vector2(-110, 0))
+	checar(house.comodo_em(b.global_position) == "quarto" and house.comodo_em(c.global_position) != "quarto", "(b no quarto, c fora)")
+	san_a = a.sanidade
+	san_b = b.sanidade
+	var san_c = c.sanidade
+	palhaco.executar(repartir)
+	for i in 120:
+		await process_frame
+		if palhaco.tempo_engolindo > 0.0:
+			break
+	checar(palhaco.engolido == a and a.global_position.distance_to(palhaco.global_position) < 10.0, "o mais perto é puxado pra dentro")
+	checar(b.sanidade < san_b and c.sanidade == san_c, "assusta o cômodo todo e só ele")
+	checar(san_a - a.sanidade > san_b - b.sanidade, "o engolido leva mais susto")
+	await esperar(240)
+	checar(palhaco.engolido == a and a.tempo_stun > 0.0, "fica preso uns segundos")
+	await esperar(150)
+	checar(palhaco.engolido == null and not palhaco.repartido and palhaco.sprite.visible, "depois de 5 s cospe e fecha")
+	checar(a.tempo_stun <= 0.0 and a.global_position.distance_to(palhaco.global_position) > 20.0, "e a pessoa sai solta")
+	checar(palhaco.recarga_restante.get(repartir, 0.0) > 30.0, "a recarga é de 45 s")
 
 	print("FALHAS: %d" % falhas)
 	quit(falhas)

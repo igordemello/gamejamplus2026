@@ -73,11 +73,12 @@ colors = PackedColorArray(1, 0.95, 0.5, 1, 1, 0.5, 0.1, 0.95, 0.7, 0.1, 0.05, 0)
 script = ExtResource("2_acao")
 nome = "Quebrar Objetos"
 icone = SubResource("AtlasTexture_icone_quebrar")
-descricao = "Derruba o objeto mais perto e assusta quem estiver ali."
+descricao = "Escolha um objeto com borda: ele derruba e assusta quem estiver ali."
 resumo = "Derruba um objeto do cenário e assusta quem está perto"
 propriedade_medo = &"medo_quebra"
 recarga = 6.0
 metodo = &"quebrar_objetos"
+mira = true
 em_grupo = true
 
 [sub_resource type="Resource" id="Resource_cutucada"]

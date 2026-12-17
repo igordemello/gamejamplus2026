@@ -59,7 +59,7 @@ func preparar() -> void:
 
 func usar(_quem: Node2D) -> bool:
 	for npc in get_tree().get_nodes_in_group("npc"):
-		if npc == self or global_position.distance_to(npc.global_position) > raio_reza:
+		if npc == self or not no_circulo(npc.global_position):
 			continue
 		npc.barra_susto = maxf(npc.barra_susto - alivio, 0.0)
 		npc.medidor.scale = Vector2(1.5, 1.5)
@@ -86,19 +86,30 @@ func _desenhar_circulo() -> void:
 		return
 	var a = luz_circulo * alfa
 	var feito = clampf(preparando / preparo, 0.0, 1.0) if preparando >= 0.0 else 1.0
-	circulo.draw_set_transform(global_position, 0.0, Vector2(1.0, 0.5))
-	circulo.draw_circle(Vector2.ZERO, raio_reza, Color(cor_aura, 0.1 * a))
-	circulo.draw_arc(Vector2.ZERO, raio_reza - 14.0, 0.0, TAU, 64, Color(cor_aura, 0.35 * a), 2.0)
-	circulo.draw_arc(Vector2.ZERO, raio_reza, -PI / 2.0, -PI / 2.0 + TAU * feito, 64, Color(cor_aura, 0.9 * a), 4.0)
+	# o círculo é uma elipse no chão e para na parede (a reza também: no_circulo)
+	var centro = global_position
+	var maximo = raio_reza + 30.0
+	var contorno = house.contorno_livre(centro, maximo, 0.5, 0.0, TAU, raio_reza)
+	House.pintar_contorno(circulo, centro, contorno, Color(cor_aura, 0.1 * a))
+	circulo.draw_polyline(house.contorno_livre(centro, maximo, 0.5, 0.0, TAU, raio_reza - 14.0), Color(cor_aura, 0.35 * a), 2.0)
+	circulo.draw_polyline(house.contorno_livre(centro, maximo, 0.5, -PI / 2.0, -PI / 2.0 + TAU * feito, raio_reza), Color(cor_aura, 0.9 * a), 4.0)
+	if onda >= 0.0:
+		circulo.draw_polyline(house.contorno_livre(centro, maximo, 0.5, 0.0, TAU, raio_reza * onda), Color(1, 0.95, 0.8, (1.0 - onda) * alfa), 3.0 + 12.0 * (1.0 - onda))
+	var livre = house.livres(centro, maximo, 0.5)
 	for i in 8:
 		if i / 8.0 > feito:
 			break
 		var angulo = -PI / 2.0 + TAU * i / 8.0 + tempo_fx * 0.3
-		desenhar_cruz(circulo, Vector2.from_angle(angulo) * (raio_reza + 16.0), Color(cor_aura, a), 1.4)
+		if livre[House.indice_vista(angulo)] >= raio_reza + 24.0:
+			circulo.draw_set_transform(centro + Vector2.from_angle(angulo) * Vector2(1.0, 0.5) * (raio_reza + 16.0), 0.0, Vector2(1.0, 0.5))
+			desenhar_cruz(circulo, Vector2.ZERO, Color(cor_aura, a), 1.4)
+	circulo.draw_set_transform(centro, 0.0, Vector2(1.0, 0.5))
 	desenhar_cruz(circulo, Vector2.ZERO, Color(cor_aura, 0.6 * a), 2.5)
-	if onda >= 0.0:
-		circulo.draw_arc(Vector2.ZERO, raio_reza * onda, 0.0, TAU, 64, Color(1, 0.95, 0.8, (1.0 - onda) * alfa), 3.0 + 12.0 * (1.0 - onda))
 	circulo.draw_set_transform(Vector2.ZERO)
+
+# dentro da elipse desenhada no chão e sem parede no meio
+func no_circulo(pos: Vector2) -> bool:
+	return ((pos - global_position) * Vector2(1.0, 2.0)).length() <= raio_reza and house.linha_livre(global_position, pos)
 
 # por cima: a coluna de luz descendo nele enquanto reza e as cruzinhas subindo de quem foi aliviado
 func _desenhar_acima() -> void:

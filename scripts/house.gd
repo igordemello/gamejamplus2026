@@ -41,6 +41,8 @@ var regionsHouse: Array[NavigationRegion2D] = []
 @export var quantos_marcados: int = 2
 # "todos os cômodos ao mesmo tempo" = todos com susto dentro dessa janela, em segundos
 @export var janela_comodos: float = 6.0
+# só a primeira fase ensina: nas outras o tutorial nunca roda e a pausa não tem "Como jogar"
+@export var tem_tutorial: bool = true
 
 var npcs_no_comeco: int = 0
 var acabou: bool = false
@@ -65,6 +67,14 @@ var ultimo_susto_comodo: Dictionary = {}
 var ultima_morte: Vector2
 # endless.gd (nó endless): ondas de convidados, time e pontos. null na campanha
 var endless = null
+# habilidades liberadas nesta partida (Fantasma.chave_de): o próximo fantasma igual já vem com elas
+var liberadas: Dictionary = {}
+# eh_parede é caro (olha vários sprites) e as paredes não mudam: cada pixel do chão já olhado fica
+# guardado aqui (0 = não olhou, 1 = chão, 2 = parede)
+var grade_parede: PackedByteArray = PackedByteArray()
+var area_grade: Rect2i
+# alcance livre em volta de um ponto (livres), pra quem fica parado não recalcular todo quadro
+var vistas: Dictionary = {}
 
 # antes dos filhos: os convidados do level pegam a casa daqui (Npc.house)
 func _enter_tree() -> void:
@@ -90,7 +100,8 @@ func _ready() -> void:
 		endless.comecar(self)
 	else:
 		marcar_alvos()
-		tutorial.comecar(self, true)
+		if tem_tutorial:
+			tutorial.comecar(self, true)
 
 func _process(delta: float) -> void:
 	# quem a possuída está usando de corpo sai do grupo npc, mas ainda está na festa
@@ -114,6 +125,10 @@ func _process(delta: float) -> void:
 		if npcs_no_comeco > 0 and restantes == 0:
 			acabou = true
 			terminar()
+
+# vaso e interruptor só pegam o clique sem mira e sem o menu de ações aberto (aí o clique é dele)
+func clique_livre() -> bool:
+	return not mirando and not ui.get_node("menu_acoes").visible
 
 # no endless, susto que subiu nível, fuga e infarto valem pontos
 func pontuar(motivo: String) -> void:
@@ -272,7 +287,7 @@ func intensidade_susto(pos: Vector2) -> float:
 		if comodo != "" and palhaco.comodo_musica == comodo:
 			intensidade = maxf(intensidade, palhaco.intensidade_musica)
 	for cavaleiro in get_tree().get_nodes_in_group("levitacao"):
-		if pos.distance_to(cavaleiro.global_position) <= cavaleiro.raio_levitacao:
+		if pos.distance_to(cavaleiro.global_position) <= cavaleiro.raio_levitacao and linha_livre(cavaleiro.global_position, pos):
 			intensidade = maxf(intensidade, cavaleiro.intensidade_levitacao)
 	return intensidade
 
@@ -285,8 +300,92 @@ func fora_de_casa(pos: Vector2) -> bool:
 			return false
 	return true
 
+# nenhuma parede na reta de a até b (olha a cada 8 px). as pontas têm folga: quem está encostado
+# na parede (a caveira na lareira, o cavaleiro na armadura) ainda enxerga o próprio cômodo
+func linha_livre(a: Vector2, b: Vector2) -> bool:
+	var distancia = a.distance_to(b)
+	var d = 20.0
+	while d < distancia - 20.0:
+		if eh_parede(a.lerp(b, d / distancia)):
+			return false
+		d += 8.0
+	return true
+
+# direções da vista em volta de um ponto (de 3 em 3 graus)
+const DIRECOES_VISTA = 120
+
+# até onde dá pra ver saindo de centro na direção (unitária), no máximo "maximo", na conta do linha_livre:
+# os primeiros 20 px não contam e a borda da parede é achada de pixel em pixel
+func livre_ate(centro: Vector2, direcao: Vector2, maximo: float) -> float:
+	var d = 20.0
+	while d < maximo:
+		if eh_parede(centro + direcao * d):
+			var livre = maxf(d - 8.0, 20.0)
+			for i in 3:
+				var meio = (livre + d) / 2.0
+				if eh_parede(centro + direcao * meio):
+					d = meio
+				else:
+					livre = meio
+			return livre
+		d += 8.0
+	return maximo
+
+# o raio livre em cada uma das DIRECOES_VISTA em volta de centro (achatado < 1: elipse no chão),
+# no máximo raio. é o que um susto que não atravessa parede pega dali
+func livres(centro: Vector2, raio: float, achatado: float = 1.0) -> PackedFloat32Array:
+	var chave = [Vector2i(centro.round()), raio, achatado]
+	if vistas.has(chave):
+		return vistas[chave]
+	if vistas.size() > 64:
+		vistas.clear()
+	var lista = PackedFloat32Array()
+	for i in DIRECOES_VISTA:
+		var v = Vector2.from_angle(TAU * i / DIRECOES_VISTA) * Vector2(1.0, achatado)
+		lista.append(livre_ate(centro, v.normalized(), raio * v.length()) / v.length())
+	vistas[chave] = lista
+	return lista
+
+# a posição de um ângulo na lista de livres()
+static func indice_vista(angulo: float) -> int:
+	return posmod(roundi(angulo / TAU * DIRECOES_VISTA), DIRECOES_VISTA)
+
+# o contorno do alcance em volta de centro, cortado onde a parede tapa: de "de" até "ate" (radianos;
+# um cone) ou a volta inteira. "ate_raio" encolhe o contorno sem recalcular (anel crescendo)
+func contorno_livre(centro: Vector2, raio: float, achatado: float = 1.0, de: float = 0.0, ate: float = TAU, ate_raio: float = INF) -> PackedVector2Array:
+	var lista = livres(centro, raio, achatado)
+	var passo = TAU / DIRECOES_VISTA
+	var pontos = PackedVector2Array()
+	var angulo = de
+	while true:
+		var r = minf(lista[indice_vista(angulo)], ate_raio)
+		pontos.append(centro + Vector2.from_angle(angulo) * Vector2(1.0, achatado) * r)
+		if angulo >= ate:
+			return pontos
+		angulo = minf((floorf(angulo / passo + 0.001) + 1.0) * passo, ate)
+	return pontos
+
+# pinta o contorno (de contorno_livre) a partir do centro, em fatias: o polígono pode ter pontos
+# em linha reta (na parede) e o Godot não triangula isso direito
+static func pintar_contorno(no: CanvasItem, centro: Vector2, pontos: PackedVector2Array, cor: Color) -> void:
+	for i in pontos.size() - 1:
+		no.draw_colored_polygon(PackedVector2Array([centro, pontos[i], pontos[i + 1]]), cor)
+
 # parede = pixel opaco em qualquer sprite do grupo "parede", ou fora do chão
 func eh_parede(pos: Vector2) -> bool:
+	if grade_parede.is_empty():
+		var area = chao.get_global_transform() * chao.get_rect()
+		area_grade = Rect2i(Vector2i(area.position.floor()), Vector2i(area.size.ceil()) + Vector2i.ONE)
+		grade_parede.resize(area_grade.size.x * area_grade.size.y)
+	var p = Vector2i(pos.floor()) - area_grade.position
+	if p.x < 0 or p.y < 0 or p.x >= area_grade.size.x or p.y >= area_grade.size.y:
+		return true
+	var i = p.y * area_grade.size.x + p.x
+	if grade_parede[i] == 0:
+		grade_parede[i] = 2 if olhar_parede(pos) else 1
+	return grade_parede[i] == 2
+
+func olhar_parede(pos: Vector2) -> bool:
 	if not chao.is_pixel_opaque(chao.to_local(pos)):
 		return true
 	for sprite in get_tree().get_nodes_in_group("parede"):

@@ -1,63 +1,72 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cncie507w34vo"]
 
 [ext_resource type="Texture2D" uid="uid://cqgvqa1n2u6h8" path="res://assets/UI/cadeado2.png" id="1_cadeado"]
-[ext_resource type="PackedScene" path="res://scene/ui/etiqueta_tipo.tscn" id="2_etiqueta"]
+[ext_resource type="PackedScene" uid="uid://dbo1xmnvd5e6i" path="res://scene/ui/etiqueta_tipo.tscn" id="2_etiqueta"]
+[ext_resource type="Texture2D" uid="uid://c32e8dfm34qwm" path="res://assets/UI/etique aste.png" id="3_aste"]
 
-[node name="linha" type="HBoxContainer"]
+[node name="linha" type="HBoxContainer" unique_id=1759790366]
 theme_override_constants/separation = 14
 
-[node name="marcador" type="Control" parent="."]
+[node name="marcador" type="Control" parent="." unique_id=28499390]
 custom_minimum_size = Vector2(36, 0)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="espaco" type="MarginContainer" parent="."]
+[node name="espaco" type="MarginContainer" parent="." unique_id=437935204]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_top = 7
 theme_override_constants/margin_bottom = 7
 
-[node name="caixa" type="PanelContainer" parent="espaco"]
+[node name="caixa" type="PanelContainer" parent="espaco" unique_id=356187634]
 layout_mode = 2
 
-[node name="conteudo" type="HBoxContainer" parent="espaco/caixa"]
+[node name="conteudo" type="HBoxContainer" parent="espaco/caixa" unique_id=296601990]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="categoria" type="Label" parent="espaco/caixa/conteudo"]
+[node name="categoria" type="Label" parent="espaco/caixa/conteudo" unique_id=867371660]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
-size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.86, 0.84, 0.76, 1)
 theme_override_font_sizes/font_size = 28
 text = "Fraqueza"
 
-[node name="cadeado" type="TextureRect" parent="espaco/caixa/conteudo"]
+[node name="cadeado" type="TextureRect" parent="espaco/caixa/conteudo" unique_id=471140961]
 texture_filter = 1
 layout_mode = 2
 size_flags_vertical = 4
 texture = ExtResource("1_cadeado")
 
-[node name="tipo" type="Control" parent="espaco/caixa/conteudo"]
+[node name="tipo" type="Control" parent="espaco/caixa/conteudo" unique_id=73582174]
 custom_minimum_size = Vector2(172, 50)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="etiqueta" parent="espaco/caixa/conteudo/tipo" instance=ExtResource("2_etiqueta")]
+[node name="etiqueta" parent="espaco/caixa/conteudo/tipo" unique_id=2006211383 instance=ExtResource("2_etiqueta")]
 layout_mode = 0
 offset_left = -34.5
-offset_top = -26.5
+offset_top = -31.999998
 offset_right = 206.5
-offset_bottom = 76.5
+offset_bottom = 71.0
 rotation = 0.07
 scale = Vector2(0.72, 0.72)
 
-[node name="texto" type="Label" parent="espaco/caixa/conteudo"]
+[node name="aste" type="TextureRect" parent="espaco/caixa/conteudo/tipo/etiqueta" unique_id=116386765]
+texture_filter = 1
+layout_mode = 0
+offset_left = -9.0
+offset_top = -124.0
+offset_right = 491.0
+offset_bottom = 532.0
+mouse_filter = 2
+texture = ExtResource("3_aste")
+
+[node name="texto" type="Label" parent="espaco/caixa/conteudo" unique_id=477903773]
 custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
 theme_override_font_sizes/font_size = 22
 text = "Medo x1"
 autowrap_mode = 3

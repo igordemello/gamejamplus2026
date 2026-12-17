@@ -272,7 +272,7 @@ em_grupo = true
 
 [node name="Cão Possuído" type="Node2D"]
 script = ExtResource("1_script")
-custo = 8
+custo = 7
 passeia = true
 velocidade_passeio = 100.0
 raio_passeio = 500.0

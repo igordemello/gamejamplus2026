@@ -22,6 +22,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func pausar() -> void:
 	get_tree().paused = true
+	%como_jogar.visible = GameManager.house.tem_tutorial
 	botoes.show()
 	config.hide()
 	show()

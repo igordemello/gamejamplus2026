@@ -16,6 +16,7 @@
 
 [node name="hospital" type="Node2D" unique_id=1691356093 node_paths=PackedStringArray("ponto_fuga", "chao", "y_sort")]
 script = ExtResource("1_vjqwo")
+tem_tutorial = false
 ponto_fuga = NodePath("level/ponto_fuga")
 chao = NodePath("level/fundo/chao")
 y_sort = NodePath("level/ysort")

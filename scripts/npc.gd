@@ -596,7 +596,7 @@ func espalhar_medo(delta: float) -> void:
 	var por_segundo = medo_passivo if nivel_medo == 2 else medo_passivo_assustado
 	var contou = false
 	for outro in get_tree().get_nodes_in_group("npc"):
-		if outro != self and global_position.distance_to(outro.global_position) < raio_passivo:
+		if outro != self and global_position.distance_to(outro.global_position) < raio_passivo and house.linha_livre(global_position, outro.global_position):
 			outro.somar_medo(por_segundo * delta)
 			contou = true
 	tempo_fofoca -= delta

@@ -48,8 +48,7 @@ func latido_feral() -> bool:
 	GameManager.house.camera.tremer(8.0)
 	GameManager.house.pos.chutar(4.0)
 	GameManager.som.tocar("cao_latido")
-	var meu_comodo = GameManager.house.comodo_em(global_position)
-	var perto = get_tree().get_nodes_in_group("npc").filter(func(npc): return GameManager.house.comodo_em(npc.global_position) == meu_comodo)
+	var perto = get_tree().get_nodes_in_group("npc").filter(func(npc): return no_meu_comodo(npc.global_position))
 	var medo = medo_em_grupo(medo_latido, perto.size())
 	sentir_grupo(perto)
 	for npc in perto:
@@ -63,12 +62,17 @@ func soltar_onda() -> void:
 	onda.global_position = global_position
 	GameManager.house.y_sort.add_child(onda)
 	var progresso = [0.0]
+	var centro = global_position
 	onda.draw.connect(func():
 		for i in 3:
 			var t = clampf(progresso[0] * 1.5 - i * 0.25, 0.0, 1.0)
 			if t > 0.0:
 				var cor = Color(1, 0.65, 0.3, (1.0 - t) * 0.8)
-				onda.draw_arc(Vector2.ZERO, t * raio_onda, 0.0, TAU, 72, cor, 14.0 * (1.0 - t) + 2.0))
+				# o anel para na parede
+				var pontos = GameManager.house.contorno_livre(centro, raio_onda, 1.0, 0.0, TAU, t * raio_onda)
+				for j in pontos.size():
+					pontos[j] -= centro
+				onda.draw_polyline(pontos, cor, 14.0 * (1.0 - t) + 2.0))
 	var tween = onda.create_tween()
 	tween.tween_method(func(t):
 		progresso[0] = t

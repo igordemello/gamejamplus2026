@@ -60,6 +60,9 @@ func usar(fantasma: Node2D) -> bool:
 	marca.origem = mao()
 	# o círculo fica no chão embaixo dele (tem fantasma com a origem no meio do desenho)
 	marca.lugar = Vector2(meio.x, maxf(fantasma.global_position.y, meio.y + 40.0))
+	# encostado numa parede de baixo, esse ponto cai nela: sobe pro chão
+	if house.eh_parede(marca.lugar):
+		marca.lugar = house.ponto_na_casa(marca.lugar)
 	marca.cor = COR_CORRENTE
 	marca.duracao = tempo_prisao
 	house.efeitos_chao.add_child(marca)

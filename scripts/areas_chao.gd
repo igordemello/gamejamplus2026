@@ -99,7 +99,7 @@ func areas_de_agora() -> Array:
 		return [[area_jogo.mira_fantasma.area_de(area_jogo.mira_acao), 1.0]]
 	var fantasma = menu_acoes.fantasma
 	if is_instance_valid(fantasma):
-		var escolhida = menu_acoes.acao_na_bolinha()
+		var escolhida = menu_acoes.acao_no_mouse()
 		if escolhida == fantasma.acao_mover and escolhida != null:
 			return []
 		if escolhida:
@@ -124,33 +124,35 @@ func _draw() -> void:
 	if poder.etapa == poder.Etapa.EscolheLugar and is_instance_valid(poder.escolhido):
 		# corrente frouxa do convidado até o mouse, e o círculo de onde ele vai parar
 		var mouse_mundo = GameManager.house.get_global_mouse_position()
-		var mouse = to_local(mouse_mundo)
 		var cor = Color(1, 0.3, 0.25) if poder.no_mapa_ok else Color(0.5, 0.5, 0.5, 0.7)
 		var pe = poder.escolhido.global_position
 		MARCA.desenhar_corrente_caminho(self, pe, mouse_mundo, pe + Vector2(0, -55), mouse_mundo, cor, tempo, 0.8)
-		draw_set_transform(mouse, 0.0, Vector2(1.0, 0.5))
-		draw_arc(Vector2.ZERO, MARCA.RAIO * (1.0 + 0.06 * sin(tempo * 6.0)), 0.0, TAU, 48, cor, 4.0, true)
-		draw_set_transform(Vector2.ZERO)
+		var raio = MARCA.RAIO * (1.0 + 0.06 * sin(tempo * 6.0))
+		draw_polyline(GameManager.house.contorno_livre(mouse_mundo, MARCA.RAIO * 1.06, 0.5, 0.0, TAU, raio), cor, 4.0, true)
 	var pulso = 0.85 + 0.15 * sin(tempo * 3.0)
 	for item in areas:
 		var area: Dictionary = item[0]
 		var forca: float = item[1] * pulso
-		if area.has("direcao"):
-			desenhar_cone(area, forca)
-		elif area.has("raio"):
+		if area.has("comodo"):
+			desenhar_comodo(area.comodo, forca)
+		elif area.has("atravessa"):
 			draw_circle(area.centro, area.raio, Color(1, 1, 1, 0.05 * forca))
 			draw_arc(area.centro, area.raio, 0.0, TAU, 96, Color(1, 1, 1, 0.3 * forca), 2.0)
-		elif area.has("comodo"):
-			desenhar_comodo(area.comodo, forca)
+		elif area.has("raio"):
+			desenhar_vista(area, forca)
 
-# {"centro", "raio", "direcao", "abertura"}: uma fatia de círculo
-func desenhar_cone(area: Dictionary, forca: float) -> void:
-	var angulo = area.direcao.angle()
-	var pontos = PackedVector2Array([area.centro])
-	for i in 25:
-		pontos.append(area.centro + Vector2.from_angle(angulo - area.abertura / 2.0 + area.abertura * i / 24.0) * area.raio)
-	draw_colored_polygon(pontos, Color(1, 1, 1, 0.05 * forca))
-	pontos.append(area.centro)
+# {"centro", "raio"} e, num cone, "direcao" e "abertura": até onde a parede deixa (o susto não passa dela);
+# {"atravessa": true} é o círculo inteiro
+func desenhar_vista(area: Dictionary, forca: float) -> void:
+	var house = GameManager.house
+	var cone = area.has("direcao")
+	var meio = area.direcao.angle() if cone else 0.0
+	var abertura = area.abertura if cone else TAU
+	var pontos = house.contorno_livre(area.centro, area.raio, 1.0, meio - abertura / 2.0, meio + abertura / 2.0)
+	House.pintar_contorno(self, area.centro, pontos, Color(1, 1, 1, 0.05 * forca))
+	if cone:
+		pontos.insert(0, area.centro)
+		pontos.append(area.centro)
 	draw_polyline(pontos, Color(1, 1, 1, 0.3 * forca), 2.0)
 
 func desenhar_comodo(nome: String, forca: float) -> void:

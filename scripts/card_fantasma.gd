@@ -14,6 +14,8 @@ var comodos_proibidos: Array[String] = []
 var pontos_spawn: StringName = &""
 var fora_de_casa: bool = false
 var sanidade_possuir: float = 0.0
+# metade da largura do desenho do fantasma (Fantasma.medir_largura): o corpo não pode cair em cima da parede
+var meia_largura: float = 0.0
 # só libera na loja com esse tanto de infartos (GameManager.mortes)
 var mortes_para_liberar: int = 0
 var estava_travada: bool = false
@@ -46,6 +48,8 @@ var tempo_animacao: float = 0.0
 var icone_base: Vector2
 var icone_escala: Vector2
 var pulo_icone: float = 0.0
+# linhas de habilidade com cadeado, pela chave da habilidade (Fantasma.chave_de)
+var trancadas: Dictionary = {}
 
 func _ready() -> void:
 	var fantasma: Fantasma = cena.instantiate()
@@ -56,6 +60,7 @@ func _ready() -> void:
 	pontos_spawn = fantasma.pontos_spawn
 	fora_de_casa = fantasma.fora_de_casa
 	sanidade_possuir = fantasma.sanidade_possuir
+	meia_largura = fantasma.medir_largura()
 	mortes_para_liberar = fantasma.mortes_para_liberar
 	tipo = fantasma.tipo
 	tier = fantasma.tier
@@ -206,6 +211,7 @@ func criar_habilidade(acao: Acao, fantasma: Fantasma, altura: float, apertada: b
 	if acao.preco > 0:
 		resumo.modulate.a = 0.55
 		medo.modulate.a = 0.55
+		trancadas[Fantasma.chave_de(cena.resource_path, acao)] = linha
 	else:
 		linha.get_node("cadeado").free()
 
@@ -217,6 +223,14 @@ func travada() -> bool:
 	return not GameManager.endless and GameManager.mortes < mortes_para_liberar
 
 func _process(_delta: float) -> void:
+	# liberou num fantasma desta fase: a linha perde o cadeado (os próximos já vêm com ela)
+	for chave in trancadas.keys():
+		if GameManager.house.liberadas.has(chave):
+			var linha: Control = trancadas[chave]
+			trancadas.erase(chave)
+			linha.get_node("cadeado").hide()
+			linha.get_node("resumo").modulate.a = 1.0
+			linha.get_node("medo").modulate.a = 1.0
 	var trancada = travada()
 	disabled = trancada or GameManager.sustos < custo or restantes <= 0
 	# sem sustos ou sem usos a carta escurece (a travada já tem o escuro por cima);

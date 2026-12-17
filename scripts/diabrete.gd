@@ -1,10 +1,14 @@
 extends Fantasma
 
 const ESTILHACOS = preload("res://scene/estilhacos.tscn")
+const CONTORNO_OBJETO = preload("res://assets/contorno_levitavel.gdshader")
+# escolhendo o que quebrar: os objetos no alcance ficam com essa borda, o do mouse com a outra
+const COR_ALCANCE = Color(1, 0.6, 0.25, 0.85)
+const COR_ESCOLHIDO = Color(1, 0.95, 0.75)
 
 @export var velocidade: float = 220.0
-# até onde ele vai buscar um objeto quebrável
-@export var alcance: float = 900.0
+# até onde ele vai buscar um objeto quebrável (o jogador escolhe qual)
+@export var alcance: float = 500.0
 # ponto (local) do peito onde ele segura o objeto
 @export var peito: Vector2 = Vector2(0, 3)
 @export var altura_levantar: float = 40.0
@@ -33,6 +37,89 @@ var cutucado: Npc
 var lado: Vector2
 var tempo_cacando: float = 0.0
 var cutucando: bool = false
+# os objetos com a borda agora (mirando o Quebrar Objetos)
+var contornados: Array = []
+
+func _process(delta: float) -> void:
+	super(delta)
+	var agora = alcancaveis() if mirando_quebra() else []
+	var escolhido = objeto_em(get_global_mouse_position()) if not agora.is_empty() else null
+	for objeto in contornados:
+		if not agora.has(objeto):
+			contornar(objeto, Color(0, 0, 0, 0))
+	for objeto in agora:
+		contornar(objeto, COR_ESCOLHIDO if objeto == escolhido else COR_ALCANCE)
+	contornados = agora
+
+func _exit_tree() -> void:
+	for objeto in contornados:
+		contornar(objeto, Color(0, 0, 0, 0))
+	contornados = []
+
+func mirando_quebra() -> bool:
+	var area_jogo = GameManager.house.ui.get_node("area_jogo")
+	return area_jogo.mira_fantasma == self and area_jogo.mira_acao.metodo == &"quebrar_objetos"
+
+# sem nada no alcance (ou ocupado) nem começa a mira
+func executar(acao: Acao) -> void:
+	if acao.metodo == &"quebrar_objetos" and not congelado() and liberada(acao) and recarga_restante.get(acao, 0.0) <= 0.0:
+		if ocupado():
+			negar()
+			return
+		if alcancaveis().is_empty():
+			onomatopeia("NADA PERTO!", Color(1, 0.6, 0.25))
+			negar()
+			return
+	super(acao)
+
+func mira_valida(acao: Acao, onde: Vector2) -> bool:
+	if acao.metodo == &"quebrar_objetos":
+		return objeto_em(onde) != null
+	return super(acao, onde)
+
+# os quebráveis que dá pra pegar daqui
+func alcancaveis() -> Array:
+	return get_tree().get_nodes_in_group("quebravel").filter(func(o): return global_position.distance_to(o.global_position) <= alcance)
+
+# o quebrável no alcance com o desenho embaixo do ponto (com uma folguinha); vários, o mais perto do ponto
+func objeto_em(onde: Vector2) -> Node2D:
+	var melhor: Node2D = null
+	for objeto in alcancaveis():
+		var desenho = desenho_de(objeto)
+		if desenho == null or not desenho.get_rect().grow(10.0).has_point(desenho.to_local(onde)):
+			continue
+		if melhor == null or onde.distance_to(objeto.global_position) < onde.distance_to(melhor.global_position):
+			melhor = objeto
+	return melhor
+
+func desenho_de(objeto: Node2D) -> Sprite2D:
+	if objeto is Sprite2D:
+		return objeto
+	var filhos = objeto.find_children("*", "Sprite2D", true, false)
+	return filhos[0] if not filhos.is_empty() else null
+
+# borda em volta do objeto (cor transparente tira). o levitável já tem a dele, só troca a cor;
+# os outros ganham o shader por enquanto e voltam pro material de antes
+func contornar(objeto: Node2D, cor: Color) -> void:
+	if not is_instance_valid(objeto):
+		return
+	if "cor_extra" in objeto:
+		objeto.cor_extra = cor
+		return
+	var desenho = desenho_de(objeto)
+	if desenho == null:
+		return
+	if cor.a <= 0.0:
+		if desenho.has_meta("material_antes"):
+			desenho.material = desenho.get_meta("material_antes")
+			desenho.remove_meta("material_antes")
+		return
+	if not desenho.has_meta("material_antes"):
+		desenho.set_meta("material_antes", desenho.material)
+		desenho.material = ShaderMaterial.new()
+		desenho.material.shader = CONTORNO_OBJETO
+	desenho.material.set_shader_parameter("cor", cor)
+	desenho.material.set_shader_parameter("noite", GameManager.house.noite.color)
 
 func _physics_process(delta: float) -> void:
 	if is_instance_valid(cutucado) and not cutucando:
@@ -46,22 +133,22 @@ func _physics_process(delta: float) -> void:
 	else:
 		andar_pelo_caminho(destino, velocidade * delta)
 
-# voa até o objeto quebrável que vai assustar mais gente
-func quebrar_objetos() -> bool:
+# voa até o objeto que o jogador escolheu na mira (sem ponto, o que vai assustar mais gente)
+func quebrar_objetos(onde: Vector2 = Vector2.INF) -> bool:
 	if ocupado():
 		return false
-	alvo = melhor_objeto()
+	alvo = melhor_objeto() if onde == Vector2.INF else objeto_em(onde)
 	if alvo == null:
 		return false
 	# já é dele: outro diabrete não vem atrás do mesmo objeto (quebrado, ele fica invisível até reaparecer)
 	alvo.remove_from_group("quebravel")
 	return true
 
-# o susto sai onde o objeto cair: mostra em volta do objeto que ele pegaria
+# mirando, o susto em volta do objeto do mouse (sai onde ele cair); o alcance aparece no contorno dos objetos
 func area_de(acao: Acao) -> Dictionary:
 	if acao.metodo == &"cutucada":
 		return area_comodo(alcance_cutucada)
-	var objeto = alvo if is_instance_valid(alvo) else melhor_objeto()
+	var objeto = alvo if is_instance_valid(alvo) else (objeto_em(get_global_mouse_position()) if mirando_quebra() else null)
 	return {"centro": objeto.global_position, "raio": raio_quebra} if objeto else {}
 
 func ocupado() -> bool:
@@ -139,7 +226,7 @@ func melhor_objeto() -> Node2D:
 		var distancia = global_position.distance_to(objeto.global_position)
 		if distancia > alcance:
 			continue
-		var pega = npcs.filter(func(npc): return objeto.global_position.distance_to(npc.global_position) <= raio_quebra).size()
+		var pega = npcs.filter(func(npc): return objeto.global_position.distance_to(npc.global_position) <= raio_quebra and ve(npc.global_position, objeto.global_position)).size()
 		var nota = Vector2(mini(pega, max_assustados), -distancia)
 		if nota > melhor_nota:
 			melhor_nota = nota
@@ -195,8 +282,9 @@ func soltar(objeto: Node2D, chao: Vector2, restaurar: Callable) -> void:
 	create_tween().tween_property(self, "global_position:y", global_position.y + altura_subida, 0.4)
 
 func quebrar(objeto: Node2D, restaurar: Callable) -> void:
+	# parede segura o susto: só quem dá pra ver de onde caiu
 	var assustados = get_tree().get_nodes_in_group("npc").filter(
-		func(npc): return objeto.global_position.distance_to(npc.global_position) <= raio_quebra
+		func(npc): return objeto.global_position.distance_to(npc.global_position) <= raio_quebra and ve(npc.global_position, objeto.global_position)
 	)
 	assustados.sort_custom(func(a, b): return objeto.global_position.distance_to(a.global_position) < objeto.global_position.distance_to(b.global_position))
 	Onomatopeia.soltar("CRASH!", objeto.global_position + Vector2(0, -40), Color(1, 0.6, 0.25), 4.0)

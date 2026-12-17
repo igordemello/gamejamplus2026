@@ -109,7 +109,8 @@ func lembrar_jogador(delta: float) -> void:
 	proximo_lembrete = intervalo_lembrete if GameManager.house.camera.lembrar_de(global_position) else 1.0
 
 func area_de(acao: Acao) -> Dictionary:
-	return area_raio(raio_bafo) if acao.metodo == &"bafo_do_medo" else {}
+	# o bafo passa pela parede: o círculo inteiro
+	return {"centro": global_position, "raio": raio_bafo, "atravessa": true} if acao.metodo == &"bafo_do_medo" else {}
 
 func ocupado_agora() -> bool:
 	return ocupado() or voltando
@@ -117,7 +118,7 @@ func ocupado_agora() -> bool:
 func sortear_passeio() -> Vector2:
 	for i in 8:
 		var ponto = global_position + Vector2.from_angle(randf() * TAU) * randf_range(raio_passeio * 0.3, raio_passeio)
-		if GameManager.house.fora_de_casa(ponto):
+		if cabe_em(ponto):
 			return ponto
 	return Vector2.INF
 

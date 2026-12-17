@@ -60,9 +60,10 @@ func _physics_process(delta: float) -> void:
 func ocupada() -> bool:
 	return sprite.animation != &"parada" or is_instance_valid(alvo)
 
-func npcs_perto(raio: float) -> Array:
+# risada e mordida não atravessam parede; a cabeçada vai atrás pelo caminho, então não precisa ver
+func npcs_perto(raio: float, so_quem_ve: bool = true) -> Array:
 	var perto = get_tree().get_nodes_in_group("npc").filter(
-		func(npc): return global_position.distance_to(npc.global_position) <= raio
+		func(npc): return global_position.distance_to(npc.global_position) <= raio and (not so_quem_ve or ve(npc.global_position))
 	)
 	perto.sort_custom(func(a, b): return global_position.distance_to(a.global_position) < global_position.distance_to(b.global_position))
 	return perto
@@ -110,7 +111,7 @@ func mordida_de_fogo() -> bool:
 func cabecada() -> bool:
 	if ocupada():
 		return false
-	var perto = npcs_perto(INF)
+	var perto = npcs_perto(INF, false)
 	if perto.is_empty():
 		return false
 	alvo = perto[0]
