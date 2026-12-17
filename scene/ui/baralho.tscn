@@ -18,7 +18,7 @@
 [ext_resource type="PackedScene" path="res://scene/palhaco.tscn" id="55_palhaco"]
 [ext_resource type="Texture2D" uid="uid://tgih8d8habk3" path="res://assets/palhaço/palhaço.png" id="56_palhaco_tex"]
 [ext_resource type="PackedScene" uid="uid://cx2f26uhoalyf" path="res://scene/zumbi.tscn" id="58_zumbi"]
-[ext_resource type="Texture2D" uid="uid://o4v2hb2ed3or" path="res://assets/zumbie/zumbiIdle64x64.png" id="59_zumbi_tex"]
+[ext_resource type="Texture2D" uid="uid://ttwtcuvo7y6k" path="res://assets/NOVAS ARTES DO ZUMBI/zumbi_frente_andando_spritesheet.png" id="59_zumbi_tex"]
 [ext_resource type="Script" uid="uid://b6cshrshcjpw4" path="res://scripts/baralho.gd" id="78_baralho"]
 [ext_resource type="PackedScene" path="res://scene/possuida.tscn" id="possuida_cena"]
 [ext_resource type="Texture2D" uid="uid://dlgpgodbfklwo" path="res://assets/pessoa posssuida/Pessoa Possuida.png" id="possuida_tex"]
@@ -53,7 +53,7 @@ region = Rect2(0, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_icone_zumbi"]
 atlas = ExtResource("59_zumbi_tex")
-region = Rect2(10, 6, 44, 50)
+region = Rect2(18, 9, 29, 47)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_icone_possuida"]
 atlas = ExtResource("possuida_tex")

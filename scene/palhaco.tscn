@@ -1,9 +1,33 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b0ynon8qssiww"]
 
-[ext_resource type="Script" path="res://scripts/palhaco.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://daef1fdlt2ak0" path="res://scripts/palhaco.gd" id="1_script"]
 [ext_resource type="Script" uid="uid://dtu3rtcl8iegv" path="res://scripts/acao.gd" id="2_acao"]
 [ext_resource type="Texture2D" uid="uid://tgih8d8habk3" path="res://assets/palhaço/palhaço.png" id="3_parado"]
 [ext_resource type="Texture2D" uid="uid://bsxgttly3od4p" path="res://assets/palhaço/palhaço-Sheet-export.png" id="4_balao"]
+
+[sub_resource type="Resource" id="Resource_musica"]
+script = ExtResource("2_acao")
+nome = "Música de Circo"
+icone = ExtResource("3_parado")
+descricao = "Por 8 s, todo susto no cômodo fica 50% mais forte."
+recarga = 14.0
+metodo = &"musica_de_circo"
+resumo = "Por 8 s, todo susto no cômodo fica 50% mais forte"
+propriedade_medo = &"intensidade_musica"
+preco = 3
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icone_balao"]
+atlas = ExtResource("4_balao")
+region = Rect2(390, 0, 52, 40)
+
+[sub_resource type="Resource" id="Resource_balao"]
+script = ExtResource("2_acao")
+nome = "Balão"
+icone = SubResource("AtlasTexture_icone_balao")
+descricao = "Assusta quem estiver mais perto no cômodo."
+metodo = &"balao"
+resumo = "A cabeça incha e assusta a pessoa mais perto do cômodo"
+propriedade_medo = &"medo_balao"
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_balao0"]
 atlas = ExtResource("4_balao")
@@ -33,20 +57,8 @@ region = Rect2(320, 0, 64, 64)
 atlas = ExtResource("4_balao")
 region = Rect2(384, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_icone_balao"]
-atlas = ExtResource("4_balao")
-region = Rect2(390, 0, 52, 40)
-
 [sub_resource type="SpriteFrames" id="SpriteFrames_palhaco"]
 animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("3_parado")
-}],
-"loop": true,
-"name": &"parado",
-"speed": 5.0
-}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_balao0")
@@ -69,45 +81,32 @@ animations = [{
 "duration": 4.0,
 "texture": SubResource("AtlasTexture_balao6")
 }],
-"loop": false,
+"loop": 0,
 "name": &"balao",
 "speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_parado")
+}],
+"loop": 1,
+"name": &"parado",
+"speed": 5.0
 }]
 
-[sub_resource type="Resource" id="Resource_musica"]
-script = ExtResource("2_acao")
-nome = "Música de Circo"
-icone = ExtResource("3_parado")
-descricao = "Por 8 s, todo susto no cômodo fica 50% mais forte."
-resumo = "Por 8 s, todo susto no cômodo fica 50% mais forte"
-propriedade_medo = &"intensidade_musica"
-recarga = 14.0
-metodo = &"musica_de_circo"
-preco = 3
-
-[sub_resource type="Resource" id="Resource_balao"]
-script = ExtResource("2_acao")
-nome = "Balão"
-icone = SubResource("AtlasTexture_icone_balao")
-descricao = "Assusta quem estiver mais perto no cômodo."
-resumo = "A cabeça incha e assusta a pessoa mais perto do cômodo"
-propriedade_medo = &"medo_balao"
-recarga = 5.0
-metodo = &"balao"
-
-[node name="Palhaço" type="Node2D"]
+[node name="Palhaço" type="Node2D" unique_id=425184676]
 script = ExtResource("1_script")
 custo = 14
-pode_mover = true
-passeia = true
 tier = 3
-mortes_para_liberar = 2
 tipo = 1
 comodo_spawn = "quarto"
 acoes = Array[ExtResource("2_acao")]([SubResource("Resource_musica"), SubResource("Resource_balao")])
 raio_clique = 45.0
+mortes_para_liberar = 2
+pode_mover = true
+passeia = true
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=766860548]
 texture_filter = 1
 position = Vector2(0, -52)
 scale = Vector2(1.5, 1.5)
@@ -115,6 +114,6 @@ sprite_frames = SubResource("SpriteFrames_palhaco")
 animation = &"parado"
 autoplay = "parado"
 
-[node name="notas" type="Node2D" parent="."]
+[node name="notas" type="Node2D" parent="." unique_id=788595360]
 
-[node name="musica" type="AudioStreamPlayer2D" parent="."]
+[node name="musica" type="AudioStreamPlayer2D" parent="." unique_id=1052998332]

@@ -14,8 +14,8 @@ extends Fantasma
 @export var tempo_max_perseguindo: float = 30.0
 @export var distancia_arranhao: float = 30.0
 @export var medo_arranhao: int = 54
-# quadro da animação em que a garra desce
-@export var quadro_arranhao: int = 4
+# quadro da animação em que a garra chega na pessoa
+@export var quadro_arranhao: int = 3
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 # camadas 1 (casa) e 2 (navegacao_fora + link da porta): os NPCs só usam a 1
@@ -33,6 +33,10 @@ var casa: Vector2
 # lá fora, de vez em quando a câmera afasta de leve pra lembrar que ele existe
 @export var intervalo_lembrete: float = 30.0
 var proximo_lembrete: float = 0.0
+# pra onde ele olha: cada direção tem a sua folha (frente, costas, esquerda, direita)
+var direcao: String = "frente"
+var ultima_posicao: Vector2
+var parado: float = 0.0
 
 func _ready() -> void:
 	sprite.frame_changed.connect(_on_quadro_mudou)
@@ -45,6 +49,7 @@ func _process(delta: float) -> void:
 	var andando = andando_atras() or voltando
 	sprite.rotation = sin(tempo_andando * 5.0) * 0.12 if andando else 0.0
 	sprite.speed_scale = 2.0 if andando else 1.0
+	animar(delta)
 	# a recarga do arranhão começa no golpe, não no clique: até lá ela nem aparece
 	if perseguindo and not golpeou:
 		liberar_recarga(&"arranhao")
@@ -53,7 +58,7 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if andando_atras():
 		perseguir(delta)
-	elif voltando and sprite.animation == &"parado":
+	elif voltando and not arranhando():
 		andar_ate(casa, velocidade_fora * delta)
 		if global_position.distance_to(casa) <= 2.0:
 			global_position = casa
@@ -67,10 +72,10 @@ func perseguir(delta: float) -> void:
 		return
 	if global_position.distance_to(alvo.global_position) <= distancia_arranhao:
 		# segura a pessoa até a garra descer
-		sprite.flip_h = alvo.global_position.x > global_position.x
-		var frames = sprite.sprite_frames
-		alvo.atordoar(frames.get_frame_count("arranhao") / frames.get_animation_speed("arranhao"))
-		sprite.play("arranhao")
+		virar_para(alvo.global_position - global_position)
+		var anim = "arranhao_" + direcao
+		alvo.atordoar(sprite.sprite_frames.get_frame_count(anim) / sprite.sprite_frames.get_animation_speed(anim))
+		sprite.play(anim)
 	else:
 		var lento = not GameManager.house.fora_de_casa(global_position)
 		andar_ate(alvo.global_position, (velocidade if lento else velocidade_fora) * delta)
@@ -82,8 +87,8 @@ func andar_ate(destino: Vector2, passo: float) -> void:
 	var proximo = agente.get_next_path_position()
 	if agente.is_navigation_finished():
 		proximo = destino
-	if absf(proximo.x - global_position.x) > 1.0:
-		sprite.flip_h = proximo.x > global_position.x
+	if proximo.distance_to(global_position) > 1.0:
+		virar_para(proximo - global_position)
 	global_position = global_position.move_toward(proximo, passo)
 
 # quanto ele anda até lá pelo caminho (INF se não tiver caminho)
@@ -119,11 +124,33 @@ func sortear_passeio() -> Vector2:
 func mover_passeio(destino: Vector2, passo: float) -> void:
 	andar_ate(destino, passo)
 
+func virar_para(para: Vector2) -> void:
+	if absf(para.x) > absf(para.y):
+		direcao = "direita" if para.x > 0.0 else "esquerda"
+	elif para.y != 0.0:
+		direcao = "frente" if para.y > 0.0 else "costas"
+
+# andando toca o andar da direção; parado fica no primeiro quadro. ele anda na física,
+# então só para depois de 0,1 s sem sair do lugar (tela acima de 60 Hz tem quadro sem física)
+func animar(delta: float) -> void:
+	if arranhando():
+		return
+	parado = 0.0 if global_position.distance_to(ultima_posicao) > 0.1 else parado + delta
+	ultima_posicao = global_position
+	if parado < 0.1:
+		sprite.play("andar_" + direcao)
+	else:
+		sprite.animation = "andar_" + direcao
+		sprite.stop()
+
+func arranhando() -> bool:
+	return sprite.animation.begins_with("arranhao")
+
 func andando_atras() -> bool:
-	return perseguindo and sprite.animation == &"parado"
+	return perseguindo and not arranhando()
 
 func ocupado() -> bool:
-	return sprite.animation != &"parado" or perseguindo
+	return arranhando() or perseguindo
 
 func npcs_perto(raio: float) -> Array:
 	var perto = get_tree().get_nodes_in_group("npc").filter(
@@ -139,7 +166,7 @@ func bafo_do_medo() -> bool:
 	var perto = npcs_perto(raio_bafo)
 	if perto.is_empty():
 		return false
-	sprite.flip_h = perto[0].global_position.x > global_position.x
+	virar_para(perto[0].global_position - global_position)
 	onomatopeia("HUAAAA", Color(0.6, 1, 0.45))
 	GameManager.som.tocar("zumbi_bafo")
 	var medo = medo_em_grupo(medo_bafo, perto.size())
@@ -197,7 +224,7 @@ func arranhao() -> bool:
 	return true
 
 func _on_quadro_mudou() -> void:
-	if sprite.animation == &"arranhao" and sprite.frame == quadro_arranhao and is_instance_valid(alvo):
+	if arranhando() and sprite.frame == quadro_arranhao and is_instance_valid(alvo):
 		onomatopeia("SCRATCH!", Color(1, 0.35, 0.35))
 		GameManager.som.tocar("zumbi_scratch")
 		alvo.tomar_susto("arranhao", medo_arranhao, self)
@@ -206,7 +233,7 @@ func _on_quadro_mudou() -> void:
 		GameManager.house.camera.tremer(4.0)
 
 func _on_animacao_acabou() -> void:
-	if sprite.animation == &"arranhao":
+	if arranhando():
 		perseguindo = false
 		voltando = true
-	sprite.play("parado")
+		sprite.animation = "andar_" + direcao
