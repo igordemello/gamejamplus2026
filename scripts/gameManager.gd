@@ -14,8 +14,10 @@ const ARQUIVO_PROGRESSO = "user://progresso.cfg"
 var fases_vencidas: Array = []
 # pra testar: ligue pelo Remote e toda fase do menu fica liberada
 var liberar_fases: bool = false
-# o menu abre direto na seleção de fases (a tela de vitória liga antes de voltar pro menu)
+# o hub abre direto na seleção de fases (a tela de vitória liga antes de voltar pro hub)
 var abrir_selecao_fases: bool = false
+# o hub começa colado no pentagrama com o Jogar só quando o jogo abre; voltando de uma fase, já abre afastado
+var intro_hub: bool = true
 
 var house: House
 # música e efeitos sonoros

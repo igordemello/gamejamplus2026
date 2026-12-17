@@ -1,4 +1,4 @@
 extends Control
 
 func _on_voltar_pressed() -> void:
-	get_tree().change_scene_to_file("res://scene/menu.tscn")
+	get_tree().change_scene_to_file("res://scene/hub.tscn")

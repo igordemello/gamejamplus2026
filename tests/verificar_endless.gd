@@ -108,14 +108,14 @@ func rodar() -> void:
 	house.queue_free()
 	await esperar(5)
 
-	# menu: o modo escolhido muda a explicação e volta marcado
-	var menu = load("res://scene/menu.tscn").instantiate()
+	# seleção de fases: o modo escolhido muda a explicação e volta marcado
+	var menu = load("res://scene/ui/selecao_fases.tscn").instantiate()
 	root.add_child(menu)
 	await process_frame
-	checar(menu.get_node("fases/modos/endless").button_pressed, "menu volta com o endless marcado")
-	var texto_endless = menu.get_node("fases/explicacao").text
-	menu.get_node("fases/modos/campanha").button_pressed = true
-	checar(menu.get_node("fases/explicacao").text != texto_endless and not menu.get_node("fases/modos/endless").button_pressed, "trocar o modo troca a explicação")
+	checar(menu.get_node("modos/endless").button_pressed, "a seleção volta com o endless marcado")
+	var texto_endless = menu.get_node("explicacao").text
+	menu.get_node("modos/campanha").button_pressed = true
+	checar(menu.get_node("explicacao").text != texto_endless and not menu.get_node("modos/endless").button_pressed, "trocar o modo troca a explicação")
 	menu.free()
 
 	print("FALHAS: ", falhas.size())

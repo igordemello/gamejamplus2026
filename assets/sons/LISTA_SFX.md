@@ -132,6 +132,7 @@ Hoje são gerados no código (`gerar_som`, placeholder) ou emprestados. Com o ar
 
 ## Outros que estão emprestados
 
+- [ ] Hub, botão Jogar: estouro grave do pentagrama, um "BWOOM" com ar (`hub jogar.mp3`). Hoje é o VUUSH da invocação. E os fantasmas aparecendo em volta, uma risadinha ou sussurro (`hub fantasmas.mp3`), hoje o BUU da invocação
 - [ ] Ímã: corrente puxando, corrente travando e corrente arrebentando (hoje usa VUUSH, BUU, a espada, o POW da caveira e a quebra do diabrete)
 - [ ] Interruptor: estalo de interruptor e zumbido elétrico de lâmpada (hoje são gerados no código, placeholder)
 - [ ] Interruptor pifando (segurou 6 s): estouro elétrico com chiado, "pzzt-pof" (`interruptor pifou.mp3`). Hoje é o estalo gerado bem grave. E o clique sem efeito no pifado, um "tec" seco (`interruptor morto.mp3`), hoje também o estalo gerado mais grave

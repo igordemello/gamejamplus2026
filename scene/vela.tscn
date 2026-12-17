@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/vela.gd" id="1_vela"]
+[ext_resource type="Texture2D" uid="uid://cj75fgxlfkdbj" path="res://assets/PROPS/vela1-8705.png" id="2_vela1"]
+[ext_resource type="Script" path="res://scripts/luz.gd" id="3_luz"]
+[ext_resource type="Texture2D" uid="uid://bjdqxsq72odh3" path="res://assets/luz.tres" id="4_luz_tex"]
+[ext_resource type="Material" path="res://assets/brilho.tres" id="5_brilho"]
+
+[sub_resource type="Gradient" id="Gradient_faisca"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 0.9, 0.5, 1, 1, 0.45, 0.1, 0.8, 0.6, 0.1, 0.05, 0)
+
+[sub_resource type="Gradient" id="Gradient_fumaca"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(0.6, 0.55, 0.6, 0, 0.6, 0.55, 0.6, 0.35, 0.5, 0.45, 0.5, 0)
+
+[node name="vela" type="Node2D"]
+script = ExtResource("1_vela")
+
+[node name="sprite" type="Sprite2D" parent="."]
+texture_filter = 1
+scale = Vector2(2, 2)
+texture = ExtResource("2_vela1")
+offset = Vector2(0, -15)
+
+[node name="halo" type="Sprite2D" parent="."]
+modulate = Color(1, 0.55, 0.2, 0.7)
+material = ExtResource("5_brilho")
+position = Vector2(0, -36)
+scale = Vector2(0.14, 0.14)
+texture = ExtResource("4_luz_tex")
+
+[node name="faiscas" type="CPUParticles2D" parent="."]
+material = ExtResource("5_brilho")
+position = Vector2(0, -36)
+amount = 4
+lifetime = 1.4
+emission_shape = 1
+emission_sphere_radius = 2.0
+direction = Vector2(0, -1)
+spread = 20.0
+gravity = Vector2(0, -20)
+initial_velocity_min = 10.0
+initial_velocity_max = 30.0
+scale_amount_min = 2.0
+scale_amount_max = 3.0
+color_ramp = SubResource("Gradient_faisca")
+
+[node name="fumaca" type="CPUParticles2D" parent="."]
+position = Vector2(0, -36)
+amount = 5
+lifetime = 2.5
+emission_shape = 1
+emission_sphere_radius = 1.0
+direction = Vector2(0, -1)
+spread = 8.0
+gravity = Vector2(6, -12)
+initial_velocity_min = 8.0
+initial_velocity_max = 16.0
+scale_amount_min = 3.0
+scale_amount_max = 5.0
+color_ramp = SubResource("Gradient_fumaca")
+
+[node name="luz" type="PointLight2D" parent="."]
+position = Vector2(0, -36)
+color = Color(1, 0.55, 0.2, 1)
+energy = 0.9
+texture = ExtResource("4_luz_tex")
+texture_scale = 0.8
+script = ExtResource("3_luz")
+tremor = 0.5
+velocidade_tremor = 1.5

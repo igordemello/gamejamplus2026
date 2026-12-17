@@ -150,13 +150,12 @@ func rodar() -> void:
 		faixas_ok = faixas_ok and etiqueta.texture.atlas == faixas[carta.tipo] and etiqueta.get_node("nome").text == load("res://scripts/fantasma.gd").NOME_TIPO[carta.tipo] and etiqueta.get_global_rect().position.y < carta.get_node("nome").get_global_rect().position.y
 	checar(faixas_ok, "etiqueta do tipo com a arte e o nome dele, no canto de cima e acima do nome, em todas as cartas")
 
-	# 9) menu: Jogar abre a seleção de fases, cada fase aponta pra uma cena que existe, Voltar volta
-	var menu = load("res://scene/menu.tscn").instantiate()
+	# 9) seleção de fases: cada fase aponta pra uma cena que existe, Voltar fecha
+	var menu = load("res://scene/ui/selecao_fases.tscn").instantiate()
 	root.add_child(menu)
 	await process_frame
-	menu._on_btn_play_button_down()
-	checar(menu.get_node("fases").visible and not menu.get_node("VBoxContainer").visible, "Jogar abre a seleção de fases")
-	var fases = menu.get_node("fases/lista").get_children().filter(func(f): return f.has_meta("cena"))
+	menu.abrir()
+	var fases = menu.get_node("lista").get_children().filter(func(f): return f.has_meta("cena"))
 	checar(fases.size() >= 1 and fases.all(func(f): return ResourceLoader.exists(f.get_meta("cena")) and f.pressed.get_connections().size() > 0), "cada fase leva pra uma cena que existe")
 	# a segunda fase fica trancada até vencer a primeira; liberar_fases (pra testar) destranca
 	var vencidas = gm.fases_vencidas
@@ -171,8 +170,8 @@ func rodar() -> void:
 	menu.atualizar_travas()
 	checar(not fases[1].disabled, "vencer a primeira destranca a segunda")
 	gm.fases_vencidas = vencidas
-	menu.voltar()
-	checar(not menu.get_node("fases").visible and menu.get_node("VBoxContainer").visible, "Voltar volta pro menu")
+	menu.get_node("voltar").pressed.emit()
+	checar(not menu.visible, "Voltar fecha a seleção")
 	menu.free()
 
 	# 2) tempo do fim: acabou o relógio, mostra o limite e não o tempo de quem ainda saía
@@ -190,11 +189,11 @@ func rodar() -> void:
 	# como no jogo, a casa de antes já saiu quando o menu carrega a fase
 	house.queue_free()
 	await process_frame
-	var menu2 = load("res://scene/menu.tscn").instantiate()
+	var menu2 = load("res://scene/ui/selecao_fases.tscn").instantiate()
 	root.add_child(menu2)
 	current_scene = menu2
 	await process_frame
-	var cena_fase = menu2.get_node("fases/lista").get_children().filter(func(f): return f.has_meta("cena"))[0].get_meta("cena")
+	var cena_fase = menu2.get_node("lista").get_children().filter(func(f): return f.has_meta("cena"))[0].get_meta("cena")
 	menu2.jogar(cena_fase)
 	var tela = root.get_node_or_null("carregando")
 	checar(tela != null, "a tela de carregamento aparece")

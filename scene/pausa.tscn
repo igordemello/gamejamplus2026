@@ -46,6 +46,14 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "Continuar"
 
+[node name="fases" type="Button" parent="botoes"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Seleção de fase"
+
 [node name="como_jogar" type="Button" parent="botoes"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 60)
@@ -65,7 +73,15 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
-text = "Menu principal"
+text = "Voltar ao hub"
+
+[node name="creditos" type="Button" parent="botoes"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Créditos"
 
 [node name="sair" type="Button" parent="botoes"]
 unique_name_in_owner = true

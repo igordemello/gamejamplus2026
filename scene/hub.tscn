@@ -1,0 +1,359 @@
+[gd_scene format=3 uid="uid://pj3aryisx2gm"]
+
+[ext_resource type="Script" uid="uid://bw7nrx0p5hwbr" path="res://scripts/hub.gd" id="1_hub"]
+[ext_resource type="Texture2D" uid="uid://68li4ld8xkqq" path="res://assets/hub/chao.png" id="2_chao"]
+[ext_resource type="Texture2D" uid="uid://clnib34rd3rno" path="res://assets/hub/paredes_laterais.png" id="3_paredes"]
+[ext_resource type="Texture2D" uid="uid://dnwpwt3hnnutm" path="res://assets/hub/parede_inferior.png" id="3_parede_inferior"]
+[ext_resource type="Texture2D" uid="uid://cp0c2uxy61o60" path="res://assets/hub/parede_superior.png" id="3_parede_superior"]
+[ext_resource type="Shader" uid="uid://bo6qi60mj0v2y" path="res://assets/neblina.gdshader" id="4_neblina"]
+[ext_resource type="Texture2D" uid="uid://dx4o3ndwfgpui" path="res://assets/pentagrama.png" id="5_penta"]
+[ext_resource type="Material" path="res://assets/brilho.tres" id="6_brilho"]
+[ext_resource type="Texture2D" uid="uid://bjdqxsq72odh3" path="res://assets/luz.tres" id="7_luz"]
+[ext_resource type="PackedScene" path="res://scene/vela.tscn" id="8_vela"]
+[ext_resource type="Script" uid="uid://7xlexbafd3ed" path="res://scripts/fantasma_hub.gd" id="9_fantasma"]
+[ext_resource type="Script" uid="uid://b4q0v2vod0hy2" path="res://scripts/limite_camera.gd" id="10_vista"]
+[ext_resource type="Script" uid="uid://b4deurdln0fr8" path="res://scripts/camera.gd" id="10_camera"]
+[ext_resource type="PackedScene" path="res://scene/pos.tscn" id="11_pos"]
+[ext_resource type="PackedScene" path="res://scene/pausa.tscn" id="12_pausa"]
+[ext_resource type="PackedScene" path="res://scene/ui/selecao_fases.tscn" id="13_selecao"]
+[ext_resource type="PackedScene" uid="uid://cbgvi56ugb03g" path="res://scene/morcego.tscn" id="f0_morcego"]
+[ext_resource type="PackedScene" path="res://scene/cavaleiro.tscn" id="f1_cavaleiro"]
+[ext_resource type="PackedScene" uid="uid://smibflxwsbi4" path="res://scene/crianca.tscn" id="f2_crianca"]
+[ext_resource type="PackedScene" path="res://scene/diabrete.tscn" id="f3_diabrete"]
+[ext_resource type="PackedScene" uid="uid://bwpf1jpd3uryp" path="res://scene/geleia.tscn" id="f4_geleia"]
+[ext_resource type="PackedScene" uid="uid://cx2f26uhoalyf" path="res://scene/zumbi.tscn" id="f5_zumbi"]
+[ext_resource type="PackedScene" path="res://scene/cao.tscn" id="f6_cao"]
+[ext_resource type="PackedScene" path="res://scene/caveira.tscn" id="f7_caveira"]
+[ext_resource type="PackedScene" uid="uid://b0ynon8qssiww" path="res://scene/palhaco.tscn" id="f8_palhaco"]
+[ext_resource type="PackedScene" path="res://scene/possuida.tscn" id="f9_possuida"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_simbolo"]
+atlas = ExtResource("5_penta")
+region = Rect2(704, 0, 64, 64)
+
+[sub_resource type="Gradient" id="Gradient_brasas"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.85, 0.4, 1, 1, 0.3, 0.1, 0.9, 0.5, 0.05, 0.05, 0)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_neblina"]
+frequency = 0.012
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_neblina"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_neblina")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_neblina"]
+shader = ExtResource("4_neblina")
+shader_parameter/ruido = SubResource("NoiseTexture2D_neblina")
+shader_parameter/cor = Color(0.72, 0.74, 0.92, 1)
+shader_parameter/densidade = 0.35
+shader_parameter/vento = Vector2(0.006, 0.002)
+shader_parameter/escala = 0.7
+shader_parameter/tamanho = Vector2(1175, 531)
+shader_parameter/pixel = 4.0
+shader_parameter/degraus = 4.0
+shader_parameter/borda = 0.0
+
+[node name="hub" type="Node2D" unique_id=440392624]
+script = ExtResource("1_hub")
+
+[node name="fundo" type="ColorRect" parent="." unique_id=1287261821]
+offset_left = -1500.0
+offset_top = -1500.0
+offset_right = 3400.0
+offset_bottom = 2900.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+metadata/_edit_lock_ = true
+
+[node name="chao" type="Sprite2D" parent="." unique_id=565771121]
+texture_filter = 1
+texture = ExtResource("2_chao")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="pentagrama" type="Node2D" parent="." unique_id=1981702518]
+position = Vector2(959, 684)
+
+[node name="brilho" type="Sprite2D" parent="pentagrama" unique_id=1346034060]
+modulate = Color(1, 0.2, 0.12156863, 0.05882353)
+material = ExtResource("6_brilho")
+scale = Vector2(3.4, 1.7)
+texture = ExtResource("7_luz")
+
+[node name="simbolo" type="Sprite2D" parent="pentagrama" unique_id=1351338369]
+modulate = Color(1, 1, 1, 0.42745098)
+texture_filter = 1
+material = ExtResource("6_brilho")
+scale = Vector2(7, 7)
+texture = SubResource("AtlasTexture_simbolo")
+offset = Vector2(0, -10)
+
+[node name="sombra_jogar" type="Node2D" parent="pentagrama" unique_id=1894521977]
+modulate = Color(1, 1, 1, 0.55)
+scale = Vector2(1, 0.45)
+
+[node name="texto" type="Label" parent="pentagrama/sombra_jogar" unique_id=1374515783]
+visible = false
+offset_left = -200.0
+offset_top = -50.0
+offset_right = 200.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(0.02, 0, 0.03, 1)
+theme_override_font_sizes/font_size = 65
+text = "JOGAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="brasas" type="CPUParticles2D" parent="pentagrama" unique_id=1889031872]
+material = ExtResource("6_brilho")
+amount = 40
+lifetime = 3.0
+preprocess = 3.0
+emission_shape = 3
+emission_rect_extents = Vector2(190, 90)
+direction = Vector2(0, -1)
+spread = 15.0
+gravity = Vector2(0, -25)
+initial_velocity_min = 5.0
+initial_velocity_max = 25.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color_ramp = SubResource("Gradient_brasas")
+
+[node name="explosao" type="CPUParticles2D" parent="pentagrama" unique_id=1947703010]
+material = ExtResource("6_brilho")
+emitting = false
+amount = 120
+lifetime = 1.4
+one_shot = true
+explosiveness = 1.0
+emission_shape = 1
+emission_sphere_radius = 40.0
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, -80)
+initial_velocity_min = 250.0
+initial_velocity_max = 650.0
+damping_min = 300.0
+damping_max = 500.0
+scale_amount_min = 3.0
+scale_amount_max = 7.0
+color_ramp = SubResource("Gradient_brasas")
+
+[node name="luz" type="PointLight2D" parent="pentagrama" unique_id=184355936]
+color = Color(1, 0.25, 0.15, 1)
+energy = 0.93
+texture = ExtResource("7_luz")
+texture_scale = 3.0
+
+[node name="neblina" type="ColorRect" parent="." unique_id=1336457837]
+material = SubResource("ShaderMaterial_neblina")
+offset_left = 371.0
+offset_top = 434.0
+offset_right = 1546.0
+offset_bottom = 965.0
+mouse_filter = 2
+metadata/_edit_lock_ = true
+
+[node name="ysort" type="Node2D" parent="." unique_id=1621663429]
+y_sort_enabled = true
+
+[node name="paredes" type="Node2D" parent="ysort" unique_id=175474286]
+y_sort_enabled = true
+
+[node name="paredes_laterais" type="Sprite2D" parent="ysort/paredes" unique_id=52136852]
+texture_filter = 1
+texture = ExtResource("3_paredes")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="parede_superior" type="Sprite2D" parent="ysort/paredes" unique_id=196893566]
+texture_filter = 1
+position = Vector2(0, 464)
+texture = ExtResource("3_parede_superior")
+centered = false
+offset = Vector2(0, -464)
+metadata/_edit_lock_ = true
+
+[node name="parede_inferior" type="Sprite2D" parent="ysort/paredes" unique_id=1900723762]
+texture_filter = 1
+position = Vector2(0, 1019)
+texture = ExtResource("3_parede_inferior")
+centered = false
+offset = Vector2(0, -1019)
+metadata/_edit_lock_ = true
+
+[node name="velas" type="Node2D" parent="ysort" unique_id=257429354]
+y_sort_enabled = true
+position = Vector2(395, 274)
+scale = Vector2(0.58, 0.58)
+
+[node name="vela2" parent="ysort/velas" unique_id=1406125818 instance=ExtResource("8_vela")]
+position = Vector2(1172.4138, 839)
+modelo = 1
+
+[node name="vela3" parent="ysort/velas" unique_id=1667473914 instance=ExtResource("8_vela")]
+position = Vector2(775.86206, 839)
+modelo = 2
+
+[node name="vela5" parent="ysort/velas" unique_id=1050225763 instance=ExtResource("8_vela")]
+position = Vector2(672.4138, 643)
+modelo = 3
+
+[node name="vela9" parent="ysort/velas" unique_id=1289257244 instance=ExtResource("8_vela")]
+position = Vector2(972.41376, 551.7242)
+modelo = 1
+
+[node name="vela8" parent="ysort/velas" unique_id=2049541593 instance=ExtResource("8_vela")]
+position = Vector2(1265.5171, 643.10345)
+modelo = 3
+
+[node name="fantasmas" type="Node2D" parent="ysort" unique_id=1905456475]
+y_sort_enabled = true
+
+[node name="morcego" parent="ysort/fantasmas" unique_id=1564166125 instance=ExtResource("f0_morcego")]
+position = Vector2(1350, 560)
+script = ExtResource("9_fantasma")
+voa = true
+
+[node name="cavaleiro" parent="ysort/fantasmas" unique_id=2109898036 instance=ExtResource("f1_cavaleiro")]
+position = Vector2(688, 497)
+script = ExtResource("9_fantasma")
+voa = false
+
+[node name="cavaleiro2" parent="ysort/fantasmas" unique_id=1336008344 instance=ExtResource("f1_cavaleiro")]
+position = Vector2(1237, 497)
+script = ExtResource("9_fantasma")
+voa = false
+
+[node name="crianca" parent="ysort/fantasmas" unique_id=1633669153 instance=ExtResource("f2_crianca")]
+position = Vector2(600, 860)
+script = ExtResource("9_fantasma")
+voa = false
+
+[node name="lagrimas" parent="ysort/fantasmas/crianca" index="1" unique_id=1204665808]
+visible = false
+
+[node name="diabrete" parent="ysort/fantasmas" unique_id=1859016323 instance=ExtResource("f3_diabrete")]
+position = Vector2(958, 654)
+script = ExtResource("9_fantasma")
+voa = true
+
+[node name="geleia" parent="ysort/fantasmas" unique_id=2128658580 instance=ExtResource("f4_geleia")]
+position = Vector2(780, 880)
+script = ExtResource("9_fantasma")
+voa = false
+
+[node name="zumbi" parent="ysort/fantasmas" unique_id=1359661480 instance=ExtResource("f5_zumbi")]
+position = Vector2(1150, 880)
+script = ExtResource("9_fantasma")
+voa = false
+
+[node name="AnimatedSprite2D" parent="ysort/fantasmas/zumbi" index="0" unique_id=1521644950]
+animation = &"andar_frente"
+
+[node name="cao" parent="ysort/fantasmas" unique_id=247500759 instance=ExtResource("f6_cao")]
+position = Vector2(523, 718)
+script = ExtResource("9_fantasma")
+voa = false
+
+[node name="caveira" parent="ysort/fantasmas" unique_id=130740025 instance=ExtResource("f7_caveira")]
+position = Vector2(962, 498)
+script = ExtResource("9_fantasma")
+voa = false
+
+[node name="palhaco" parent="ysort/fantasmas" unique_id=423496139 instance=ExtResource("f8_palhaco")]
+position = Vector2(531, 616)
+script = ExtResource("9_fantasma")
+voa = true
+
+[node name="possuida" parent="ysort/fantasmas" unique_id=1301043847 instance=ExtResource("f9_possuida")]
+position = Vector2(1330, 729)
+script = ExtResource("9_fantasma")
+voa = false
+
+[node name="noite" type="CanvasModulate" parent="." unique_id=1080406632]
+color = Color(0.38, 0.33, 0.55, 1)
+
+[node name="vista" type="ReferenceRect" parent="." unique_id=1803600605]
+offset_left = 209.0
+offset_top = 272.0
+offset_right = 1709.0
+offset_bottom = 1115.75
+mouse_filter = 2
+script = ExtResource("10_vista")
+metadata/_edit_lock_ = true
+
+[node name="camera" type="Camera2D" parent="." node_paths=PackedStringArray("area") unique_id=880030520]
+position = Vector2(959, 694)
+ignore_rotation = false
+script = ExtResource("10_camera")
+area = NodePath("../vista")
+zoom_max = 3.0
+passo_zoom = 0.2
+
+[node name="pos" parent="." unique_id=874860011 instance=ExtResource("11_pos")]
+
+[node name="ui" type="CanvasLayer" parent="." unique_id=765919601]
+layer = 2
+
+[node name="jogar" type="Button" parent="ui" unique_id=2128708242]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -330.0
+offset_top = -153.0
+offset_right = 330.0
+offset_bottom = 77.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.86, 0.84, 0.76, 1)
+theme_override_colors/font_focus_color = Color(0.86, 0.84, 0.76, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.35, 0.3, 1)
+theme_override_colors/font_hover_color = Color(1, 0.62, 0.5, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.35, 0.3, 1)
+theme_override_font_sizes/font_size = 170
+text = "JOGAR"
+flat = true
+
+[node name="halo" type="TextureRect" parent="ui/jogar" unique_id=500230835]
+modulate = Color(1, 0.2, 0.1, 0.4)
+show_behind_parent = true
+material = ExtResource("6_brilho")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -160.0
+offset_right = 220.0
+offset_bottom = 160.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("7_luz")
+expand_mode = 1
+
+[node name="clarao" type="ColorRect" parent="ui" unique_id=205564888]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.85, 0.8, 1)
+
+[node name="selecao_fases" parent="ui" unique_id=1693448869 instance=ExtResource("13_selecao")]
+
+[node name="pausa" parent="." unique_id=751837189 instance=ExtResource("12_pausa")]
+no_hub = true
+
+[editable path="ysort/fantasmas/crianca"]
+[editable path="ysort/fantasmas/zumbi"]

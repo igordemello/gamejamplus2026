@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="ResidentHaunter"
-run/main_scene="uid://bmlvns6jg0bi"
+run/main_scene="res://scene/hub.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
 

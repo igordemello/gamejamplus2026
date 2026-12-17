@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/selecao_fases.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://mooqr3e50uvj" path="res://assets/fases/festa.png" id="12_festa"]
+[ext_resource type="Texture2D" uid="uid://c1yb25t5uge1y" path="res://assets/fases/hospital.png" id="13_hospital"]
+[ext_resource type="Texture2D" uid="uid://dl6adwchuqlcd" path="res://assets/UI/cadeado.png" id="14_cadeado"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_modo"]
+
+[node name="selecao_fases" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="escuro" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.01, 0.06, 0.6)
+
+[node name="titulo" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 120.0
+offset_bottom = 220.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 80
+text = "Escolha a fase"
+horizontal_alignment = 1
+
+[node name="modos" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 245.0
+offset_bottom = 315.0
+grow_horizontal = 2
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="campanha" type="Button" parent="modos"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 43
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("ButtonGroup_modo")
+text = "Campanha"
+
+[node name="endless" type="Button" parent="modos"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 43
+toggle_mode = true
+button_group = SubResource("ButtonGroup_modo")
+text = "Endless"
+
+[node name="explicacao" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 860.0
+offset_bottom = 930.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 30
+text = "Explicação do modo"
+horizontal_alignment = 1
+
+[node name="lista" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -700.0
+offset_top = -190.0
+offset_right = 700.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 60
+alignment = 1
+
+[node name="fase_festa" type="Button" parent="lista"]
+custom_minimum_size = Vector2(620, 490)
+layout_mode = 2
+theme_override_font_sizes/font_size = 43
+text = "Festa de Halloween"
+icon = ExtResource("12_festa")
+icon_alignment = 1
+vertical_icon_alignment = 0
+metadata/cena = "res://scene/fases/casa/casa.tscn"
+
+[node name="fase_hospital" type="Button" parent="lista"]
+custom_minimum_size = Vector2(620, 490)
+layout_mode = 2
+theme_override_font_sizes/font_size = 43
+text = "Hospital Assombrado"
+icon = ExtResource("13_hospital")
+icon_alignment = 1
+vertical_icon_alignment = 0
+metadata/cena = "res://scene/fases/hospital/hospital.tscn"
+
+[node name="trava" type="Control" parent="lista/fase_hospital"]
+visible = false
+anchors_preset = 0
+offset_left = 22.0
+offset_top = 8.0
+offset_right = 598.0
+offset_bottom = 368.0
+mouse_filter = 2
+
+[node name="escuro" type="ColorRect" parent="lista/fase_hospital/trava"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="cadeado" type="TextureRect" parent="lista/fase_hospital/trava"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 41.000008
+offset_top = -10.0
+offset_right = 169.0
+offset_bottom = 118.0
+scale = Vector2(3.86, 3.86)
+mouse_filter = 2
+texture = ExtResource("14_cadeado")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="texto" type="Label" parent="lista/fase_hospital/trava"]
+layout_mode = 0
+offset_top = 19.0
+offset_right = 576.0
+offset_bottom = 97.0
+theme_override_colors/font_color = Color(0.86, 0.84, 0.76, 1)
+theme_override_font_sizes/font_size = 30
+text = "Vença a Festa de Halloween
+pra liberar"
+horizontal_alignment = 1
+
+[node name="voltar" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -870.0
+offset_top = -1013.0
+offset_right = -630.0
+offset_bottom = -933.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 43
+text = "Voltar"
