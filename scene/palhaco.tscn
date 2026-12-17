@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dtu3rtcl8iegv" path="res://scripts/acao.gd" id="2_acao"]
 [ext_resource type="Texture2D" uid="uid://tgih8d8habk3" path="res://assets/palhaço/palhaço.png" id="3_parado"]
 [ext_resource type="Texture2D" uid="uid://bsxgttly3od4p" path="res://assets/palhaço/palhaço-Sheet-export.png" id="4_balao"]
+[ext_resource type="Texture2D" uid="uid://b7odo06frhmt6" path="res://assets/palhaço.png" id="5_41elj"]
 
 [sub_resource type="Resource" id="Resource_musica"]
 script = ExtResource("2_acao")
@@ -87,7 +88,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("3_parado")
+"texture": ExtResource("5_41elj")
 }],
 "loop": 1,
 "name": &"parado",
@@ -108,8 +109,8 @@ passeia = true
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=766860548]
 texture_filter = 1
-position = Vector2(0, -52)
-scale = Vector2(1.5, 1.5)
+position = Vector2(0, -50.999996)
+scale = Vector2(1.21, 1.21)
 sprite_frames = SubResource("SpriteFrames_palhaco")
 animation = &"parado"
 autoplay = "parado"
