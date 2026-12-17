@@ -37,7 +37,7 @@ func _initialize() -> void:
 	var npcs = get_nodes_in_group("npc").filter(func(n): return not n.marcado)
 
 	# ---------- carta
-	checar(card.custo == 12 and card.restantes == 1 and card.tier == 3 and card.tipo == 1, "carta: custo 12, um uso, tier 3, poltergeist")
+	checar(card.custo == 2 and card.paga_morte and card.mortes_para_liberar == 2 and card.restantes == 1 and card.tier == 3 and card.tipo == 1, "carta: 2 moedas de morte, libera com 2 mortes, um uso, tier 3, poltergeist")
 	checar(card.requisito().contains("50 de sanidade"), "requisito na carta: " + card.requisito())
 
 	# ---------- só nasce em cima de quem tem sanidade baixa (marcado também: a marca passa pra outro)
@@ -57,7 +57,7 @@ func _initialize() -> void:
 	checar(not vitima.branco.visible, "largou a carta: volta ao normal")
 
 	# solta com o mouse em cima dela (no headless o mouse fica parado: ela vai até ele)
-	gm.sustos = 20
+	gm.moedas_morte = 5
 	var antes = house.npcs_no_comeco
 	var mortes_antes = gm.mortes
 	var mouse = house.get_global_mouse_position()
@@ -67,7 +67,7 @@ func _initialize() -> void:
 	vitima.global_position += mouse - centro_desenho(vitima)
 	checar(area.pode_soltar(card), "com o mouse em cima dela, pode soltar")
 	area._drop_data(Vector2.ZERO, card)
-	checar(gm.sustos == 8 and card.restantes == 0, "cobrou 12 e acabou o único uso")
+	checar(gm.moedas_morte == 3 and card.restantes == 0, "cobrou 2 moedas de morte e acabou o único uso")
 	var achou = await ate(func(): return not get_nodes_in_group("fantasma").is_empty(), 200)
 	var possuida = get_nodes_in_group("fantasma")[0] if achou else null
 	checar(possuida != null and possuida.global_position.distance_to(mouse) < 80.0, "a possuída sai do pentagrama em cima dela")

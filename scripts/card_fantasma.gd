@@ -1,5 +1,7 @@
 extends Button
 
+const MOEDA_MORTE = preload("res://assets/UI/moeda_morte.png")
+
 @export var cena: PackedScene
 @export var icone: Texture2D
 # letra das habilidades com 3 ações (com 1 ou 2 vale a do modelo_habilidade da cena)
@@ -21,6 +23,8 @@ var mortes_para_liberar: int = 0
 var estava_travada: bool = false
 var tipo: int = 0
 var tier: int = 1
+# os de tier 3 custam moedas de morte; os outros, de susto
+var paga_morte: bool = false
 # o desenho do fantasma, pros pontos fixos mostrarem onde ele vai ficar
 var silhueta: Texture2D
 var silhueta_escala: Vector2
@@ -44,7 +48,7 @@ var podia = null
 var quadros: Array[Texture2D] = []
 var duracoes: Array[float] = []
 var tempo_animacao: float = 0.0
-# o ícone do susto do lado do custo: onde ele fica parado, a escala do editor e o pulo de quando o mouse chega (1 a 0)
+# a moeda do lado do custo: onde ela fica parada, a escala do editor e o pulo de quando o mouse chega (1 a 0)
 var icone_base: Vector2
 var icone_escala: Vector2
 var pulo_icone: float = 0.0
@@ -64,6 +68,9 @@ func _ready() -> void:
 	mortes_para_liberar = fantasma.mortes_para_liberar
 	tipo = fantasma.tipo
 	tier = fantasma.tier
+	paga_morte = tier >= 3
+	if paga_morte:
+		$icone_custo.texture = MOEDA_MORTE
 	# o fundo da raridade: um nó por tier, cada um com o seu shader
 	for i in range(1, 4):
 		get_node("fundo_tier%d" % i).visible = i == tier
@@ -87,7 +94,7 @@ func _ready() -> void:
 	$etiqueta.mostrar(tipo)
 	# nome de duas linhas: a arte desce pra não bater nele
 	$arte.offset_top = maxf($arte.offset_top, $nome.position.y + $nome.get_minimum_size().y)
-	# o ícone do susto fica onde está no editor, que é do lado do "0" da cena; o número é alinhado
+	# a moeda fica onde está no editor, que é do lado do "0" da cena; o número é alinhado
 	# à direita, então com 2 dígitos ele anda pra esquerda o tanto que o número cresceu
 	var largura_zero = $custo.get_minimum_size().x
 	$custo.text = str(custo)
@@ -232,7 +239,7 @@ func _process(_delta: float) -> void:
 			linha.get_node("resumo").modulate.a = 1.0
 			linha.get_node("medo").modulate.a = 1.0
 	var trancada = travada()
-	disabled = trancada or GameManager.sustos < custo or restantes <= 0
+	disabled = trancada or saldo() < custo or restantes <= 0
 	# sem sustos ou sem usos a carta escurece (a travada já tem o escuro por cima);
 	# transparente não, senão aparecem as outras cartas do leque por trás
 	modulate = Color(0.45, 0.45, 0.45) if disabled and not trancada else Color.WHITE
@@ -251,7 +258,7 @@ func _process(_delta: float) -> void:
 		piscar()
 	podia = not disabled
 
-# o ícone do susto com o mouse em cima: flutua devagar, balança e estica de leve; sem dinheiro,
+# a moeda com o mouse em cima: flutua devagar, balança e estica de leve; sem dinheiro,
 # treme um pouquinho; ao chegar o mouse, dá um pulinho. tudo a partir da posição e da escala do editor
 func animar_icone(dt: float, em_cima: bool) -> void:
 	var icone_custo: Control = $icone_custo
@@ -307,8 +314,16 @@ func liberou() -> void:
 		pisca.tween_property($brilho, "modulate:a", 0.0, 0.35)
 	pisca.tween_callback($brilho.hide)
 
+func saldo() -> int:
+	return GameManager.moedas_morte if paga_morte else GameManager.sustos
+
 func comprou() -> void:
-	GameManager.sustos -= custo
+	if paga_morte:
+		GameManager.moedas_morte -= custo
+	else:
+		GameManager.sustos -= custo
+	# as moedas saem do saldo e voam até onde a carta caiu
+	GameManager.house.ui.gastar_moedas(paga_morte, custo, get_viewport().get_mouse_position())
 	restantes -= 1
 	atualizar_restantes()
 	# volta pra mão com um tranco e pisca
@@ -322,6 +337,9 @@ func atualizar_restantes() -> void:
 func _get_drag_data(_at_position: Vector2) -> Variant:
 	if disabled:
 		chacoalhar()
+		# faltou moeda: o saldo dela treme junto
+		if not travada() and restantes > 0:
+			GameManager.house.ui.sem_moedas(paga_morte)
 		return null
 
 	# tamanho fixo, senão ícone recortado de sprite grande vem enorme;

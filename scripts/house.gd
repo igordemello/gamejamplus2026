@@ -224,6 +224,14 @@ func registrar_morte(npc) -> void:
 
 # olha o contador todo quadro: mudar GameManager.mortes no Remote do editor já chama o inimigo
 func chamar_inimigos() -> void:
+	# GameManager.sem_inimigos (pelo Remote, pra testar): quem já chegou some e ninguém mais vem
+	if GameManager.sem_inimigos:
+		for inimigo in get_tree().get_nodes_in_group("inimigo"):
+			if inimigo.is_in_group("npc"):
+				inimigo.remove_from_group("npc")
+				npcs_no_comeco -= 1
+				inimigo.queue_free()
+		return
 	for mortes in inimigos:
 		if GameManager.mortes >= mortes and not chamados.has(mortes) and not amanheceu:
 			chamar_inimigo(mortes)

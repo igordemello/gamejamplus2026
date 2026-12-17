@@ -90,7 +90,7 @@ resumo = "Cutuca quem está perto e ele sai correndo"
 propriedade_medo = &"medo_cutucada"
 recarga = 8.0
 metodo = &"cutucada"
-preco = 2
+preco = 1
 
 [node name="Diabrete" type="Node2D"]
 script = ExtResource("1_script")

@@ -215,7 +215,7 @@ resumo = "Troca de corpo por 20 s; o corpo caído assusta"
 propriedade_medo = &"medo_corpo"
 recarga = 180.0
 metodo = &"manipular"
-preco = 4
+preco = 1
 
 [sub_resource type="Resource" id="Resource_cantar"]
 script = ExtResource("2_acao")
@@ -227,12 +227,13 @@ propriedade_medo = &"medo_cantar"
 recarga = 40.0
 metodo = &"cantar"
 em_grupo = true
-preco = 3
+preco = 1
 
 [node name="Pessoa Possuída" type="Node2D"]
 script = ExtResource("1_script")
-custo = 12
+custo = 2
 tier = 3
+mortes_para_liberar = 2
 tipo = 1
 usos = 1
 sanidade_possuir = 50.0

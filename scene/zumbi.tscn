@@ -26,7 +26,7 @@ metodo = &"bafo_do_medo"
 resumo = "Bafo em volta dele que assusta e paralisa"
 propriedade_medo = &"medo_bafo"
 em_grupo = true
-preco = 3
+preco = 1
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_icone_arranhao"]
 atlas = ExtResource("direita_atacando")

@@ -1,7 +1,8 @@
 extends Control
 
 const CADEADO = preload("res://assets/UI/cadeado2.png")
-const ICONE_SUSTO = preload("res://assets/UI/icon_susto.png")
+# as habilidades trancadas se pagam com moedas de morte
+const MOEDA_MORTE = preload("res://assets/UI/moeda_morte.png")
 const PAPEL = Color(0.86, 0.84, 0.76)
 const VERMELHO = Color(0.9, 0.25, 0.2)
 
@@ -112,8 +113,9 @@ func _input(event: InputEvent) -> void:
 			usar(acao)
 		else:
 			segurando = acao
-			if GameManager.sustos < acao.preco:
+			if GameManager.moedas_morte < acao.preco:
 				tocar("hover_ui", 0.5)
+				GameManager.house.ui.sem_moedas(true)
 		return
 	# fora dos ícones fecha. no mundo, o clique só fecha (não abre a ficha de quem estiver embaixo),
 	# a não ser que seja em outro fantasma: aí a area_jogo já abre o menu dele
@@ -182,11 +184,11 @@ func _process(delta: float) -> void:
 		if acao.em_grupo:
 			descricao.text += "\nMais gente, mais medo!"
 		if not fantasma.liberada(acao):
-			var falta = acao.preco - GameManager.sustos
+			var falta = acao.preco - GameManager.moedas_morte
 			if falta <= 0:
 				descricao.text += "\nSegure o clique pra liberar!"
 			else:
-				descricao.text += "\nFalta%s %d susto%s" % ["m" if falta > 1 else "", falta, "s" if falta > 1 else ""]
+				descricao.text += "\nFalta%s %d moeda%s de morte" % ["m" if falta > 1 else "", falta, "s" if falta > 1 else ""]
 		# com ação trancada em cima dos ícones, o preço precisa de espaço
 		var folga = 48 if sentido < 0 and fantasma.acoes.any(func(a): return not fantasma.liberada(a)) else 0
 		var borda = (distancia_icones + raio_icone + 14 + folga) * sentido
@@ -200,10 +202,10 @@ func _process(delta: float) -> void:
 			clampf(position.y + onde.y, 8.0, tela.y - 8.0 - tamanho.y)) - position
 	queue_redraw()
 
-# segurando o clique numa ação trancada: com sustos, enche de baixo pra cima e libera; sem, treme e não deixa
+# segurando o clique numa ação trancada: com moedas de morte, enche de baixo pra cima e libera; sem, treme e não deixa
 func segurar_trancada(i: int, real: float) -> void:
 	var acao = fantasma.acoes[i]
-	if GameManager.sustos < acao.preco:
+	if GameManager.moedas_morte < acao.preco:
 		carga[i] = 0.0
 		# a tremida repete enquanto segurar (o "não" toca no clique)
 		if tremor[i] <= 0.0:
@@ -301,11 +303,11 @@ func _draw() -> void:
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 # cadeado no ícone e o preço em cima. segurando, enche de baixo pra cima, treme, o cadeado chacoalha
-# e o preço cresce; sem sustos, o preço fica vermelho e tudo balança de um lado pro outro
+# e o preço cresce; sem moedas de morte, o preço fica vermelho e tudo balança de um lado pro outro
 func desenhar_trancada(i: int, c: Vector2, r: float, fonte: Font) -> void:
 	var acao = fantasma.acoes[i]
 	var k = carga[i]
-	var pode = GameManager.sustos >= acao.preco
+	var pode = GameManager.moedas_morte >= acao.preco
 	c += Vector2(randf_range(-1, 1), randf_range(-1, 1)) * k * 4.0 + Vector2(sin(tempo * 60.0) * tremor[i] * 7.0, 0.0)
 	r *= 1.0 + 0.15 * k
 
@@ -330,12 +332,13 @@ func desenhar_trancada(i: int, c: Vector2, r: float, fonte: Font) -> void:
 
 	var texto = str(acao.preco)
 	var largura = fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho_fonte).x
-	var icone = 28.0
+	# a moeda tem 64 px: em 32 fica em pixel inteiro
+	var icone = 32.0
 	var escala = 1.0 + 0.7 * k + 0.25 * tremor[i]
 	var onde = c + Vector2(0, -r - 8 - 14 * escala) + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * k * 2.5
 	draw_set_transform(onde, sin(tempo * 30.0) * 0.1 * k, Vector2.ONE * escala)
 	var x = -(largura + 4 + icone) / 2
 	draw_rect(Rect2(x - 6, -icone / 2 - 4, largura + icone + 16, icone + 6), Color(0.05, 0.04, 0.06, 0.85))
 	draw_string(fonte, Vector2(x, 9), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho_fonte, PAPEL.lerp(Color.WHITE, k) if pode else VERMELHO)
-	draw_texture_rect(ICONE_SUSTO, Rect2(x + largura + 4, -icone / 2 - 2, icone, icone), false, Color.WHITE if pode else Color(1, 0.55, 0.5))
+	draw_texture_rect(MOEDA_MORTE, Rect2(x + largura + 4, -icone / 2 - 2, icone, icone), false, Color.WHITE if pode else Color(1, 0.55, 0.5))
 	draw_set_transform_matrix(Transform2D.IDENTITY)

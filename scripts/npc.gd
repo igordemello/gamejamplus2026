@@ -558,9 +558,10 @@ func subir_nivel() -> void:
 	barra_susto = 0.0
 	nivel_medo += 1
 	GameManager.sustos += 1
+	GameManager.total_sustos += 1
 	house.pontuar("susto")
-	# o +1 sai da cabeça e voa até o contador
-	house.ui.voar_susto(get_global_transform_with_canvas() * Vector2(0, -144))
+	# a moeda de susto pula da cabeça e voa até o saldo
+	house.ui.ganhar_moedas(get_global_transform_with_canvas() * Vector2(0, -144), 1)
 	mostrar_exclamacao("!!")
 	var foge = nivel_medo >= 5
 	if not foge:
@@ -977,11 +978,12 @@ func bater_no_chao(lado: float) -> void:
 	var poeira = Fantasma.FUMACA.instantiate()
 	poeira.position = get_parent().to_local(global_position + Vector2(lado * 40.0, -19.0))
 	get_parent().add_child(poeira)
-	# a recompensa sai do corpo caído
+	# a recompensa sai do corpo caído: a moeda de morte e as de susto
 	GameManager.sustos += 1 + bonus_infarto
+	GameManager.moedas_morte += 1
 	GameManager.mortes += 1
 	house.registrar_morte(self)
-	house.ui.voar_susto(get_global_transform_with_canvas() * Vector2(lado * 40.0, -44.0), 1 + bonus_infarto)
+	house.ui.ganhar_moedas(get_global_transform_with_canvas() * Vector2(lado * 40.0, -44.0), 1 + bonus_infarto, 1)
 
 # a alma sai do corpo: o mesmo desenho em branco, meio transparente, subindo e balançando
 func soltar_alma() -> void:

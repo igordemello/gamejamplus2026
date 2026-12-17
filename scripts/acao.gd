@@ -15,7 +15,7 @@ class_name Acao
 @export var mira: bool = false
 # susto em área: quanto mais gente pegar, mais forte fica (Fantasma.medo_em_grupo)
 @export var em_grupo: bool = false
-# 0 = vem liberada; com preço, começa trancada e libera segurando no menu de ações (em sustos)
+# 0 = vem liberada; com preço, começa trancada e libera segurando no menu de ações (em moedas de morte)
 @export var preco: int = 0
 
 # o medo da ação lido do fantasma: "18", "x1.5" (multiplicador) ou "-" se não tiver

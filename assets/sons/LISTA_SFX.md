@@ -77,7 +77,7 @@ Segurar uma habilidade trancada no menu de ações enche o círculo e compra (`s
 
 - [ ] Liberou: cadeado abrindo e caindo, "clack" metálico (`desbloquear habilidade.mp3`). Hoje fica mudo: o `desbloquear carta.mp3` soava como porta e saiu
 - [ ] Enchendo: carga subindo, que dê pra tocar em degraus ou em loop com o tom subindo (`habilidade enchendo.mp3`). Hoje são 5 tiques do `hover generico de ui.mp3`, cada um mais agudo
-- [ ] Sem sustos pra comprar: "não" grave, moeda faltando (`sem sustos.mp3`). Hoje é o `hover generico de ui.mp3` bem grave
+- [ ] Sem moedas de morte pra comprar: "não" grave, moeda faltando (`sem moedas.mp3`). Hoje é o `hover generico de ui.mp3` bem grave
 
 ## NPCs
 
@@ -132,6 +132,7 @@ Hoje são gerados no código (`gerar_som`, placeholder) ou emprestados. Com o ar
 
 ## Outros que estão emprestados
 
+- [ ] Moedas (`scripts/ui_main.gd`): tilintar de moeda chegando no saldo (`moeda.mp3`; toca muito: curto e baixo, o código sobe o tom quando chegam várias seguidas e toca mais grave na de morte) e o de gastar, moedas saindo da bolsa (`moeda gastar.mp3`). Hoje os dois são gerados no código, placeholder
 - [ ] Hub, botão Jogar: estouro grave do pentagrama, um "BWOOM" com ar (`hub jogar.mp3`). Hoje é o VUUSH da invocação. E os fantasmas aparecendo em volta, uma risadinha ou sussurro (`hub fantasmas.mp3`), hoje o BUU da invocação
 - [ ] Ímã: corrente puxando, corrente travando e corrente arrebentando (hoje usa VUUSH, BUU, a espada, o POW da caveira e a quebra do diabrete)
 - [ ] Interruptor: estalo de interruptor e zumbido elétrico de lâmpada (hoje são gerados no código, placeholder)

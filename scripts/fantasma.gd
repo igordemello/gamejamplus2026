@@ -187,9 +187,11 @@ func liberada(acao: Acao) -> bool:
 static func chave_de(cena: String, acao: Acao) -> String:
 	return cena + ":" + acao.metodo
 
-# o menu de ações chama quando a ação encheu (já conferiu os sustos)
+# o menu de ações chama quando a ação encheu (já conferiu as moedas de morte)
 func comprar(acao: Acao) -> void:
-	GameManager.sustos -= acao.preco
+	GameManager.moedas_morte -= acao.preco
+	# as moedas saem do saldo e voam até ele
+	GameManager.house.ui.gastar_moedas(true, acao.preco, luz.get_global_transform_with_canvas().origin)
 	GameManager.house.liberadas[chave_de(scene_file_path, acao)] = true
 	pulinho()
 	onomatopeia("LIBERADO!", Color(0.86, 0.84, 0.76))

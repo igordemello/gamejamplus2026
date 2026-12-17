@@ -31,7 +31,7 @@ recarga = 7.0
 metodo = &"berrar"
 mira = true
 em_grupo = true
-preco = 2
+preco = 1
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_crianca0"]
 atlas = ExtResource("3_crianca")

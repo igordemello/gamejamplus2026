@@ -23,6 +23,7 @@ extends Node2D
 @onready var jogar: Button = $ui/jogar
 @onready var halo: TextureRect = $ui/jogar/halo
 @onready var clarao: ColorRect = $ui/clarao
+@onready var logo: TextureRect = $ui/logo
 @onready var selecao: Control = $ui/selecao_fases
 @onready var pos: ColorRect = $pos/tela
 
@@ -64,6 +65,7 @@ func _ready() -> void:
 	$pausa.abrir_fases.connect(selecao.abrir)
 	jogar.pressed.connect(sair_do_pentagrama)
 	jogar.mouse_entered.connect(GameManager.som.tocar_ui.bind("hover_ui"))
+	sortear_meio()
 	na_intro = GameManager.intro_hub
 	if na_intro:
 		# até o fim da saída quem mexe na câmera é o hub
@@ -74,15 +76,30 @@ func _ready() -> void:
 		for fantasma in fantasmas():
 			fantasma.esconder()
 		jogar.grab_focus()
+		# a logo do estúdio aparece devagar no canto
+		var alfa_logo = logo.modulate.a
+		logo.modulate.a = 0.0
+		create_tween().tween_property(logo, "modulate:a", alfa_logo, 1.5).set_delay(0.6)
 	else:
 		jogar.hide()
 		sombra.hide()
+		logo.hide()
 	if GameManager.abrir_selecao_fases:
 		GameManager.abrir_selecao_fases = false
 		selecao.abrir()
 
 func fantasmas() -> Array:
 	return $ysort/fantasmas.get_children()
+
+# o fantasma do meio do pentagrama é sorteado (fora os de pode_ir_pro_meio desligado):
+# ele troca de lugar com o que está no meio na cena
+func sortear_meio() -> void:
+	var meio = pentagrama.global_position
+	var do_meio = fantasmas().reduce(func(a, b): return a if a.meio().distance_to(meio) < b.meio().distance_to(meio) else b)
+	var sorteado = fantasmas().filter(func(f): return f.pode_ir_pro_meio).pick_random()
+	var troca = sorteado.meio() - do_meio.meio()
+	do_meio.position += troca
+	sorteado.position -= troca
 
 func _process(delta: float) -> void:
 	tempo += delta
@@ -156,6 +173,8 @@ func sair_do_pentagrama() -> void:
 	some.tween_callback(sombra.hide)
 
 	clarao.modulate.a = 0.6
+	# some embaixo do clarão
+	logo.hide()
 	create_tween().tween_property(clarao, "modulate:a", 0.0, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	pos.chutar(6.0)
 	tremida = 16.0

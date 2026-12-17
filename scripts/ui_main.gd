@@ -2,11 +2,36 @@ extends CanvasLayer
 
 # objetivo em andamento (tom de papel), feito (branco) e falhou (apagado)
 const COR_LINHA = [Color(0.86, 0.84, 0.76), Color.WHITE, Color(0.5, 0.5, 0.5)]
+const MOEDA = preload("res://scripts/moeda_voando.gd")
+const SOM = preload("res://scripts/interruptor.gd")
+# rastro e faíscas de cada moeda
+const COR_MOEDA_SUSTO = Color(0.75, 0.95, 1.0)
+const COR_MOEDA_MORTE = Color(1.0, 0.75, 0.25)
 
-@onready var lbl_sustos: Label = $contadores/sustos/lbl_sustos
-@onready var lbl_mortes: Label = $contadores/mortes/lbl_mortes
-# o "+1" voa até esse ícone
-@onready var icone_sustos: Control = $contadores/sustos/icone
+# o saldo de uma moeda no canto: o número só sobe quando a moeda voando chega no ícone
+class Saldo:
+	var morte: bool
+	var valor: Label
+	var icone: TextureRect
+	var mostrado: int = 0
+	var voando: int = 0
+	var tween: Tween
+	# tranco do ícone quando ganha ou gasta, tremida do "não tem" e o vermelho de quando gasta ou falta (1 a 0)
+	var soco: float = 0.0
+	var tremida: float = 0.0
+	var vermelho: float = 0.0
+	func _init(m: bool, linha: Control) -> void:
+		morte = m
+		valor = linha.get_node("valor")
+		icone = linha.get_node("icone")
+	func atual() -> int:
+		return GameManager.moedas_morte if morte else GameManager.sustos
+
+# linha de cima (grande): as moedas. embaixo, do mesmo tamanho do relógio: as estatísticas (sustos e mortes)
+@onready var saldo_morte := Saldo.new(true, $contadores/moedas/morte)
+@onready var saldo_susto := Saldo.new(false, $contadores/moedas/susto)
+@onready var lbl_sustos: Label = $contadores/estatisticas/sustos/valor
+@onready var lbl_mortes: Label = $contadores/estatisticas/mortes/valor
 @onready var painel_objetivos: PanelContainer = $objetivos
 @onready var recorte_objetivos: Control = $objetivos/margem/coluna/recorte
 @onready var objetivos: VBoxContainer = $objetivos/margem/coluna/recorte/corpo
@@ -35,16 +60,19 @@ var retratos: Dictionary = {}
 @onready var linha_relogio: HBoxContainer = $contadores/relogio
 # o poder do jogador (ímã), embaixo do relógio
 @onready var poder: Control = $poder
-# copiados a cada uso: o "+1" que voa até o contador, o letreiro e o retrato do marcado
-@onready var modelo_mais_um: Label = $modelo_mais_um
+# copiados a cada uso: o letreiro e o retrato do marcado
 @onready var modelo_letreiro: Label = $modelo_letreiro
 @onready var modelo_retrato: TextureRect = $objetivos/margem/coluna/recorte/corpo/retratos/modelo_retrato
 var sustos_antes: int = 0
 var mortes_antes: int = 0
 var tween_sustos: Tween
 var tween_mortes: Tween
-# sustos que ainda estão voando até o contador (só contam quando chegam)
-var voando: int = 0
+# o tilintar sobe de tom com moedas chegando em sequência
+var combo_moedas: int = 0
+var ultima_moeda: int = 0
+var som_ganhar: AudioStreamWAV
+var som_gastar: AudioStreamWAV
+var tempo_real: float = 0.0
 # tela escura em volta de alguém (infarto)
 @onready var foco: ColorRect = $foco
 var foco_alvo: Node2D
@@ -59,22 +87,29 @@ func _ready() -> void:
 	botao_objetivos.draw.connect(func(): desenhar_seta(botao_objetivos, abertura_objetivos))
 	restante_objetivos = tempo_objetivos
 	mostrar_objetivos(1.0)
-	for modelo in [modelo_mais_um, modelo_letreiro, modelo_retrato, foco]:
+	for modelo in [modelo_letreiro, modelo_retrato, foco]:
 		modelo.hide()
-	sustos_antes = GameManager.sustos
+	for s in [saldo_susto, saldo_morte]:
+		s.mostrado = s.atual()
+	sustos_antes = GameManager.total_sustos
 	mortes_antes = GameManager.mortes
+	# tilintar de moeda (duas notas subindo) e o de gastar (descendo); sem arquivo ainda, ver LISTA_SFX.md
+	som_ganhar = SOM.gerar_som(0.32, func(t): return 0.35 * signf(sin(t * TAU * (988.0 if t < 0.07 else 1319.0))) * exp(-maxf(t - 0.07, 0.0) * 14.0))
+	som_gastar = SOM.gerar_som(0.26, func(t): return 0.3 * signf(sin(t * TAU * (1319.0 if t < 0.06 else 784.0))) * exp(-t * 12.0))
 	var h = get_parent()
-	$contadores/mortes.tooltip_text = "Mortes\nCom %d chega o policial, com %d o padre e com %d o cientista." % [h.mortes_para("policial"), h.mortes_para("padre"), h.mortes_para("cientista")]
+	$contadores/estatisticas/mortes.tooltip_text = "Mortes\nCom %d chega o policial, com %d o padre e com %d o cientista." % [h.mortes_para("policial"), h.mortes_para("padre"), h.mortes_para("cientista")]
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	var mostrados = GameManager.sustos - voando
-	if mostrados != sustos_antes:
-		# cresce quando ganha, encolhe quando gasta
-		tween_sustos = pular(lbl_sustos, tween_sustos, 1.4 if mostrados > sustos_antes else 0.8)
-		sustos_antes = mostrados
-	lbl_sustos.text = str(mostrados)
+	var real = minf(delta / maxf(Engine.time_scale, 0.01), 0.05)
+	tempo_real += real
+	animar_saldo(saldo_morte, real, 0.0)
+	animar_saldo(saldo_susto, real, 2.5)
+	if GameManager.total_sustos != sustos_antes:
+		tween_sustos = pular(lbl_sustos, tween_sustos, 1.3)
+		sustos_antes = GameManager.total_sustos
+	lbl_sustos.text = str(GameManager.total_sustos)
 	if GameManager.mortes != mortes_antes:
 		tween_mortes = pular(lbl_mortes, tween_mortes, 1.6)
 		mortes_antes = GameManager.mortes
@@ -213,30 +248,92 @@ func pular(lbl: Label, tween: Tween, tamanho: float) -> Tween:
 	tween.tween_property(lbl, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	return tween
 
-# "+1" que pula da cabeça do npc (posição de tela) e voa em curva até o contador
-func voar_susto(de: Vector2, quantos: int = 1) -> void:
-	voando += quantos
-	var texto: Label = modelo_mais_um.duplicate()
-	texto.text = "+%d" % quantos
-	texto.show()
-	texto.position = de - Vector2(20, 20)
-	texto.pivot_offset = Vector2(20, 20)
-	add_child(texto)
-	var destino = icone_sustos.global_position + icone_sustos.size / 2.0 - Vector2(20, 20)
-	# em tempo real, pra não ficar parado no hitstop
-	var tween = texto.create_tween().set_ignore_time_scale()
-	texto.scale = Vector2(0.3, 0.3)
-	tween.tween_property(texto, "scale", Vector2(1.2, 1.2), 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.parallel().tween_property(texto, "position:y", texto.position.y - 50.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	# x e y com curvas diferentes fazem o arco
-	tween.tween_property(texto, "position:x", destino.x, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.parallel().tween_property(texto, "position:y", destino.y, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-	tween.parallel().tween_property(texto, "scale", Vector2(0.6, 0.6), 0.5)
-	tween.tween_callback(chegou.bind(texto, quantos))
+# o número do saldo segue o GameManager (menos as moedas ainda voando): ganhou, ele e a moeda pulam e brilham;
+# gastou, encolhem e piscam vermelho. a moeda parada dá uma girada de vez em quando (fase, pra não girarem juntas)
+func animar_saldo(s: Saldo, real: float, fase: float) -> void:
+	var atual = s.atual() - s.voando
+	if atual != s.mostrado:
+		var ganhou = atual > s.mostrado
+		s.tween = pular(s.valor, s.tween, 1.45 if ganhou else 0.7)
+		s.soco = 1.0
+		if not ganhou:
+			s.vermelho = 1.0
+		s.mostrado = atual
+	s.valor.text = str(atual)
+	s.soco = maxf(s.soco - real * 2.5, 0.0)
+	s.tremida = maxf(s.tremida - real * 2.5, 0.0)
+	s.vermelho = maxf(s.vermelho - real * 2.0, 0.0)
+	var giro = fmod(tempo_real + fase, 5.0)
+	var largura = absf(cos(giro / 0.5 * PI)) if giro < 0.5 else 1.0
+	var pop = 1.0 + 0.4 * s.soco * cos((1.0 - s.soco) * 14.0)
+	s.icone.pivot_offset = s.icone.size / 2.0
+	s.icone.scale = Vector2(maxf(largura, 0.1) * pop, pop)
+	s.icone.rotation = sin(tempo_real * 50.0) * 0.25 * s.tremida
+	# ganhando, a moeda acende; gastando ou sem, fica vermelha
+	var cor = Color.WHITE * (1.0 + 0.8 * s.soco * (1.0 - s.vermelho))
+	s.icone.modulate = Color(cor.lerp(Color(1.0, 0.3, 0.25), s.vermelho), 1.0)
+	s.valor.rotation = sin(tempo_real * 50.0) * 0.12 * s.tremida
+	s.valor.modulate = Color.WHITE.lerp(Color(1.0, 0.3, 0.25), maxf(s.vermelho, s.tremida))
 
-func chegou(texto: Label, quantos: int) -> void:
-	texto.queue_free()
-	voando -= quantos
+func saldo(morte: bool) -> Saldo:
+	return saldo_morte if morte else saldo_susto
+
+# moedas que pulam de onde (posição de tela, a cabeça do npc) girando e voam uma atrás da outra até o saldo;
+# o número só soma quando cada uma chega. a de morte sai primeiro, maior e mais alta
+func ganhar_moedas(de: Vector2, sustos: int, mortes: int = 0) -> void:
+	var n = 0
+	for morte in [true, false]:
+		for i in (mortes if morte else sustos):
+			var s = saldo(morte)
+			s.voando += 1
+			var moeda = soltar_moeda(morte, de, s.icone.get_global_rect().get_center(), n * 0.09)
+			moeda.alvo = s.icone
+			moeda.pulo = randf_range(110.0, 150.0) if morte else randf_range(70.0, 110.0)
+			moeda.lado = randf_range(-50.0, 50.0) * minf(sustos + mortes - 1, 1)
+			moeda.lado_pulo = 64.0 if morte else 44.0
+			moeda.ao_chegar = chegou_moeda.bind(s)
+			n += 1
+
+func chegou_moeda(s: Saldo) -> void:
+	s.voando -= 1
+	var agora = Time.get_ticks_msec()
+	combo_moedas = mini(combo_moedas + 1, 10) if agora - ultima_moeda < 400 else 0
+	ultima_moeda = agora
+	tocar_moeda(som_ganhar, -14.0, (0.7 if s.morte else 1.0) * (1.0 + 0.06 * combo_moedas))
+
+# pagou: o número já caiu, e as moedas saem pulando do saldo até onde foram gastas (a carta solta, o fantasma)
+func gastar_moedas(morte: bool, quantas: int, ate: Vector2) -> void:
+	var s = saldo(morte)
+	for i in quantas:
+		var moeda = soltar_moeda(morte, s.icone.get_global_rect().get_center(), ate, i * 0.07)
+		moeda.pulo = 40.0
+		moeda.lado = randf_range(-30.0, 30.0)
+		moeda.duracao_voo = 0.4
+		moeda.lado_chegada = 30.0
+	tocar_moeda(som_gastar, -16.0, 0.8 if morte else 1.0)
+
+# tentou pagar sem ter: o saldo treme e fica vermelho
+func sem_moedas(morte: bool) -> void:
+	saldo(morte).tremida = 1.0
+
+func soltar_moeda(morte: bool, de: Vector2, ate: Vector2, atraso: float) -> Node2D:
+	var moeda = MOEDA.new()
+	moeda.textura = saldo(morte).icone.texture
+	moeda.cor = COR_MOEDA_MORTE if morte else COR_MOEDA_SUSTO
+	moeda.de = de
+	moeda.ate = ate
+	moeda.atraso = atraso
+	add_child(moeda)
+	return moeda
+
+func tocar_moeda(som: AudioStream, volume: float, tom: float) -> void:
+	var player = AudioStreamPlayer.new()
+	player.stream = som
+	player.volume_db = volume
+	player.pitch_scale = tom
+	add_child(player)
+	player.play()
+	player.finished.connect(player.queue_free)
 
 # texto grande que bate na tela (posição de tela), fica um pouco e some subindo
 func letreiro(texto: String, de: Vector2) -> void:

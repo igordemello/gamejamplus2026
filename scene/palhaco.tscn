@@ -15,7 +15,7 @@ recarga = 14.0
 metodo = &"musica_de_circo"
 resumo = "Por 8 s, todo susto no cômodo fica 50% mais forte"
 propriedade_medo = &"intensidade_musica"
-preco = 3
+preco = 1
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_icone_balao"]
 atlas = ExtResource("4_balao")
@@ -39,7 +39,7 @@ metodo = &"repartir"
 resumo = "Racha ao meio, assusta o cômodo e engole o mais perto"
 propriedade_medo = &"medo_repartir"
 em_grupo = true
-preco = 4
+preco = 1
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_balao0"]
 atlas = ExtResource("4_balao")
@@ -108,7 +108,7 @@ animations = [{
 
 [node name="Palhaço" type="Node2D" unique_id=425184676]
 script = ExtResource("1_script")
-custo = 11
+custo = 2
 tier = 3
 tipo = 1
 comodo_spawn = "quarto"

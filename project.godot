@@ -13,6 +13,7 @@ config_version=5
 config/name="ResidentHaunter"
 run/main_scene="res://scene/hub.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
+boot_splash/image="uid://b5k05u7p3q7vn"
 config/icon="res://icon.svg"
 
 [autoload]

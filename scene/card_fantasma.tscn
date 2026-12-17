@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://dl6adwchuqlcd" path="res://assets/UI/cadeado.png" id="3_cadeado"]
 [ext_resource type="Texture2D" uid="uid://btm2eagscihy0" path="res://assets/UI/fundo carta teste.png" id="4_teste"]
 [ext_resource type="Shader" uid="uid://bry4wku2hy3eh" path="res://assets/carta_raridade.gdshader" id="5_raridade"]
-[ext_resource type="Texture2D" uid="uid://2le8espmmkpk" path="res://assets/UI/icon_susto.png" id="6_susto"]
+[ext_resource type="Texture2D" uid="uid://cug681bdc7ujy" path="res://assets/UI/moeda_susto.png" id="6_susto"]
 [ext_resource type="Texture2D" uid="uid://cqgvqa1n2u6h8" path="res://assets/UI/cadeado2.png" id="7_cadeado2"]
 [ext_resource type="PackedScene" uid="uid://dbo1xmnvd5e6i" path="res://scene/ui/etiqueta_tipo.tscn" id="8_etiqueta"]
 
@@ -151,11 +151,11 @@ vertical_alignment = 1
 [node name="icone_custo" type="TextureRect" parent="." unique_id=603315019]
 texture_filter = 1
 layout_mode = 0
-offset_left = 312.00003
-offset_top = 42.0
-offset_right = 368.00003
-offset_bottom = 98.0
-scale = Vector2(0.5369661, 0.5369661)
+offset_left = 302.8
+offset_top = 37.4
+offset_right = 358.8
+offset_bottom = 93.4
+scale = Vector2(0.7, 0.7)
 mouse_filter = 2
 texture = ExtResource("6_susto")
 expand_mode = 1

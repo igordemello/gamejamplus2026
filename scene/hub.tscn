@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://scene/pos.tscn" id="11_pos"]
 [ext_resource type="PackedScene" path="res://scene/pausa.tscn" id="12_pausa"]
 [ext_resource type="PackedScene" path="res://scene/ui/selecao_fases.tscn" id="13_selecao"]
+[ext_resource type="Texture2D" uid="uid://dgga41s70frf2" path="res://assets/UI/logo branca sem fundo.png" id="14_logo"]
 [ext_resource type="PackedScene" uid="uid://cbgvi56ugb03g" path="res://scene/morcego.tscn" id="f0_morcego"]
 [ext_resource type="PackedScene" path="res://scene/cavaleiro.tscn" id="f1_cavaleiro"]
 [ext_resource type="PackedScene" uid="uid://smibflxwsbi4" path="res://scene/crianca.tscn" id="f2_crianca"]
@@ -30,6 +31,10 @@
 [sub_resource type="AtlasTexture" id="AtlasTexture_simbolo"]
 atlas = ExtResource("5_penta")
 region = Rect2(704, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_logo"]
+atlas = ExtResource("14_logo")
+region = Rect2(146, 391, 787, 298)
 
 [sub_resource type="Gradient" id="Gradient_brasas"]
 offsets = PackedFloat32Array(0, 0.5, 1)
@@ -216,22 +221,24 @@ modelo = 3
 y_sort_enabled = true
 
 [node name="morcego" parent="ysort/fantasmas" unique_id=1564166125 instance=ExtResource("f0_morcego")]
-position = Vector2(1350, 560)
+position = Vector2(1350, 621)
 script = ExtResource("9_fantasma")
 voa = true
 
 [node name="cavaleiro" parent="ysort/fantasmas" unique_id=2109898036 instance=ExtResource("f1_cavaleiro")]
-position = Vector2(688, 497)
+position = Vector2(684, 497)
 script = ExtResource("9_fantasma")
+pode_ir_pro_meio = false
 voa = false
 
 [node name="cavaleiro2" parent="ysort/fantasmas" unique_id=1336008344 instance=ExtResource("f1_cavaleiro")]
-position = Vector2(1237, 497)
+position = Vector2(1234, 497)
 script = ExtResource("9_fantasma")
+pode_ir_pro_meio = false
 voa = false
 
 [node name="crianca" parent="ysort/fantasmas" unique_id=1633669153 instance=ExtResource("f2_crianca")]
-position = Vector2(600, 860)
+position = Vector2(670, 874)
 script = ExtResource("9_fantasma")
 voa = false
 
@@ -239,41 +246,44 @@ voa = false
 visible = false
 
 [node name="diabrete" parent="ysort/fantasmas" unique_id=1859016323 instance=ExtResource("f3_diabrete")]
-position = Vector2(958, 654)
+position = Vector2(961, 686)
 script = ExtResource("9_fantasma")
 voa = true
 
 [node name="geleia" parent="ysort/fantasmas" unique_id=2128658580 instance=ExtResource("f4_geleia")]
-position = Vector2(780, 880)
+position = Vector2(943, 889)
 script = ExtResource("9_fantasma")
 voa = false
 
 [node name="zumbi" parent="ysort/fantasmas" unique_id=1359661480 instance=ExtResource("f5_zumbi")]
-position = Vector2(1150, 880)
+position = Vector2(1247, 901)
 script = ExtResource("9_fantasma")
+como_gente = true
 voa = false
 
 [node name="AnimatedSprite2D" parent="ysort/fantasmas/zumbi" index="0" unique_id=1521644950]
 animation = &"andar_frente"
 
 [node name="cao" parent="ysort/fantasmas" unique_id=247500759 instance=ExtResource("f6_cao")]
-position = Vector2(523, 718)
+position = Vector2(510, 730)
 script = ExtResource("9_fantasma")
 voa = false
 
 [node name="caveira" parent="ysort/fantasmas" unique_id=130740025 instance=ExtResource("f7_caveira")]
 position = Vector2(962, 498)
 script = ExtResource("9_fantasma")
+pode_ir_pro_meio = false
 voa = false
 
 [node name="palhaco" parent="ysort/fantasmas" unique_id=423496139 instance=ExtResource("f8_palhaco")]
-position = Vector2(531, 616)
+position = Vector2(569, 668)
 script = ExtResource("9_fantasma")
 voa = true
 
 [node name="possuida" parent="ysort/fantasmas" unique_id=1301043847 instance=ExtResource("f9_possuida")]
-position = Vector2(1330, 729)
+position = Vector2(1406, 782)
 script = ExtResource("9_fantasma")
+como_gente = true
 voa = false
 
 [node name="noite" type="CanvasModulate" parent="." unique_id=1080406632]
@@ -339,6 +349,25 @@ grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("7_luz")
 expand_mode = 1
+
+[node name="logo" type="TextureRect" parent="ui" unique_id=1739204816]
+modulate = Color(0.86, 0.84, 0.76, 0.55)
+texture_filter = 4
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -120.0
+offset_right = -40.0
+offset_bottom = -40.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_logo")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="clarao" type="ColorRect" parent="ui" unique_id=205564888]
 modulate = Color(1, 1, 1, 0)

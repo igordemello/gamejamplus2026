@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" uid="uid://2le8espmmkpk" path="res://assets/UI/icon_susto.png" id="73_icone_susto"]
 [ext_resource type="Texture2D" uid="uid://cjnxau6qt84j8" path="res://assets/UI/icon_morte.png" id="74_icone_morte"]
 [ext_resource type="Texture2D" uid="uid://bhxi7bx1e6lpf" path="res://assets/UI/ampulheta.png" id="ampulheta"]
+[ext_resource type="Texture2D" uid="uid://cug681bdc7ujy" path="res://assets/UI/moeda_susto.png" id="moeda_susto"]
+[ext_resource type="Texture2D" uid="uid://cblqpi8spa8ko" path="res://assets/UI/moeda_morte.png" id="moeda_morte"]
 [ext_resource type="PackedScene" path="res://scene/ui/baralho.tscn" id="baralho"]
 [ext_resource type="Shader" uid="uid://b3rrngark6jci" path="res://assets/foco.gdshader" id="foco"]
 [ext_resource type="PackedScene" path="res://scene/ui/lista_fantasmas.tscn" id="lista_fantasmas"]
@@ -54,54 +56,102 @@ offset_right = 300.0
 offset_bottom = 124.0
 theme_override_constants/separation = 6
 
-[node name="sustos" type="HBoxContainer" parent="contadores" unique_id=1693541514]
+[node name="moedas" type="HBoxContainer" parent="contadores" unique_id=1693541514]
 layout_mode = 2
-tooltip_text = "Sustos
-Sua moeda: +1 quando alguém sobe um nível de medo. Compra fantasmas."
-theme_override_constants/separation = 0
+theme_override_constants/separation = 28
 
-[node name="icone" type="TextureRect" parent="contadores/sustos" unique_id=1966020292]
+[node name="morte" type="HBoxContainer" parent="contadores/moedas" unique_id=1966020292]
+layout_mode = 2
+tooltip_text = "Moedas de morte
++1 a cada infarto. Compram os fantasmas de tier 3 e liberam habilidades."
+theme_override_constants/separation = 6
+
+[node name="icone" type="TextureRect" parent="contadores/moedas/morte" unique_id=410184512]
 texture_filter = 1
 custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("moeda_morte")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="valor" type="Label" parent="contadores/moedas/morte" unique_id=1093541001]
+layout_mode = 2
+theme_override_font_sizes/font_size = 60
+text = "0"
+
+[node name="susto" type="HBoxContainer" parent="contadores/moedas" unique_id=1093541002]
+layout_mode = 2
+tooltip_text = "Moedas de susto
++1 quando alguém sobe um nível de medo. Compram fantasmas."
+theme_override_constants/separation = 6
+
+[node name="icone" type="TextureRect" parent="contadores/moedas/susto" unique_id=1093541003]
+texture_filter = 1
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("moeda_susto")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="valor" type="Label" parent="contadores/moedas/susto" unique_id=1093541004]
+layout_mode = 2
+theme_override_font_sizes/font_size = 60
+text = "0"
+
+[node name="estatisticas" type="HBoxContainer" parent="contadores" unique_id=57193233]
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="sustos" type="HBoxContainer" parent="contadores/estatisticas" unique_id=1093541005]
+layout_mode = 2
+tooltip_text = "Sustos
+Quantas vezes alguém subiu um nível de medo nesta partida."
+theme_override_constants/separation = 6
+
+[node name="icone" type="TextureRect" parent="contadores/estatisticas/sustos" unique_id=1093541006]
+texture_filter = 1
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("73_icone_susto")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="lbl_sustos" type="Label" parent="contadores/sustos" unique_id=410184512]
+[node name="valor" type="Label" parent="contadores/estatisticas/sustos" unique_id=1093541007]
 layout_mode = 2
-theme_override_font_sizes/font_size = 60
+theme_override_font_sizes/font_size = 36
 text = "0"
 
-[node name="mortes" type="HBoxContainer" parent="contadores" unique_id=57193233]
+[node name="mortes" type="HBoxContainer" parent="contadores/estatisticas" unique_id=1353899061]
 layout_mode = 2
 tooltip_text = "Mortes"
-theme_override_constants/separation = 0
+theme_override_constants/separation = 6
 
-[node name="icone" type="TextureRect" parent="contadores/mortes" unique_id=1353899061]
+[node name="icone" type="TextureRect" parent="contadores/estatisticas/mortes" unique_id=707831205]
 texture_filter = 1
-custom_minimum_size = Vector2(64, 40)
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("74_icone_morte")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="lbl_mortes" type="Label" parent="contadores/mortes" unique_id=707831205]
+[node name="valor" type="Label" parent="contadores/estatisticas/mortes" unique_id=1093541008]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 36
 text = "0"
 
 [node name="relogio" type="HBoxContainer" parent="contadores" unique_id=1587703677]
 layout_mode = 2
 tooltip_text = "Tempo
 Quando amanhecer, todos vão embora."
-theme_override_constants/separation = 0
+theme_override_constants/separation = 6
 
 [node name="ampulheta" type="TextureRect" parent="contadores/relogio" unique_id=2057107776]
 texture_filter = 1
-custom_minimum_size = Vector2(64, 40)
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("ampulheta")
@@ -272,11 +322,6 @@ offset_right = 108.0
 offset_bottom = 260.0
 script = ExtResource("poder_atrair")
 icone = ExtResource("magnet")
-
-[node name="modelo_mais_um" type="Label" parent="." unique_id=2125056056]
-visible = false
-theme_override_font_sizes/font_size = 34
-text = "+1"
 
 [node name="modelo_letreiro" type="Label" parent="." unique_id=1489966346]
 visible = false

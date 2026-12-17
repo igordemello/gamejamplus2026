@@ -3,9 +3,15 @@ extends Node
 var wander_radius: float = 200.0
 
 const SUSTOS_INICIAIS = 5
+# as duas moedas: a de susto (+1 a cada nível de medo) compra fantasmas; a de morte (+1 a cada infarto)
+# compra os de tier 3 e libera habilidades
 var sustos: int = SUSTOS_INICIAIS
-# quantos npcs infartaram nesta partida
+var moedas_morte: int = 0
+# estatísticas da partida: quantas vezes alguém subiu de nível e quantos infartaram (os inimigos chegam por elas)
+var total_sustos: int = 0
 var mortes: int = 0
+# pra testar: ligue pelo Remote (root/GameManager) e os inimigos (policial, padre e cientista) somem e não chegam mais
+var sem_inimigos: bool = false
 # modo escolhido na seleção de fases, e o time do último endless (nomes das cartas), que volta marcado no Jogar de novo
 var endless: bool = false
 var time_endless: Array = []
@@ -45,6 +51,8 @@ func vencer_fase(cena: String) -> void:
 # a casa chama quando começa (também no Jogar de novo)
 func comecar_partida() -> void:
 	sustos = SUSTOS_INICIAIS
+	moedas_morte = 0
+	total_sustos = 0
 	mortes = 0
 
 # a câmera lenta entra e sai deslizando (em tempo real, e termina mesmo se pausar no meio)
