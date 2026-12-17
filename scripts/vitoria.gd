@@ -231,6 +231,8 @@ func _on_jogar_de_novo() -> void:
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
+# o botão "Seleção de fase": volta pro menu já com a seleção de fases aberta
 func _on_menu() -> void:
 	get_tree().paused = false
+	GameManager.abrir_selecao_fases = true
 	get_tree().change_scene_to_file("res://scene/menu.tscn")

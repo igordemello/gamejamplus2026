@@ -49,10 +49,13 @@
 [ext_resource type="Material" path="res://assets/brilho.tres" id="71_brilho"]
 [ext_resource type="Material" path="res://assets/sem_luz.tres" id="72_sem_luz"]
 [ext_resource type="Script" uid="uid://detu13lvmun48" path="res://scripts/interruptor.gd" id="81_interruptor"]
+[ext_resource type="Script" uid="uid://b4q0v2vod0hy2" path="res://scripts/limite_camera.gd" id="limite_camera"]
 [ext_resource type="NavigationPolygon" path="res://assets/navegacao_casa.tres" id="nav_casa"]
+[ext_resource type="SpriteFrames" uid="uid://cncqm6yednn2l" path="res://assets/npc/battler.tres" id="npc_battler"]
 [ext_resource type="SpriteFrames" uid="uid://b6uf8awim6umn" path="res://assets/npc/crianca_catarrenta.tres" id="npc_crianca_catarrenta"]
 [ext_resource type="SpriteFrames" uid="uid://cusyb1q5jcg1p" path="res://assets/npc/idoso.tres" id="npc_idoso"]
 [ext_resource type="SpriteFrames" uid="uid://ts4girjdxpvk" path="res://assets/npc/religioso.tres" id="npc_religioso"]
+[ext_resource type="SpriteFrames" uid="uid://763gvprpop15" path="res://assets/npc/salsicha.tres" id="npc_salsicha"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_neblina"]
 frequency = 0.012
@@ -518,6 +521,18 @@ collision_layer = 2
 visual = ExtResource("npc_religioso")
 preferencia = "beber"
 
+[node name="salsicha" parent="ysort/convidados" unique_id=1780681349 instance=ExtResource("1_atexv")]
+position = Vector2(500, 620)
+collision_layer = 2
+visual = ExtResource("npc_salsicha")
+preferencia = "beber"
+
+[node name="battler" parent="ysort/convidados" unique_id=1068904797 instance=ExtResource("1_atexv")]
+position = Vector2(1550, 704)
+collision_layer = 2
+visual = ExtResource("npc_battler")
+preferencia = "dançar"
+
 [node name="aboboras" type="Node2D" parent="ysort" unique_id=457168102]
 y_sort_enabled = true
 
@@ -786,6 +801,10 @@ script = ExtResource("61_luz")
 tremor = 0.0
 
 [node name="navegacao" type="Node2D" parent="." unique_id=2092934096]
+metadata/area_casa = Rect2i(200, -40, 1560, 1320)
+metadata/corredor = Rect2(866, 1000, 145, 260)
+metadata/area_fora = Rect2i(-800, -500, 3520, 2100)
+metadata/corredor_fora = Rect2(866, 1030, 145, 230)
 
 [node name="malha_casa" type="NavigationRegion2D" parent="navegacao" unique_id=2079252784]
 navigation_polygon = ExtResource("nav_casa")
@@ -930,3 +949,14 @@ polygon = PackedVector2Array(1269, 583, 1711, 583, 1711, 710, 1691, 710, 1691, 7
 
 [node name="ponto_fuga" type="Marker2D" parent="." unique_id=241806709]
 position = Vector2(945, 1195)
+
+[node name="limite_camera" type="ReferenceRect" parent="." unique_id=1630041187]
+offset_left = -386.0
+offset_top = -156.0
+offset_right = 2710.0
+offset_bottom = 1585.5
+scale = Vector2(0.9, 0.9)
+mouse_filter = 2
+border_color = Color(1, 0.3, 0.3, 1)
+border_width = 6.0
+script = ExtResource("limite_camera")

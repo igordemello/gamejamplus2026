@@ -2,7 +2,7 @@ extends SceneTree
 
 # bugs do playtest: cão preso entre a parede e o quarto, tempo da tela final, ímã x câmera,
 # vaso do corredor (levitar e área dele), diabrete no quarto roxo e câmera no vaso do tutorial.
-# também: interruptores de luz, faixa do tipo nas cartas e seleção de fases
+# também: interruptores de luz, faixa do tipo nas cartas e seleção de fases (com a segunda trancada)
 
 var falhas: Array = []
 
@@ -158,6 +158,19 @@ func rodar() -> void:
 	checar(menu.get_node("fases").visible and not menu.get_node("VBoxContainer").visible, "Jogar abre a seleção de fases")
 	var fases = menu.get_node("fases/lista").get_children().filter(func(f): return f.has_meta("cena"))
 	checar(fases.size() >= 1 and fases.all(func(f): return ResourceLoader.exists(f.get_meta("cena")) and f.pressed.get_connections().size() > 0), "cada fase leva pra uma cena que existe")
+	# a segunda fase fica trancada até vencer a primeira; liberar_fases (pra testar) destranca
+	var vencidas = gm.fases_vencidas
+	gm.fases_vencidas = []
+	menu.atualizar_travas()
+	var trancada = fases[1].disabled and fases[1].get_node("trava").visible
+	gm.liberar_fases = true
+	menu.atualizar_travas()
+	checar(trancada and not fases[1].disabled and not fases[1].get_node("trava").visible, "a segunda fase fica trancada até vencer a primeira, e liberar_fases destranca")
+	gm.liberar_fases = false
+	gm.fases_vencidas = [fases[0].get_meta("cena")]
+	menu.atualizar_travas()
+	checar(not fases[1].disabled, "vencer a primeira destranca a segunda")
+	gm.fases_vencidas = vencidas
 	menu.voltar()
 	checar(not menu.get_node("fases").visible and menu.get_node("VBoxContainer").visible, "Voltar volta pro menu")
 	menu.free()

@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/morador.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/UI/medo/medo1.png" id="2_medo"]
+
+[node name="morador" type="Control"]
+custom_minimum_size = Vector2(172, 52)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 172.0
+offset_bottom = 52.0
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="botao" type="Button" parent="."]
+texture_filter = 1
+layout_mode = 0
+offset_right = 172.0
+offset_bottom = 52.0
+pivot_offset = Vector2(86, 26)
+focus_mode = 0
+toggle_mode = true
+theme_type_variation = &"LinhaQuadro"
+
+[node name="retrato" type="TextureRect" parent="botao"]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 2.0
+offset_right = 90.0
+offset_bottom = 50.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="emoji" type="TextureRect" parent="botao"]
+layout_mode = 0
+offset_left = 114.0
+offset_top = 10.0
+offset_right = 146.0
+offset_bottom = 42.0
+pivot_offset = Vector2(16, 16)
+mouse_filter = 2
+texture = ExtResource("2_medo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="rotulo" type="Label" parent="botao"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(86, 26)
+theme_override_font_sizes/font_size = 30
+text = "Morreu"
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -9,6 +9,13 @@ var mortes: int = 0
 # modo escolhido na seleção de fases, e o time do último endless (nomes das cartas), que volta marcado no Jogar de novo
 var endless: bool = false
 var time_endless: Array = []
+# fases da campanha vencidas (esvaziou e cumpriu pelo menos um objetivo): cada uma destranca a próxima do menu
+const ARQUIVO_PROGRESSO = "user://progresso.cfg"
+var fases_vencidas: Array = []
+# pra testar: ligue pelo Remote e toda fase do menu fica liberada
+var liberar_fases: bool = false
+# o menu abre direto na seleção de fases (a tela de vitória liga antes de voltar pro menu)
+var abrir_selecao_fases: bool = false
 
 var house: House
 # música e efeitos sonoros
@@ -20,6 +27,18 @@ var tween_tempo: Tween
 func _ready() -> void:
 	add_child(som)
 	Config.carregar()
+	var progresso = ConfigFile.new()
+	if progresso.load(ARQUIVO_PROGRESSO) == OK:
+		fases_vencidas = progresso.get_value("progresso", "fases_vencidas", [])
+
+# a casa chama quando a partida da campanha acaba com vitória
+func vencer_fase(cena: String) -> void:
+	if fases_vencidas.has(cena):
+		return
+	fases_vencidas.append(cena)
+	var progresso = ConfigFile.new()
+	progresso.set_value("progresso", "fases_vencidas", fases_vencidas)
+	progresso.save(ARQUIVO_PROGRESSO)
 
 # a casa chama quando começa (também no Jogar de novo)
 func comecar_partida() -> void:

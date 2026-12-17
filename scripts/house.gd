@@ -157,6 +157,9 @@ func terminar() -> void:
 	while y_sort.find_children("*", "", true, false).any(func(c): return c is Npc):
 		await get_tree().process_frame
 	await get_tree().create_timer(0.8).timeout
+	# vitória na campanha destranca a próxima fase do menu
+	if objetivo_cumprido() and not GameManager.endless:
+		GameManager.vencer_fase(scene_file_path)
 	# depois de amanhecer o relógio já zerou: o tempo de quem ainda estava saindo não conta
 	$vitoria.mostrar(npcs_no_comeco - GameManager.mortes, GameManager.mortes, minf(tempo_partida, tempo_limite), objetivo_cumprido(), int(objetivo_marcados) + int(objetivo_comodos) + int(objetivo_policial))
 

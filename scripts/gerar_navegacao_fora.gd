@@ -1,26 +1,29 @@
 extends SceneTree
 
-# Gera assets/navegacao_fora.tres: a malha de navegação do lado de fora da casa (a grama),
+# Gera a malha de navegação do lado de fora da casa (o .tres do level/navegacao/malha_fora, a grama),
 # usada pelo zumbi pra contornar a casa e entrar pela porta da frente.
 # Não dá pra fazer pelo botão Bake do editor (o cenário são sprites, não tem colisão).
-# Rode de novo se mudar o formato da casa:
-#   godot --headless --path . --script res://scripts/gerar_navegacao_fora.gd
+# Rode de novo se mudar o formato da casa (sem a fase no fim, é a casa):
+#   godot --headless --path . --script res://scripts/gerar_navegacao_fora.gd -- res://scene/fases/hospital/hospital.tscn
+# Metadata do nó navegacao do level: area_fora (um pouco além do que a câmera mostra, pra caber o caminho
+# até a porta) e corredor_fora (o pedaço do corredor de fuga que fica do lado de fora: já é da malha
+# da casa, não pode sobrepor; os links porta_esquerda/porta_direita ligam as duas malhas pelos lados dele).
 
 const PASSO = 4
-# um pouco além do que a câmera mostra, pra caber o caminho até a porta
-const AREA = Rect2i(-800, -500, 3520, 2100)
-# pedaço do corredor de fuga que fica na grama (já é da malha da casa, não pode sobrepor);
-# os links porta_esquerda/porta_direita da casa ligam as duas malhas pelos lados dele
-const CORREDOR = Rect2(866, 1030, 145, 230)
+var AREA: Rect2i
+var CORREDOR: Rect2
 
 func _initialize() -> void:
 	_gerar()
 
 func _gerar() -> void:
 	await process_frame
-	var house = load("res://scene/fases/casa/casa.tscn").instantiate()
+	var cena = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else "res://scene/fases/casa/casa.tscn"
+	var house = load(cena).instantiate()
 	root.add_child(house)
 	await process_frame
+	AREA = house.get_node("level/navegacao").get_meta("area_fora")
+	CORREDOR = house.get_node("level/navegacao").get_meta("corredor_fora")
 
 	# casa = tudo que não é lado de fora; vira obstáculo
 	var tamanho = AREA.size / PASSO
@@ -43,6 +46,7 @@ func _gerar() -> void:
 	var malha = NavigationPolygon.new()
 	malha.agent_radius = 12.0
 	NavigationServer2D.bake_from_source_geometry_data(malha, dados)
-	ResourceSaver.save(malha, "res://assets/navegacao_fora.tres")
-	print("navegacao_fora.tres: %d polígonos" % malha.get_polygon_count())
+	var arquivo = house.get_node("level/navegacao/malha_fora").navigation_polygon.resource_path
+	ResourceSaver.save(malha, arquivo)
+	print("%s: %d polígonos" % [arquivo, malha.get_polygon_count()])
 	quit()

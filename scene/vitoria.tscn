@@ -1,16 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://boqb638cufmtx"]
 
-[ext_resource type="Script" path="res://scripts/vitoria.gd" id="1_vitoria"]
-[ext_resource type="Texture2D" path="res://assets/UI/icon_susto.png" id="2_susto"]
-[ext_resource type="Texture2D" path="res://assets/UI/icon_morte.png" id="3_morte"]
+[ext_resource type="Script" uid="uid://bkfoestgmha2j" path="res://scripts/vitoria.gd" id="1_vitoria"]
+[ext_resource type="Texture2D" uid="uid://2le8espmmkpk" path="res://assets/UI/icon_susto.png" id="2_susto"]
+[ext_resource type="Texture2D" uid="uid://cjnxau6qt84j8" path="res://assets/UI/icon_morte.png" id="3_morte"]
 
-[node name="vitoria" type="CanvasLayer"]
+[node name="vitoria" type="CanvasLayer" unique_id=835683692]
 process_mode = 3
 layer = 11
 visible = false
 script = ExtResource("1_vitoria")
 
-[node name="fundo" type="ColorRect" parent="."]
+[node name="fundo" type="ColorRect" parent="." unique_id=674229503]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -18,7 +18,8 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.85)
 
-[node name="selo" type="Control" parent="."]
+[node name="selo" type="Control" parent="." unique_id=860134614]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -26,7 +27,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="caixa" type="VBoxContainer" parent="."]
+[node name="caixa" type="VBoxContainer" parent="." unique_id=1967780267]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -41,24 +42,24 @@ grow_vertical = 2
 theme_override_constants/separation = 18
 alignment = 1
 
-[node name="titulo" type="Label" parent="caixa"]
+[node name="titulo" type="Label" parent="caixa" unique_id=1706521404]
 layout_mode = 2
 theme_override_font_sizes/font_size = 110
 text = "Vitória!"
 horizontal_alignment = 1
 
-[node name="subtitulo" type="Label" parent="caixa"]
+[node name="subtitulo" type="Label" parent="caixa" unique_id=843173397]
 layout_mode = 2
 theme_override_font_sizes/font_size = 34
 text = "A festa acabou: não sobrou ninguém na casa."
 horizontal_alignment = 1
 
-[node name="linha_fugiram" type="HBoxContainer" parent="caixa"]
+[node name="linha_fugiram" type="HBoxContainer" parent="caixa" unique_id=238314231]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="icone" type="TextureRect" parent="caixa/linha_fugiram"]
+[node name="icone" type="TextureRect" parent="caixa/linha_fugiram" unique_id=1671419688]
 texture_filter = 1
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
@@ -66,18 +67,18 @@ texture = ExtResource("2_susto")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="fugiram" type="Label" parent="caixa/linha_fugiram"]
+[node name="fugiram" type="Label" parent="caixa/linha_fugiram" unique_id=1375761561]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 36
 text = "0 fugiram da casa"
 
-[node name="linha_mortes" type="HBoxContainer" parent="caixa"]
+[node name="linha_mortes" type="HBoxContainer" parent="caixa" unique_id=816019878]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="icone" type="TextureRect" parent="caixa/linha_mortes"]
+[node name="icone" type="TextureRect" parent="caixa/linha_mortes" unique_id=323418606]
 texture_filter = 1
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
@@ -85,55 +86,55 @@ texture = ExtResource("3_morte")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="mortes" type="Label" parent="caixa/linha_mortes"]
+[node name="mortes" type="Label" parent="caixa/linha_mortes" unique_id=147013497]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 36
 text = "0 morreram de susto"
 
-[node name="tempo" type="Label" parent="caixa"]
+[node name="tempo" type="Label" parent="caixa" unique_id=358984364]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "Tempo: 0:00"
 horizontal_alignment = 1
 
-[node name="espaco" type="Control" parent="caixa"]
+[node name="espaco" type="Control" parent="caixa" unique_id=1571052036]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 
-[node name="jogar_de_novo" type="Button" parent="caixa"]
+[node name="jogar_de_novo" type="Button" parent="caixa" unique_id=786788300]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "Jogar de novo"
 
-[node name="menu" type="Button" parent="caixa"]
+[node name="menu" type="Button" parent="caixa" unique_id=500527780]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
-text = "Menu principal"
+text = "Seleção de fase"
 
-[node name="rotulo" type="Label" parent="."]
+[node name="rotulo" type="Label" parent="." unique_id=1504272093]
 theme_override_font_sizes/font_size = 40
 text = "Rank"
 horizontal_alignment = 1
 
-[node name="letra" type="Label" parent="."]
+[node name="letra" type="Label" parent="." unique_id=725410028]
 theme_override_font_sizes/font_size = 340
 text = "S"
 horizontal_alignment = 1
 
-[node name="comentario" type="Label" parent="."]
+[node name="comentario" type="Label" parent="." unique_id=967273651]
 custom_minimum_size = Vector2(500, 0)
 theme_override_font_sizes/font_size = 30
 text = "Comentário do rank"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="clarao" type="ColorRect" parent="."]
+[node name="clarao" type="ColorRect" parent="." unique_id=1271891940]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

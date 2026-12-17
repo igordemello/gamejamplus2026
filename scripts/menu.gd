@@ -20,6 +20,10 @@ func _ready() -> void:
 	$fases/modos/campanha.button_pressed = not GameManager.endless
 	$fases/modos/endless.toggled.connect(func(_ligado): explicar())
 	explicar()
+	# voltando da tela de vitória: já abre na seleção de fases
+	if GameManager.abrir_selecao_fases:
+		GameManager.abrir_selecao_fases = false
+		_on_btn_play_button_down()
 
 
 func explicar() -> void:
@@ -34,9 +38,22 @@ func jogar(cena: String) -> void:
 	tela.carregar(cena)
 
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
+# todo quadro: assim o GameManager.liberar_fases mudado pelo Remote aparece na hora
+func _process(_delta: float) -> void:
+	atualizar_travas()
+
+
+# cada fase fica trancada até vencer a anterior da lista (o nó "trava" dela é o cadeado por cima da imagem)
+func atualizar_travas() -> void:
+	var anterior = ""
+	for fase in $fases/lista.get_children():
+		if not fase.has_meta("cena"):
+			continue
+		var trancada = anterior != "" and not GameManager.fases_vencidas.has(anterior) and not GameManager.liberar_fases
+		fase.disabled = trancada
+		if fase.has_node("trava"):
+			fase.get_node("trava").visible = trancada
+		anterior = fase.get_meta("cena")
 
 
 func _on_btn_play_button_down() -> void:

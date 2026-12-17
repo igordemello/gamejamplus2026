@@ -14,7 +14,7 @@ const COR_LINHA = [Color(0.86, 0.84, 0.76), Color.WHITE, Color(0.5, 0.5, 0.5)]
 @onready var resumo_objetivos: Label = $objetivos/margem/coluna/cabecalho/resumo
 # o painel de objetivos começa aberto e se fecha sozinho depois de tempo_objetivos; toda vez que abre
 # de novo (botão, tutorial) fecha depois de tempo_reaberto, e um objetivo que muda abre por tempo_aviso.
-# com o mouse em cima ele não fecha
+# com o mouse em cima ele não fecha. com a ficha de um npc aberta (lore) fecha, e no fim volta se estava aberto antes
 @export var tempo_objetivos: float = 12.0
 @export var tempo_reaberto: float = 8.0
 @export var tempo_aviso: float = 6.0
@@ -23,6 +23,8 @@ var restante_objetivos: float = 0.0
 # 1 = aberto, 0 = só a barra do cabeçalho (anima entre os dois)
 var abertura_objetivos: float = 1.0
 var tween_objetivos: Tween
+var na_lore: bool = false
+var objetivos_antes_da_lore: bool = false
 # cada linha de objetivo: 0 em andamento, 1 feito, 2 falhou (pra abrir o painel quando muda)
 var estado_linhas: Dictionary = {}
 # retrato de cada marcado no painel de objetivos
@@ -33,8 +35,6 @@ var retratos: Dictionary = {}
 @onready var linha_relogio: HBoxContainer = $contadores/relogio
 # o poder do jogador (ímã), embaixo do relógio
 @onready var poder: Control = $poder
-# os fantasmas que estão na casa, embaixo do ímã
-@onready var lista_fantasmas: Control = $lista_fantasmas
 # copiados a cada uso: o "+1" que voa até o contador, o letreiro e o retrato do marcado
 @onready var modelo_mais_um: Label = $modelo_mais_um
 @onready var modelo_letreiro: Label = $modelo_letreiro
@@ -56,11 +56,9 @@ var foco_raio: float = 0.6
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	botao_objetivos.pressed.connect(func(): abrir_objetivos(not objetivos_abertos))
-	botao_objetivos.draw.connect(desenhar_seta)
+	botao_objetivos.draw.connect(func(): desenhar_seta(botao_objetivos, abertura_objetivos))
 	restante_objetivos = tempo_objetivos
 	mostrar_objetivos(1.0)
-	var ampulheta: Control = $contadores/relogio/ampulheta
-	ampulheta.draw.connect(desenhar_ampulheta.bind(ampulheta))
 	for modelo in [modelo_mais_um, modelo_letreiro, modelo_retrato, foco]:
 		modelo.hide()
 	sustos_antes = GameManager.sustos
@@ -87,9 +85,16 @@ func _process(delta: float) -> void:
 	if painel_objetivos.visible:
 		atualizar_objetivos()
 	atualizar_relogio()
-	# o ímã e a lista de fantasmas vêm logo embaixo dos contadores (no endless a linha do relógio some)
+	# o ímã vem logo embaixo dos contadores (no endless a linha do relógio some)
 	poder.position.y = $contadores.get_rect().end.y + 8.0
-	lista_fantasmas.position.y = poder.position.y + poder.size.y + 12.0
+	var lore = get_parent().get_node("lore")
+	if lore.aberto != na_lore:
+		na_lore = lore.aberto
+		if na_lore:
+			objetivos_antes_da_lore = objetivos_abertos
+			abrir_objetivos(false)
+		elif objetivos_antes_da_lore:
+			abrir_objetivos(true)
 	if objetivos_abertos:
 		# com o mouse em cima não fecha: some uns instantes depois que ele sair
 		if painel_objetivos.get_global_rect().has_point(get_viewport().get_mouse_position()):
@@ -129,16 +134,6 @@ func atualizar_relogio() -> void:
 	if falta <= 60.0:
 		relogio.add_theme_color_override("font_color", Color(1, 0.25, 0.25))
 		linha_relogio.modulate.a = 0.75 + 0.25 * sin(Time.get_ticks_msec() / 150.0)
-		linha_relogio.get_child(0).queue_redraw()
-
-# ampulheta em pixel, na cor do número (fica vermelha junto no último minuto)
-func desenhar_ampulheta(no: Control) -> void:
-	var cor = relogio.get_theme_color("font_color")
-	var c = (no.size / 2.0).round()
-	no.draw_rect(Rect2(c + Vector2(-12, -17), Vector2(24, 4)), cor)
-	no.draw_rect(Rect2(c + Vector2(-12, 13), Vector2(24, 4)), cor)
-	no.draw_colored_polygon(PackedVector2Array([c + Vector2(-9, -13), c + Vector2(9, -13), c + Vector2(2, -1), c + Vector2(-2, -1)]), Color(cor, 0.45))
-	no.draw_colored_polygon(PackedVector2Array([c + Vector2(-2, 1), c + Vector2(2, 1), c + Vector2(9, 13), c + Vector2(-9, 13)]), cor)
 
 # fechado fica só a barrinha do cabeçalho (título, resumo e botão); abre e fecha deslizando
 func abrir_objetivos(abrir: bool = true, tempo: float = -1.0) -> void:
@@ -171,12 +166,12 @@ func mostrar_objetivos(t: float) -> void:
 	# o painel só cresce sozinho: encolhe de volta ao tamanho do que sobrou
 	painel_objetivos.reset_size()
 
-# triângulo no botão: aponta pra baixo fechado (abrir) e gira pra cima aberto (fechar)
-func desenhar_seta() -> void:
-	var modo = botao_objetivos.get_draw_mode()
-	var cor = botao_objetivos.get_theme_color("font_pressed_color" if modo in [BaseButton.DRAW_PRESSED, BaseButton.DRAW_HOVER_PRESSED] else "font_hover_color" if modo == BaseButton.DRAW_HOVER else "font_color")
-	botao_objetivos.draw_set_transform(botao_objetivos.size / 2.0, PI * abertura_objetivos)
-	botao_objetivos.draw_colored_polygon(PackedVector2Array([Vector2(-8, -4), Vector2(8, -4), Vector2(0, 5)]), cor)
+# triângulo no botão: aponta pra baixo fechado (abrir) e gira pra cima aberto (fechar). a janela de moradores usa também
+func desenhar_seta(botao: Button, abertura: float) -> void:
+	var modo = botao.get_draw_mode()
+	var cor = botao.get_theme_color("font_pressed_color" if modo in [BaseButton.DRAW_PRESSED, BaseButton.DRAW_HOVER_PRESSED] else "font_hover_color" if modo == BaseButton.DRAW_HOVER else "font_color")
+	botao.draw_set_transform(botao.size / 2.0, PI * abertura)
+	botao.draw_colored_polygon(PackedVector2Array([Vector2(-8, -4), Vector2(8, -4), Vector2(0, 5)]), cor)
 
 func atualizar_objetivos() -> void:
 	var h = get_parent()

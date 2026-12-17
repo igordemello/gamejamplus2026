@@ -124,6 +124,15 @@ content_margin_top = 3.0
 content_margin_bottom = 3.0
 bg_color = Color(0.86, 0.84, 0.76, 0.22)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_linha_fora"]
+bg_color = Color(0.09, 0.08, 0.1, 0.6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_linha_hover"]
+bg_color = Color(0.24, 0.21, 0.27, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_linha"]
+bg_color = Color(0.13, 0.11, 0.15, 0.95)
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_painel_opaco"]
 content_margin_left = 2.0
 content_margin_top = 2.0
@@ -192,6 +201,10 @@ HSlider/icons/grabber_highlight = SubResource("GradientTexture2D_cursor_hover")
 HSlider/styles/grabber_area = SubResource("StyleBoxFlat_cheio")
 HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_cheio_hover")
 HSlider/styles/slider = SubResource("StyleBoxFlat_trilho")
+LinhaQuadro/base_type = &"Button"
+LinhaQuadro/styles/disabled = SubResource("StyleBoxFlat_linha_fora")
+LinhaQuadro/styles/hover = SubResource("StyleBoxFlat_linha_hover")
+LinhaQuadro/styles/normal = SubResource("StyleBoxFlat_linha")
 PainelOpaco/base_type = &"PanelContainer"
 PainelOpaco/styles/panel = SubResource("StyleBoxFlat_painel_opaco")
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_painel")

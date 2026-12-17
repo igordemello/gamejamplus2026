@@ -32,7 +32,7 @@ var comodos_proibidos: Array[String] = []
 var pontos_spawn: StringName = &""
 var fora_de_casa: bool = false
 
-# o x vem da cena (no meio da coluna dos ícones dos contadores); o ui_main põe a altura embaixo deles
+# o x vem da cena (a bola começa na borda esquerda dos ícones dos contadores, x 28); o ui_main põe a altura embaixo deles
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	custom_minimum_size = Vector2.ONE * TAMANHO

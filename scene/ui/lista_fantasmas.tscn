@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/lista_fantasmas.gd" id="1_script"]
+
+[node name="lista_fantasmas" type="PanelContainer"]
+custom_minimum_size = Vector2(380, 0)
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -396.0
+offset_top = 250.0
+offset_right = -16.0
+offset_bottom = 320.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="margem" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="coluna" type="VBoxContainer" parent="margem"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="cabecalho" type="HBoxContainer" parent="margem/coluna"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="titulo" type="Label" parent="margem/coluna/cabecalho"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Fantasmas"
+
+[node name="contagem" type="Label" parent="margem/coluna/cabecalho"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.76, 0.7)
+theme_override_font_sizes/font_size = 28
+text = "(0)"
+
+[node name="botao" type="Button" parent="margem/coluna/cabecalho"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 34)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+tooltip_text = "Mostrar ou esconder os fantasmas"
+focus_mode = 0
+theme_type_variation = &"BotaoSemBorda"
+
+[node name="recorte" type="Control" parent="margem/coluna"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="corpo" type="VBoxContainer" parent="margem/coluna/recorte"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="separador" type="HSeparator" parent="margem/coluna/recorte/corpo"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="grade" type="GridContainer" parent="margem/coluna/recorte/corpo"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
+columns = 2

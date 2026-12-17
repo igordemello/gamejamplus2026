@@ -28,7 +28,7 @@ func verificar() -> void:
 	root.add_child(house)
 	await process_frame
 	var npcs = get_nodes_in_group("npc")
-	checar(npcs.size() == 8 and get_nodes_in_group("inimigo").is_empty(), "a festa começa com 8 convidados e nenhum inimigo")
+	checar(npcs.size() == 10 and get_nodes_in_group("inimigo").is_empty(), "a festa começa com 10 convidados e nenhum inimigo")
 
 	var chegaram = []
 	for mortes in [1, 2, 3, 4, 5, 6, 6]:

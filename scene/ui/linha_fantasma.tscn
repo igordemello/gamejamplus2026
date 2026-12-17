@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/linha_fantasma.gd" id="1_script"]
+
+[node name="linha_fantasma" type="Control"]
+custom_minimum_size = Vector2(172, 52)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 172.0
+offset_bottom = 52.0
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="botao" type="Button" parent="."]
+texture_filter = 1
+layout_mode = 0
+offset_right = 172.0
+offset_bottom = 52.0
+pivot_offset = Vector2(86, 26)
+focus_mode = 0
+theme_type_variation = &"LinhaQuadro"
+
+[node name="icone" type="TextureRect" parent="botao"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 3.0
+offset_right = 54.0
+offset_bottom = 49.0
+pivot_offset = Vector2(23, 23)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="nome" type="Label" parent="botao"]
+layout_mode = 0
+offset_left = 60.0
+offset_right = 168.0
+offset_bottom = 52.0
+theme_override_constants/line_spacing = -6
+theme_override_font_sizes/font_size = 24
+text = "Criança
+Medonha"
+vertical_alignment = 1

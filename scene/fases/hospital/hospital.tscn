@@ -1,0 +1,52 @@
+[gd_scene format=3 uid="uid://ditg74gxu2spk"]
+
+[ext_resource type="Script" uid="uid://c630bbcoty01m" path="res://scripts/house.gd" id="1_vjqwo"]
+[ext_resource type="Script" uid="uid://b4deurdln0fr8" path="res://scripts/camera.gd" id="30_camera"]
+[ext_resource type="PackedScene" path="res://scene/pausa.tscn" id="31_pausa"]
+[ext_resource type="PackedScene" path="res://scene/vitoria.tscn" id="75_vitoria"]
+[ext_resource type="PackedScene" path="res://scene/tutorial.tscn" id="76_tutorial"]
+[ext_resource type="PackedScene" path="res://scene/cientista.tscn" id="77_cientista"]
+[ext_resource type="PackedScene" path="res://scene/padre.tscn" id="77_padre"]
+[ext_resource type="PackedScene" path="res://scene/policial.tscn" id="77_policial"]
+[ext_resource type="PackedScene" uid="uid://qb38oyv1yqku" path="res://scene/lore.tscn" id="79_lore"]
+[ext_resource type="PackedScene" path="res://scene/endless.tscn" id="82_endless"]
+[ext_resource type="PackedScene" path="res://scene/ui/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" uid="uid://khuiok6bk58m" path="res://scene/fases/hospital/hospital_level.tscn" id="level"]
+[ext_resource type="PackedScene" path="res://scene/pos.tscn" id="pos"]
+
+[node name="hospital" type="Node2D" unique_id=1691356093 node_paths=PackedStringArray("ponto_fuga", "chao", "y_sort")]
+script = ExtResource("1_vjqwo")
+ponto_fuga = NodePath("level/ponto_fuga")
+chao = NodePath("level/fundo/chao")
+y_sort = NodePath("level/ysort")
+inimigos = Dictionary[int, PackedScene]({
+2: ExtResource("77_policial"),
+4: ExtResource("77_padre"),
+6: ExtResource("77_cientista")
+})
+
+[node name="UI_main" parent="." unique_id=1242366645 instance=ExtResource("hud")]
+
+[node name="level" parent="." unique_id=373638899 instance=ExtResource("level")]
+
+[node name="noite" type="CanvasModulate" parent="." unique_id=1615820994]
+color = Color(0.42, 0.38, 0.6, 1)
+
+[node name="pos" parent="." unique_id=1973092925 instance=ExtResource("pos")]
+
+[node name="camera" type="Camera2D" parent="." unique_id=374887518 node_paths=PackedStringArray("area")]
+position = Vector2(950, 700)
+zoom = Vector2(0.585, 0.585)
+script = ExtResource("30_camera")
+area = NodePath("../level/limite_camera")
+
+[node name="pausa" parent="." unique_id=714385169 instance=ExtResource("31_pausa")]
+
+[node name="tutorial" parent="." unique_id=1621858477 node_paths=PackedStringArray("objeto_levitavel") instance=ExtResource("76_tutorial")]
+objeto_levitavel = NodePath("../level/ysort/vasos/vaso_quarto")
+
+[node name="vitoria" parent="." unique_id=229070259 instance=ExtResource("75_vitoria")]
+
+[node name="lore" parent="." unique_id=926622317 instance=ExtResource("79_lore")]
+
+[node name="endless" parent="." unique_id=568492929 instance=ExtResource("82_endless")]

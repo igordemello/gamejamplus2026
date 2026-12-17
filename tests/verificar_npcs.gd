@@ -15,6 +15,7 @@ const FRAQUEZAS = {
 	"Policial": "Espectro", "Advogado": "Aparicao", "Gótica": "Aparicao", "Psicopata": "Poltergeist",
 	"Adulto religioso": "Demonio", "Atleta": "Poltergeist", "Hippie": "Espectro", "Idoso": "Demonio",
 	"Cientista": "Aparicao", "Criança": "Aparicao", "Padre": "Demonio",
+	"Linguiça": "Espectro", "Estrategista": "Demonio",
 }
 const TABELA = {
 	"Demonio": ["Poltergeist", "Aparicao", "Espectro"], "Poltergeist": ["Demonio", "Espectro", "Aparicao"],
@@ -57,7 +58,7 @@ func verificar() -> void:
 	root.add_child(house)
 	await process_frame
 	var npcs = get_nodes_in_group("npc")
-	exigir(npcs.size() == 8, "A casa precisa começar com 8 NPCs")
+	exigir(npcs.size() == 10, "A casa precisa começar com 10 NPCs")
 	exigir(get_nodes_in_group("inimigo").is_empty(), "Inimigo presente no início")
 	var nomes = {}
 	var modelo = load("res://scene/npc.tscn").instantiate()
@@ -73,9 +74,10 @@ func verificar() -> void:
 		for i in 6:
 			var quadro = npc.visual.get_frame_texture("andar", i)
 			exigir(quadro.region == Rect2(i * 32, 0, 32, 64), "Recorte incorreto: " + nome)
-			exigir(quadro.atlas.resource_path.begins_with("res://assets/REFACTOR NPCs/"), "Sprite antigo: " + nome)
+			var caminho = quadro.atlas.resource_path
+			exigir(caminho.begins_with("res://assets/REFACTOR NPCs/") or caminho.begins_with("res://assets/fase2/NPCs/"), "Sprite antigo: " + nome)
 	verificar_medo(npcs[0])
-	for nome in ["Advogado", "Atleta", "Criança", "Gótica", "Hippie", "Idoso", "Psicopata", "Adulto religioso"]:
+	for nome in ["Advogado", "Atleta", "Criança", "Gótica", "Hippie", "Idoso", "Psicopata", "Adulto religioso", "Linguiça", "Estrategista"]:
 		exigir(nomes.has(nome), "NPC ausente: " + nome)
 	var gm = root.get_node("GameManager")
 	gm.mortes = house.mortes_para("policial") - 1
@@ -101,7 +103,7 @@ func verificar() -> void:
 	for inimigo in inimigos:
 		verificar_fraqueza(inimigo)
 	if falhas == 0:
-		print("OK: 8 NPCs únicos, sprites novos, fraquezas e eficácia dos tipos contra os 10 fantasmas, medo por categoria e policial, padre e cientista chegando com as mortes.")
+		print("OK: 10 NPCs únicos, sprites novos, fraquezas e eficácia dos tipos contra os 10 fantasmas, medo por categoria e policial, padre e cientista chegando com as mortes.")
 	house.queue_free()
 	await process_frame
 	quit(1 if falhas > 0 else 0)

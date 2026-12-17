@@ -1,26 +1,31 @@
 extends SceneTree
 
-# Gera assets/navegacao_casa.tres: a malha de navegação de dentro da casa, a partir das próprias paredes
-# (House.eh_parede: o chão e as peças do grupo "parede", inclusive o layoutcasa.png).
+# Gera a malha de navegação de dentro da casa (o .tres do level/navegacao/malha_casa), a partir das próprias
+# paredes (House.eh_parede: o chão e as peças do grupo "parede", inclusive o layoutcasa.png).
 # Quem anda nela tem a origem no pé: npcs e fantasmas. Não dá pra fazer pelo botão Bake do editor
-# (o cenário são sprites, não tem colisão). Rode de novo se mudar o formato da casa:
-#   godot --headless --path . --script res://scripts/gerar_navegacao_casa.gd
+# (o cenário são sprites, não tem colisão). Rode de novo se mudar o formato da casa (sem a fase no fim, é a casa):
+#   godot --headless --path . --script res://scripts/gerar_navegacao_casa.gd -- res://scene/fases/hospital/hospital.tscn
+# A área varrida (area_casa) e a saída pela porta da frente até o ponto_fuga (corredor: fica além do chão,
+# mas é por onde quem foge vai embora) são metadata do nó navegacao do level.
 
 const PASSO = 4
-const AREA = Rect2i(200, -40, 1560, 1320)
-# a saída pela porta da frente até o ponto_fuga: fica além do chão, mas é por onde quem foge vai embora
-const CORREDOR = Rect2(866, 1000, 145, 260)
 # folga entre o pé de quem anda e a parede
 const RAIO = 12.0
+
+var AREA: Rect2i
+var CORREDOR: Rect2
 
 func _initialize() -> void:
 	_gerar()
 
 func _gerar() -> void:
 	await process_frame
-	var house = load("res://scene/fases/casa/casa.tscn").instantiate()
+	var cena = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else "res://scene/fases/casa/casa.tscn"
+	var house = load(cena).instantiate()
 	root.add_child(house)
 	await process_frame
+	AREA = house.get_node("level/navegacao").get_meta("area_casa")
+	CORREDOR = house.get_node("level/navegacao").get_meta("corredor")
 
 	var tamanho = AREA.size / PASSO
 	var parede = {}
@@ -66,8 +71,9 @@ func _gerar() -> void:
 	var malha = NavigationPolygon.new()
 	malha.agent_radius = RAIO
 	NavigationServer2D.bake_from_source_geometry_data(malha, dados)
-	ResourceSaver.save(malha, "res://assets/navegacao_casa.tres")
-	print("navegacao_casa.tres: %d polígonos" % malha.get_polygon_count())
+	var arquivo = house.malha_casa.navigation_polygon.resource_path
+	ResourceSaver.save(malha, arquivo)
+	print("%s: %d polígonos" % [arquivo, malha.get_polygon_count()])
 	quit()
 
 # móveis grandes (grupo "movel": mesa, cama, fogão...) também ficam fora da malha, senão a gente anda por cima.

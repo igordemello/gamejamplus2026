@@ -1,9 +1,7 @@
 extends Camera2D
 
-@export var zoom_min: float = 0.62
-# como a partida começa (o limite continua vindo do enquadramento do editor, mais afastado)
-@export var zoom_inicial: float = 0.8
-@export var posicao_inicial: Vector2 = Vector2(990, 620)
+# o retângulo do level que a câmera nunca passa (limite_camera.gd); o zoom mais afastado mostra ele inteiro
+@export var area: Control
 # zoom acima disso é o jogador olhando algo de perto: o lembrete do zumbi não atrapalha
 @export var zoom_de_perto: float = 1.15
 # clicar num fantasma da lista aproxima até aqui (se já estiver mais perto, fica como está)
@@ -23,8 +21,10 @@ extends Camera2D
 @export var zoom_foco: float = 1.6
 @export var suavidade_foco: float = 8.0
 
-# o que a câmera mostra do jeito que está no editor é a borda: ela nunca mostra além disso
+# a borda (o retângulo da area): ela nunca mostra além disso
 var limite: Rect2
+# o zoom em que a vista é o limite inteiro
+var zoom_min: float
 var zoom_alvo: float
 # o zoom do scroll; o zoom de verdade é esse mais o tranco
 var zoom_atual: float
@@ -49,13 +49,14 @@ var rapidez_conducao: float = 1.0
 var mexeu_em: int = 0
 
 func _ready() -> void:
-	var tela = Vector2(ProjectSettings.get_setting("display/window/size/viewport_width"), ProjectSettings.get_setting("display/window/size/viewport_height"))
-	var visivel = tela / zoom
-	limite = Rect2(position - visivel / 2, visivel)
-	zoom_alvo = zoom_inicial
-	zoom_atual = zoom_inicial
-	zoom = Vector2.ONE * zoom_inicial
-	position = limitar(posicao_inicial, zoom_inicial)
+	limite = area.get_global_rect()
+	# ponytail: pela tela base (1920 de largura); monitor mais largo ou mais alto que 16:9 (stretch expand) vê um pouco além no zoom mínimo
+	zoom_min = ProjectSettings.get_setting("display/window/size/viewport_width") / limite.size.x
+	# a partida começa no zoom mais afastado, mostrando o retângulo inteiro
+	zoom_alvo = zoom_min
+	zoom_atual = zoom_min
+	zoom = Vector2.ONE * zoom_min
+	position = limite.get_center()
 
 func _process(delta: float) -> void:
 	# tremida e tranco em tempo real: continuam durante o hitstop e a câmera lenta
@@ -137,7 +138,7 @@ func mostrar_exterior() -> void:
 	if focando:
 		return
 	zoom_alvo = zoom_min
-	posicao_conduzida = Vector2(960, 540)
+	posicao_conduzida = limite.get_center()
 	conduzindo = true
 	rapidez_conducao = 1.0
 	volta = false

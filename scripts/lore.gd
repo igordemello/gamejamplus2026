@@ -21,6 +21,7 @@ const MARGEM_TELA = 40.0
 @onready var lbl_sanidade: Label = %lbl_sanidade
 @onready var arvore: VBoxContainer = %arvore
 @onready var area_jogo = $"../UI_main/area_jogo"
+@onready var moradores: Control = $"../UI_main/moradores"
 
 var npc: Npc
 var aberto: bool = false
@@ -126,8 +127,8 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			fechar()
-		elif event.button_index == MOUSE_BUTTON_LEFT and not painel.get_global_rect().has_point(event.position):
-			# clique fora fecha, menos em outro npc: aí a area_jogo troca o foco (fantasma na frente tem prioridade)
+		elif event.button_index == MOUSE_BUTTON_LEFT and not painel.get_global_rect().has_point(event.position) and not moradores.get_global_rect().has_point(event.position):
+			# clique fora fecha, menos em outro npc (no mapa ou na janela de moradores): aí troca o foco (fantasma na frente tem prioridade)
 			if area_jogo.fantasma_sob_mouse() or area_jogo.npc_sob_mouse() == null:
 				fechar()
 

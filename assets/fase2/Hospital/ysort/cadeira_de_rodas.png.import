@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://byye1hn5k14ej"
-path="res://.godot/imported/mordida.png-6c64b9c69f4a84fe8aef8f4d6b8ef997.ctex"
+uid="uid://dsqa0ucyaq5ie"
+path="res://.godot/imported/cadeira_de_rodas.png-09c631f87aaa11a09d0bdfd46802b103.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/UI/acoes/mordida.png"
-dest_files=["res://.godot/imported/mordida.png-6c64b9c69f4a84fe8aef8f4d6b8ef997.ctex"]
+source_file="res://assets/fase2/Hospital/ysort/cadeira_de_rodas.png"
+dest_files=["res://.godot/imported/cadeira_de_rodas.png-09c631f87aaa11a09d0bdfd46802b103.ctex"]
 
 [params]
 

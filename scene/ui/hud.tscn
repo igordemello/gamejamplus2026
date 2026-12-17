@@ -1,28 +1,33 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://lrcbhpvtqw63"]
 
 [ext_resource type="Script" uid="uid://b2c6tvgflw0e7" path="res://scripts/ui_main.gd" id="7_qg36w"]
 [ext_resource type="Script" uid="uid://bjju5au0p8vg3" path="res://scripts/area_jogo.gd" id="9_area"]
 [ext_resource type="Script" uid="uid://cmm2hirkhp8cm" path="res://scripts/menu_acoes.gd" id="14_menu"]
 [ext_resource type="Texture2D" uid="uid://2le8espmmkpk" path="res://assets/UI/icon_susto.png" id="73_icone_susto"]
 [ext_resource type="Texture2D" uid="uid://cjnxau6qt84j8" path="res://assets/UI/icon_morte.png" id="74_icone_morte"]
+[ext_resource type="Texture2D" uid="uid://bhxi7bx1e6lpf" path="res://assets/UI/ampulheta.png" id="ampulheta"]
 [ext_resource type="PackedScene" path="res://scene/ui/baralho.tscn" id="baralho"]
-[ext_resource type="Script" path="res://scripts/poder_atrair.gd" id="poder_atrair"]
-[ext_resource type="Script" path="res://scripts/lista_fantasmas.gd" id="lista_fantasmas"]
-[ext_resource type="Texture2D" path="res://assets/magnet.png" id="magnet"]
-[ext_resource type="Shader" path="res://assets/foco.gdshader" id="foco"]
+[ext_resource type="Shader" uid="uid://b3rrngark6jci" path="res://assets/foco.gdshader" id="foco"]
+[ext_resource type="PackedScene" path="res://scene/ui/lista_fantasmas.tscn" id="lista_fantasmas"]
+[ext_resource type="PackedScene" path="res://scene/ui/moradores.tscn" id="moradores"]
+[ext_resource type="Texture2D" uid="uid://j4cf81r13p76" path="res://assets/magnet.png" id="magnet"]
+[ext_resource type="Script" uid="uid://twl43g61un8j" path="res://scripts/poder_atrair.gd" id="poder_atrair"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_foco"]
 resource_local_to_scene = true
 shader = ExtResource("foco")
+shader_parameter/centro = Vector2(0.5, 0.5)
+shader_parameter/raio = 0.6
+shader_parameter/forca = 0.0
+shader_parameter/proporcao = 1.7778
 
 [node name="UI_main" type="CanvasLayer" unique_id=1000281048]
 layer = 2
 script = ExtResource("7_qg36w")
 
-[node name="foco" type="ColorRect" parent="."]
+[node name="foco" type="ColorRect" parent="." unique_id=1544530204]
 visible = false
 material = SubResource("ShaderMaterial_foco")
-layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -53,7 +58,7 @@ theme_override_constants/separation = 6
 layout_mode = 2
 tooltip_text = "Sustos
 Sua moeda: +1 quando alguém sobe um nível de medo. Compra fantasmas."
-theme_override_constants/separation = 10
+theme_override_constants/separation = 0
 
 [node name="icone" type="TextureRect" parent="contadores/sustos" unique_id=1966020292]
 texture_filter = 1
@@ -72,7 +77,7 @@ text = "0"
 [node name="mortes" type="HBoxContainer" parent="contadores" unique_id=57193233]
 layout_mode = 2
 tooltip_text = "Mortes"
-theme_override_constants/separation = 10
+theme_override_constants/separation = 0
 
 [node name="icone" type="TextureRect" parent="contadores/mortes" unique_id=1353899061]
 texture_filter = 1
@@ -88,18 +93,22 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "0"
 
-[node name="relogio" type="HBoxContainer" parent="contadores"]
+[node name="relogio" type="HBoxContainer" parent="contadores" unique_id=1587703677]
 layout_mode = 2
 tooltip_text = "Tempo
 Quando amanhecer, todos vão embora."
-theme_override_constants/separation = 10
+theme_override_constants/separation = 0
 
-[node name="ampulheta" type="Control" parent="contadores/relogio"]
+[node name="ampulheta" type="TextureRect" parent="contadores/relogio" unique_id=2057107776]
+texture_filter = 1
 custom_minimum_size = Vector2(64, 40)
 layout_mode = 2
 mouse_filter = 2
+texture = ExtResource("ampulheta")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="lbl_relogio" type="Label" parent="contadores/relogio"]
+[node name="lbl_relogio" type="Label" parent="contadores/relogio" unique_id=1213357972]
 layout_mode = 2
 theme_override_font_sizes/font_size = 36
 text = "18:00"
@@ -195,7 +204,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="modelo_retrato" type="TextureRect" parent="objetivos/margem/coluna/recorte/corpo/retratos"]
+[node name="modelo_retrato" type="TextureRect" parent="objetivos/margem/coluna/recorte/corpo/retratos" unique_id=1076641658]
 visible = false
 texture_filter = 1
 custom_minimum_size = Vector2(40, 52)
@@ -214,7 +223,13 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.84, 0.76, 1)
 text = "Matar o policial"
 
-[node name="painel_fantasmas" parent="." instance=ExtResource("baralho")]
+[node name="moradores" parent="." node_paths=PackedStringArray("acima") instance=ExtResource("moradores")]
+acima = NodePath("../objetivos")
+
+[node name="lista_fantasmas" parent="." node_paths=PackedStringArray("acima") instance=ExtResource("lista_fantasmas")]
+acima = NodePath("../moradores")
+
+[node name="painel_fantasmas" parent="." unique_id=1207423692 instance=ExtResource("baralho")]
 
 [node name="menu_acoes" type="Control" parent="." unique_id=1039218413]
 visible = false
@@ -246,42 +261,24 @@ theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="poder" type="Control" parent="."]
+[node name="poder" type="Control" parent="." unique_id=1908042785]
 texture_filter = 1
 custom_minimum_size = Vector2(84, 84)
 layout_mode = 3
 anchors_preset = 0
-offset_left = 6.0
+offset_left = 24.0
 offset_top = 176.0
-offset_right = 90.0
+offset_right = 108.0
 offset_bottom = 260.0
 script = ExtResource("poder_atrair")
 icone = ExtResource("magnet")
 
-[node name="lista_fantasmas" type="Control" parent="."]
-texture_filter = 1
-layout_mode = 3
-anchors_preset = 0
-offset_left = 16.0
-offset_top = 270.0
-offset_right = 136.0
-offset_bottom = 330.0
-script = ExtResource("lista_fantasmas")
-
-[node name="titulo" type="Label" parent="lista_fantasmas"]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 120.0
-offset_bottom = 29.0
-theme_override_font_sizes/font_size = 24
-text = "Fantasmas"
-
-[node name="modelo_mais_um" type="Label" parent="."]
+[node name="modelo_mais_um" type="Label" parent="." unique_id=2125056056]
 visible = false
 theme_override_font_sizes/font_size = 34
 text = "+1"
 
-[node name="modelo_letreiro" type="Label" parent="."]
+[node name="modelo_letreiro" type="Label" parent="." unique_id=1489966346]
 visible = false
 theme_override_font_sizes/font_size = 52
 text = "LETREIRO!"

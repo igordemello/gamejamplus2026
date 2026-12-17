@@ -10,8 +10,8 @@
 [ext_resource type="PackedScene" path="res://scene/policial.tscn" id="77_policial"]
 [ext_resource type="PackedScene" uid="uid://qb38oyv1yqku" path="res://scene/lore.tscn" id="79_lore"]
 [ext_resource type="PackedScene" path="res://scene/endless.tscn" id="82_endless"]
-[ext_resource type="PackedScene" path="res://scene/ui/hud.tscn" id="hud"]
-[ext_resource type="PackedScene" path="res://scene/fases/casa/casa_level.tscn" id="level"]
+[ext_resource type="PackedScene" uid="uid://lrcbhpvtqw63" path="res://scene/ui/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" uid="uid://bobnnc6svda2" path="res://scene/fases/casa/casa_level.tscn" id="level"]
 [ext_resource type="PackedScene" path="res://scene/pos.tscn" id="pos"]
 
 [node name="casa" type="Node2D" unique_id=102113114 node_paths=PackedStringArray("ponto_fuga", "chao", "y_sort")]
@@ -27,19 +27,20 @@ inimigos = Dictionary[int, PackedScene]({
 metadata/_edit_vertical_guides_ = [960.0]
 metadata/_edit_horizontal_guides_ = [540.0]
 
-[node name="UI_main" parent="." instance=ExtResource("hud")]
+[node name="UI_main" parent="." unique_id=434501319 instance=ExtResource("hud")]
 
-[node name="level" parent="." instance=ExtResource("level")]
+[node name="level" parent="." unique_id=1388200202 instance=ExtResource("level")]
 
 [node name="noite" type="CanvasModulate" parent="." unique_id=1253976247]
 color = Color(0.42, 0.38, 0.6, 1)
 
-[node name="pos" parent="." instance=ExtResource("pos")]
+[node name="pos" parent="." unique_id=1463627649 instance=ExtResource("pos")]
 
-[node name="camera" type="Camera2D" parent="." unique_id=1801471344]
+[node name="camera" type="Camera2D" parent="." unique_id=1801471344 node_paths=PackedStringArray("area")]
 position = Vector2(960, 540)
 zoom = Vector2(0.62, 0.62)
 script = ExtResource("30_camera")
+area = NodePath("../level/limite_camera")
 
 [node name="pausa" parent="." unique_id=1771912377 instance=ExtResource("31_pausa")]
 
