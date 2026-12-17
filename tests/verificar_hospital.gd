@@ -24,7 +24,7 @@ func _initialize() -> void:
 	# 1) cada camada do Aseprite é um Sprite2D com a base no pixel mais de baixo, no grupo certo
 	# (a esticada à mão, como o asfalto, fica onde foi posta)
 	var Fase = load("res://addons/fase_aseprite/fase_aseprite.gd")
-	var camadas = Fase.dados("res://assets/fase2/Hospital.aseprite").camadas
+	var camadas = Fase.dados("res://assets/aseprite/Hospital.aseprite").camadas
 	var no_base = func(c):
 		var no = level.get_node(Fase.pai_de(c)).find_child(c.nome, true, false)
 		return no is Sprite2D and no.texture and no.texture.get_height() == c.h and (no.scale != Vector2.ONE or no.position.y == c.y + c.h)
@@ -36,7 +36,7 @@ func _initialize() -> void:
 
 	# 2) montar de novo não muda nada (o plugin roda toda vez que o .aseprite muda)
 	var antes = level.find_children("*", "", true, false).size()
-	Fase.atualizar(level, "res://assets/fase2/Hospital.aseprite")
+	Fase.atualizar(level, "res://assets/aseprite/Hospital.aseprite")
 	await process_frame
 	checar(level.find_children("*", "", true, false).size() == antes and camadas.all(no_base), "atualizar de novo não cria nem mexe em nada")
 

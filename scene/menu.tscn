@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://1qe8xrw78jt5"]
 
-[ext_resource type="Script" path="res://scripts/menu.gd" id="1_e5g8k"]
 [ext_resource type="PackedScene" path="res://scene/config.tscn" id="2_config"]
 [ext_resource type="FontFile" uid="uid://bw8xfuto4kao2" path="res://fonts/Halloween Spooky.otf" id="3_15se8"]
 [ext_resource type="Shader" uid="uid://bo6qi60mj0v2y" path="res://assets/neblina.gdshader" id="3_neblina"]
@@ -52,7 +51,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_e5g8k")
 
 [node name="1" type="TextureRect" parent="." unique_id=648783289]
 texture_filter = 1

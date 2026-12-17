@@ -1,18 +1,18 @@
 [gd_scene format=3 uid="uid://pj3aryisx2gm"]
 
 [ext_resource type="Script" uid="uid://bw7nrx0p5hwbr" path="res://scripts/hub.gd" id="1_hub"]
-[ext_resource type="Texture2D" uid="uid://68li4ld8xkqq" path="res://assets/hub/chao.png" id="2_chao"]
-[ext_resource type="Texture2D" uid="uid://clnib34rd3rno" path="res://assets/hub/paredes_laterais.png" id="3_paredes"]
-[ext_resource type="Texture2D" uid="uid://dnwpwt3hnnutm" path="res://assets/hub/parede_inferior.png" id="3_parede_inferior"]
-[ext_resource type="Texture2D" uid="uid://cp0c2uxy61o60" path="res://assets/hub/parede_superior.png" id="3_parede_superior"]
+[ext_resource type="Texture2D" uid="uid://uvwb5xirt1yh" path="res://assets/aseprite/Hub/fundo/chao.png" id="2_4ssj5"]
 [ext_resource type="Shader" uid="uid://bo6qi60mj0v2y" path="res://assets/neblina.gdshader" id="4_neblina"]
 [ext_resource type="Texture2D" uid="uid://dx4o3ndwfgpui" path="res://assets/pentagrama.png" id="5_penta"]
 [ext_resource type="Material" path="res://assets/brilho.tres" id="6_brilho"]
 [ext_resource type="Texture2D" uid="uid://bjdqxsq72odh3" path="res://assets/luz.tres" id="7_luz"]
+[ext_resource type="Texture2D" uid="uid://d0i0bvk6gikk6" path="res://assets/aseprite/Hub/paredes_por_baixo/paredes_laterais.png" id="7_ytvwf"]
+[ext_resource type="Texture2D" uid="uid://cjq2o6723sy0u" path="res://assets/aseprite/Hub/ysort/parede_superior.png" id="8_a1xe4"]
 [ext_resource type="PackedScene" path="res://scene/vela.tscn" id="8_vela"]
+[ext_resource type="Texture2D" uid="uid://di4yu5ljdes4h" path="res://assets/aseprite/Hub/ysort/parede_inferior.png" id="9_6gae0"]
 [ext_resource type="Script" uid="uid://7xlexbafd3ed" path="res://scripts/fantasma_hub.gd" id="9_fantasma"]
-[ext_resource type="Script" uid="uid://b4q0v2vod0hy2" path="res://scripts/limite_camera.gd" id="10_vista"]
 [ext_resource type="Script" uid="uid://b4deurdln0fr8" path="res://scripts/camera.gd" id="10_camera"]
+[ext_resource type="Script" uid="uid://b4q0v2vod0hy2" path="res://scripts/limite_camera.gd" id="10_vista"]
 [ext_resource type="PackedScene" path="res://scene/pos.tscn" id="11_pos"]
 [ext_resource type="PackedScene" path="res://scene/pausa.tscn" id="12_pausa"]
 [ext_resource type="PackedScene" path="res://scene/ui/selecao_fases.tscn" id="13_selecao"]
@@ -31,10 +31,6 @@
 [sub_resource type="AtlasTexture" id="AtlasTexture_simbolo"]
 atlas = ExtResource("5_penta")
 region = Rect2(704, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_logo"]
-atlas = ExtResource("14_logo")
-region = Rect2(146, 391, 787, 298)
 
 [sub_resource type="Gradient" id="Gradient_brasas"]
 offsets = PackedFloat32Array(0, 0.5, 1)
@@ -62,10 +58,16 @@ shader_parameter/pixel = 4.0
 shader_parameter/degraus = 4.0
 shader_parameter/borda = 0.0
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_logo"]
+atlas = ExtResource("14_logo")
+region = Rect2(146, 391, 787, 298)
+
 [node name="hub" type="Node2D" unique_id=440392624]
 script = ExtResource("1_hub")
 
-[node name="fundo" type="ColorRect" parent="." unique_id=1287261821]
+[node name="fundo" type="Node2D" parent="." unique_id=1436844706]
+
+[node name="preto" type="ColorRect" parent="fundo" unique_id=1287261821]
 offset_left = -1500.0
 offset_top = -1500.0
 offset_right = 3400.0
@@ -74,10 +76,12 @@ mouse_filter = 2
 color = Color(0, 0, 0, 1)
 metadata/_edit_lock_ = true
 
-[node name="chao" type="Sprite2D" parent="." unique_id=565771121]
+[node name="chao" type="Sprite2D" parent="fundo" unique_id=565771121]
 texture_filter = 1
-texture = ExtResource("2_chao")
+position = Vector2(371, 965)
+texture = ExtResource("2_4ssj5")
 centered = false
+offset = Vector2(0, -532)
 metadata/_edit_lock_ = true
 
 [node name="pentagrama" type="Node2D" parent="." unique_id=1981702518]
@@ -164,32 +168,36 @@ offset_bottom = 965.0
 mouse_filter = 2
 metadata/_edit_lock_ = true
 
+[node name="paredes_por_baixo" type="Node2D" parent="." unique_id=1700433445]
+
+[node name="paredes_laterais" type="Sprite2D" parent="paredes_por_baixo" unique_id=52136852]
+texture_filter = 1
+position = Vector2(364, 925)
+texture = ExtResource("7_ytvwf")
+centered = false
+offset = Vector2(0, -556)
+metadata/_edit_lock_ = true
+
 [node name="ysort" type="Node2D" parent="." unique_id=1621663429]
 y_sort_enabled = true
 
 [node name="paredes" type="Node2D" parent="ysort" unique_id=175474286]
 y_sort_enabled = true
 
-[node name="paredes_laterais" type="Sprite2D" parent="ysort/paredes" unique_id=52136852]
-texture_filter = 1
-texture = ExtResource("3_paredes")
-centered = false
-metadata/_edit_lock_ = true
-
 [node name="parede_superior" type="Sprite2D" parent="ysort/paredes" unique_id=196893566]
 texture_filter = 1
-position = Vector2(0, 464)
-texture = ExtResource("3_parede_superior")
+position = Vector2(379, 464)
+texture = ExtResource("8_a1xe4")
 centered = false
-offset = Vector2(0, -464)
+offset = Vector2(0, -95)
 metadata/_edit_lock_ = true
 
 [node name="parede_inferior" type="Sprite2D" parent="ysort/paredes" unique_id=1900723762]
 texture_filter = 1
-position = Vector2(0, 1019)
-texture = ExtResource("3_parede_inferior")
+position = Vector2(364, 1019)
+texture = ExtResource("9_6gae0")
 centered = false
-offset = Vector2(0, -1019)
+offset = Vector2(0, -94)
 metadata/_edit_lock_ = true
 
 [node name="velas" type="Node2D" parent="ysort" unique_id=257429354]
@@ -224,23 +232,29 @@ y_sort_enabled = true
 position = Vector2(1350, 621)
 script = ExtResource("9_fantasma")
 voa = true
+pode_ir_pro_meio = true
+como_gente = false
 
 [node name="cavaleiro" parent="ysort/fantasmas" unique_id=2109898036 instance=ExtResource("f1_cavaleiro")]
 position = Vector2(684, 497)
 script = ExtResource("9_fantasma")
-pode_ir_pro_meio = false
 voa = false
+pode_ir_pro_meio = false
+como_gente = false
 
 [node name="cavaleiro2" parent="ysort/fantasmas" unique_id=1336008344 instance=ExtResource("f1_cavaleiro")]
 position = Vector2(1234, 497)
 script = ExtResource("9_fantasma")
-pode_ir_pro_meio = false
 voa = false
+pode_ir_pro_meio = false
+como_gente = false
 
 [node name="crianca" parent="ysort/fantasmas" unique_id=1633669153 instance=ExtResource("f2_crianca")]
 position = Vector2(670, 874)
 script = ExtResource("9_fantasma")
 voa = false
+pode_ir_pro_meio = true
+como_gente = false
 
 [node name="lagrimas" parent="ysort/fantasmas/crianca" index="1" unique_id=1204665808]
 visible = false
@@ -249,17 +263,22 @@ visible = false
 position = Vector2(961, 686)
 script = ExtResource("9_fantasma")
 voa = true
+pode_ir_pro_meio = true
+como_gente = false
 
 [node name="geleia" parent="ysort/fantasmas" unique_id=2128658580 instance=ExtResource("f4_geleia")]
 position = Vector2(943, 889)
 script = ExtResource("9_fantasma")
 voa = false
+pode_ir_pro_meio = true
+como_gente = false
 
 [node name="zumbi" parent="ysort/fantasmas" unique_id=1359661480 instance=ExtResource("f5_zumbi")]
 position = Vector2(1247, 901)
 script = ExtResource("9_fantasma")
-como_gente = true
 voa = false
+pode_ir_pro_meio = true
+como_gente = true
 
 [node name="AnimatedSprite2D" parent="ysort/fantasmas/zumbi" index="0" unique_id=1521644950]
 animation = &"andar_frente"
@@ -268,23 +287,29 @@ animation = &"andar_frente"
 position = Vector2(510, 730)
 script = ExtResource("9_fantasma")
 voa = false
+pode_ir_pro_meio = true
+como_gente = false
 
 [node name="caveira" parent="ysort/fantasmas" unique_id=130740025 instance=ExtResource("f7_caveira")]
 position = Vector2(962, 498)
 script = ExtResource("9_fantasma")
-pode_ir_pro_meio = false
 voa = false
+pode_ir_pro_meio = false
+como_gente = false
 
 [node name="palhaco" parent="ysort/fantasmas" unique_id=423496139 instance=ExtResource("f8_palhaco")]
 position = Vector2(569, 668)
 script = ExtResource("9_fantasma")
 voa = true
+pode_ir_pro_meio = true
+como_gente = false
 
 [node name="possuida" parent="ysort/fantasmas" unique_id=1301043847 instance=ExtResource("f9_possuida")]
 position = Vector2(1406, 782)
 script = ExtResource("9_fantasma")
-como_gente = true
 voa = false
+pode_ir_pro_meio = true
+como_gente = true
 
 [node name="noite" type="CanvasModulate" parent="." unique_id=1080406632]
 color = Color(0.38, 0.33, 0.55, 1)
@@ -298,7 +323,7 @@ mouse_filter = 2
 script = ExtResource("10_vista")
 metadata/_edit_lock_ = true
 
-[node name="camera" type="Camera2D" parent="." node_paths=PackedStringArray("area") unique_id=880030520]
+[node name="camera" type="Camera2D" parent="." unique_id=880030520 node_paths=PackedStringArray("area")]
 position = Vector2(959, 694)
 ignore_rotation = false
 script = ExtResource("10_camera")

@@ -1,31 +1,33 @@
 [gd_scene format=3 uid="uid://bobnnc6svda2"]
 
 [ext_resource type="PackedScene" uid="uid://bvro6fjibueab" path="res://scene/npc.tscn" id="1_atexv"]
+[ext_resource type="Texture2D" uid="uid://bxojfhogysrl5" path="res://assets/aseprite/Casa/fundo/grama.png" id="1_x1ei5"]
+[ext_resource type="Texture2D" uid="uid://dw4gc1avxd3a6" path="res://assets/aseprite/Casa/fundo/chao.png" id="4_bbtq2"]
+[ext_resource type="Texture2D" uid="uid://bajkurpj7dmwe" path="res://assets/aseprite/Casa/fundo/tapete.png" id="5_3xptd"]
 [ext_resource type="Script" uid="uid://cl8fiy8r766f2" path="res://scripts/objeto_levitavel.gd" id="5_52fq0"]
-[ext_resource type="Texture2D" uid="uid://qmpjsyiljvbw" path="res://assets/cenario em partes/Casa_gramachao.png" id="11_2iacw"]
-[ext_resource type="Texture2D" uid="uid://gd0regqg5x46" path="res://assets/cenario em partes/Casa_chao.png" id="12_55q24"]
-[ext_resource type="Texture2D" uid="uid://btekpfhu26ebe" path="res://assets/cenario em partes/Casa.png" id="12_mj2rm"]
-[ext_resource type="Texture2D" uid="uid://evv0r7ijhbxn" path="res://assets/cenario em partes/layoutcasa.png" id="13_k1uip"]
-[ext_resource type="Texture2D" uid="uid://d3fg1hde2ttr4" path="res://assets/cenario em partes/paredaoquasebaixomeioesquerda.png" id="14_tabkr"]
-[ext_resource type="Texture2D" uid="uid://dgye8cgkmdnt1" path="res://assets/cenario em partes/parededomeio.png" id="15_3s21c"]
-[ext_resource type="Texture2D" uid="uid://c1ip57kpuinqc" path="res://assets/cenario em partes/paredemeiodireita.png" id="16_lbghd"]
-[ext_resource type="Texture2D" uid="uid://vbqrhm0niecs" path="res://assets/cenario em partes/paredemuitoquasebaixnomeio.png" id="17_27mjc"]
-[ext_resource type="Texture2D" uid="uid://dkrhj5frj058h" path="res://assets/cenario em partes/paredequasebaixonadireitinha.png" id="18_7jo04"]
-[ext_resource type="Texture2D" uid="uid://e2vawelrbt36" path="res://assets/cenario em partes/paredes.png" id="19_wlb85"]
-[ext_resource type="Texture2D" uid="uid://e0rs76m23lwf" path="res://assets/cenario em partes/sombras.png" id="20_si276"]
+[ext_resource type="Texture2D" uid="uid://dbmaux0etbbgf" path="res://assets/aseprite/Casa/fundo/sombras.png" id="6_8qlu4"]
+[ext_resource type="Texture2D" uid="uid://b02ldgdhlqsdj" path="res://assets/aseprite/Casa/paredes_por_baixo/paredes.png" id="8_o8s8i"]
+[ext_resource type="Texture2D" uid="uid://cpfxcdsb3aoe0" path="res://assets/aseprite/Casa/paredes_por_baixo/layoutcasa.png" id="9_keeiu"]
+[ext_resource type="Texture2D" uid="uid://d0out60tupbp7" path="res://assets/aseprite/Casa/paredes_por_baixo/porta.png" id="10_nlxbc"]
+[ext_resource type="Texture2D" uid="uid://ylgel637de01" path="res://assets/aseprite/Casa/ysort/parede_do_meio.png" id="11_nw84y"]
+[ext_resource type="Texture2D" uid="uid://c3sv0fvdr05tl" path="res://assets/aseprite/Casa/ysort/parede_da_frente.png" id="12_iye2o"]
+[ext_resource type="Texture2D" uid="uid://bdyelkpwpqwca" path="res://assets/aseprite/Casa/ysort/parede_baixo_esquerda.png" id="13_qsbh4"]
+[ext_resource type="Texture2D" uid="uid://bmvpjnfwh4emq" path="res://assets/aseprite/Casa/ysort/parede_meio_direita.png" id="14_xrd6j"]
+[ext_resource type="Texture2D" uid="uid://dyuqopn2wfp5j" path="res://assets/aseprite/Casa/ysort/parede_baixo_meio.png" id="15_mwv2t"]
+[ext_resource type="Texture2D" uid="uid://7ihh73k38y7n" path="res://assets/aseprite/Casa/ysort/parede_baixo_direita.png" id="16_rjyqb"]
+[ext_resource type="Texture2D" uid="uid://ddil8brct3rmp" path="res://assets/aseprite/Casa/ysort/lareira.png" id="17_8bkbn"]
+[ext_resource type="Texture2D" uid="uid://cyfa8sle2mo2q" path="res://assets/aseprite/Casa/ysort/mesa_escritorio.png" id="18_x2jsq"]
+[ext_resource type="Texture2D" uid="uid://bbe0lwqf16es4" path="res://assets/aseprite/Casa/ysort/pia.png" id="19_ps4i3"]
+[ext_resource type="Texture2D" uid="uid://bpxtp7apyw5on" path="res://assets/aseprite/Casa/ysort/privada.png" id="20_06vkn"]
+[ext_resource type="Texture2D" uid="uid://c6b66dp2il0m5" path="res://assets/aseprite/Casa/ysort/estante.png" id="23_rb7qi"]
+[ext_resource type="Texture2D" uid="uid://bhdjvi5di3i5p" path="res://assets/aseprite/Casa/ysort/cama_quarto_roxo.png" id="24_eku66"]
 [ext_resource type="SpriteFrames" uid="uid://by3mtajcqbmgp" path="res://assets/npc/atleta.tres" id="32_cheer"]
 [ext_resource type="SpriteFrames" uid="uid://dgx33l351u2" path="res://assets/npc/hippie.tres" id="33_hippie"]
 [ext_resource type="SpriteFrames" uid="uid://bqkofi0uvl1ic" path="res://assets/npc/psicopata.tres" id="34_psicopata"]
 [ext_resource type="SpriteFrames" uid="uid://tajn12nb78nh" path="res://assets/npc/advogado.tres" id="35_advogado"]
 [ext_resource type="Script" uid="uid://1ycno03slfgr" path="res://scripts/ponto_spawn.gd" id="43_ponto"]
-[ext_resource type="Texture2D" uid="uid://dohej111kditl" path="res://assets/PROPS/TAPETE.png" id="46_mikqm"]
-[ext_resource type="Texture2D" uid="uid://b7vcby70cu5e3" path="res://assets/PROPS/LAREIRA.png" id="47_f6gw7"]
-[ext_resource type="Texture2D" uid="uid://bdqp6u2sqyx57" path="res://assets/PROPS/MESA.png" id="48_q2wo2"]
-[ext_resource type="Texture2D" uid="uid://4bciw0c0iqmk" path="res://assets/PROPS/PIA.png" id="49_jsx3b"]
-[ext_resource type="Texture2D" uid="uid://bxmlx1dwvv01m" path="res://assets/PROPS/PRIVADA.png" id="50_wneqp"]
 [ext_resource type="Texture2D" uid="uid://oacsoh0o2vm8" path="res://assets/PROPS/fogão.png" id="51_wneqp"]
 [ext_resource type="Texture2D" uid="uid://42fqw8n8nm0u" path="res://assets/PROPS/geladeira.png" id="52_drius"]
-[ext_resource type="Texture2D" uid="uid://chg3yt3crja7n" path="res://assets/PROPS/ESTANTE.png" id="53_ot6di"]
 [ext_resource type="Texture2D" uid="uid://diotrfteacnu" path="res://assets/PROPS/l1.png" id="54_cwgim"]
 [ext_resource type="Texture2D" uid="uid://c3qyatnhoecam" path="res://assets/PROPS/l2.png" id="55_lrg3j"]
 [ext_resource type="Texture2D" uid="uid://2ambjiwlx7bq" path="res://assets/PROPS/l3.png" id="56_xhm3f"]
@@ -35,7 +37,6 @@
 [ext_resource type="Texture2D" uid="uid://bvor6ahqs6y2v" path="res://assets/PROPS/vela3-8709.png" id="59_0j7ji"]
 [ext_resource type="Texture2D" uid="uid://cc7yu2yu4n4h3" path="res://assets/PROPS/vela2-8706.png" id="60_0j7ji"]
 [ext_resource type="NavigationPolygon" uid="uid://bxj8f55y1bvtg" path="res://assets/navegacao_fora.tres" id="60_nav_fora"]
-[ext_resource type="Texture2D" uid="uid://dil33ichqbsi" path="res://assets/PROPS/CAMA.png" id="61_4itfr"]
 [ext_resource type="Script" uid="uid://cyy25g11keopn" path="res://scripts/luz.gd" id="61_luz"]
 [ext_resource type="Texture2D" uid="uid://li7fed8avs1x" path="res://assets/PROPS/armario.png" id="61_n4uk7"]
 [ext_resource type="Texture2D" uid="uid://bjdqxsq72odh3" path="res://assets/luz.tres" id="62_luz_tex"]
@@ -136,7 +137,7 @@ outlines = Array[PackedVector2Array]([PackedVector2Array(1087, 775, 1455, 775, 1
 texture_filter = 1
 position = Vector2(959.99994, 540)
 scale = Vector2(2.045, 2.045)
-texture = ExtResource("11_2iacw")
+texture = ExtResource("1_x1ei5")
 metadata/_edit_lock_ = true
 
 [node name="neblina_fora" type="ColorRect" parent="fundo" unique_id=1739269782]
@@ -187,19 +188,24 @@ color_ramp = SubResource("Gradient_some")
 
 [node name="chao" type="Sprite2D" parent="fundo" unique_id=1750618319]
 texture_filter = 1
-position = Vector2(959.99994, 540)
-texture = ExtResource("12_55q24")
+position = Vector2(229, 1095)
+texture = ExtResource("4_bbtq2")
+centered = false
+offset = Vector2(0, -1040)
 metadata/_edit_lock_ = true
 
 [node name="tapete" type="Sprite2D" parent="fundo" unique_id=2143294567]
-position = Vector2(879, 267)
-texture = ExtResource("46_mikqm")
+position = Vector2(636, 386)
+texture = ExtResource("5_3xptd")
+centered = false
+offset = Vector2(0, -250)
 
 [node name="sombras" type="Sprite2D" parent="fundo" unique_id=2140932617]
 texture_filter = 1
-position = Vector2(943, 1190)
-texture = ExtResource("20_si276")
-offset = Vector2(16.999939, -650)
+position = Vector2(193, 1129)
+texture = ExtResource("6_8qlu4")
+centered = false
+offset = Vector2(0, -1074)
 metadata/_edit_lock_ = true
 
 [node name="fumaca_pista" type="ColorRect" parent="fundo" unique_id=239467769]
@@ -220,17 +226,28 @@ script = ExtResource("70_globo")
 
 [node name="paredes_por_baixo" type="Node2D" parent="." unique_id=2094521160]
 
-[node name="layoutcasa" type="Sprite2D" parent="paredes_por_baixo" unique_id=267741825 groups=["parede"]]
-texture_filter = 1
-position = Vector2(959.99994, 540)
-texture = ExtResource("13_k1uip")
-metadata/_edit_lock_ = true
-
 [node name="paredes" type="Sprite2D" parent="paredes_por_baixo" unique_id=923571337 groups=["parede"]]
 texture_filter = 1
-position = Vector2(959.99994, 540)
-texture = ExtResource("19_wlb85")
+position = Vector2(224, 1095)
+texture = ExtResource("8_o8s8i")
+centered = false
+offset = Vector2(0, -1088)
 metadata/_edit_lock_ = true
+
+[node name="layoutcasa" type="Sprite2D" parent="paredes_por_baixo" unique_id=267741825 groups=["parede"]]
+texture_filter = 1
+position = Vector2(224, 1031)
+texture = ExtResource("9_keeiu")
+centered = false
+offset = Vector2(0, -1044)
+metadata/_edit_lock_ = true
+
+[node name="porta" type="Sprite2D" parent="paredes_por_baixo" unique_id=1224240793 groups=["parede"]]
+texture_filter = 1
+position = Vector2(1227, 720)
+texture = ExtResource("10_nlxbc")
+centered = false
+offset = Vector2(0, -337)
 
 [node name="ysort" type="Node2D" parent="." unique_id=1688193088]
 y_sort_enabled = true
@@ -240,44 +257,50 @@ y_sort_enabled = true
 
 [node name="parede_do_meio" type="Sprite2D" parent="ysort/paredes" unique_id=1849567217 groups=["parede"]]
 texture_filter = 1
-position = Vector2(939, 519)
-texture = ExtResource("15_3s21c")
-offset = Vector2(20.999939, 21)
+position = Vector2(240, 521)
+texture = ExtResource("11_nw84y")
+centered = false
+offset = Vector2(0, -386)
 metadata/_edit_lock_ = true
 
 [node name="parede_da_frente" type="Sprite2D" parent="ysort/paredes" unique_id=1950870334 groups=["parede"]]
 texture_filter = 1
-position = Vector2(936, 1102)
-texture = ExtResource("12_mj2rm")
-offset = Vector2(23.999939, -562)
+position = Vector2(496, 1095)
+texture = ExtResource("12_iye2o")
+centered = false
+offset = Vector2(0, -80)
 metadata/_edit_lock_ = true
 
 [node name="parede_baixo_esquerda" type="Sprite2D" parent="ysort/paredes" unique_id=1571195807 groups=["parede"]]
 texture_filter = 1
-position = Vector2(936, 776)
-texture = ExtResource("14_tabkr")
-offset = Vector2(23.999939, -236)
+position = Vector2(241, 782)
+texture = ExtResource("13_qsbh4")
+centered = false
+offset = Vector2(0, -91)
 metadata/_edit_lock_ = true
 
 [node name="parede_meio_direita" type="Sprite2D" parent="ysort/paredes" unique_id=754183506 groups=["parede"]]
 texture_filter = 1
-position = Vector2(1466, 587)
-texture = ExtResource("16_lbghd")
-offset = Vector2(-506.00006, -47)
+position = Vector2(1328, 583)
+texture = ExtResource("14_xrd6j")
+centered = false
+offset = Vector2(0, -78)
 metadata/_edit_lock_ = true
 
 [node name="parede_baixo_meio" type="Sprite2D" parent="ysort/paredes" unique_id=873489229 groups=["parede"]]
 texture_filter = 1
-position = Vector2(939, 964)
-texture = ExtResource("17_27mjc")
-offset = Vector2(20.999939, -424)
+position = Vector2(816, 970)
+texture = ExtResource("15_mwv2t")
+centered = false
+offset = Vector2(0, -82)
 metadata/_edit_lock_ = true
 
 [node name="parede_baixo_direita" type="Sprite2D" parent="ysort/paredes" unique_id=1350781756 groups=["parede"]]
 texture_filter = 1
-position = Vector2(1586, 836)
-texture = ExtResource("18_7jo04")
-offset = Vector2(-626.00006, -296)
+position = Vector2(1471, 839)
+texture = ExtResource("16_rjyqb")
+centered = false
+offset = Vector2(0, -84)
 metadata/_edit_lock_ = true
 
 [node name="moveis" type="Node2D" parent="ysort" unique_id=1841421519]
@@ -285,24 +308,32 @@ y_sort_enabled = true
 
 [node name="lareira" type="Sprite2D" parent="ysort/moveis" unique_id=1828273965 groups=["movel"]]
 texture_filter = 1
-position = Vector2(872, 47)
-texture = ExtResource("47_f6gw7")
+position = Vector2(829, 122)
+texture = ExtResource("17_8bkbn")
+centered = false
+offset = Vector2(0, -115)
 
 [node name="mesa_escritorio" type="Sprite2D" parent="ysort/moveis" unique_id=406286221 groups=["movel"]]
 texture_filter = 1
-position = Vector2(1356, 237)
-texture = ExtResource("48_q2wo2")
-offset = Vector2(0, 43)
+position = Vector2(1248, 233)
+texture = ExtResource("18_x2jsq")
+centered = false
+offset = Vector2(0, -5)
+metadata/acima_da_base = 94
 
 [node name="pia" type="Sprite2D" parent="ysort/moveis" unique_id=1697815559 groups=["movel"]]
 texture_filter = 1
-position = Vector2(1653, 325)
-texture = ExtResource("49_jsx3b")
+position = Vector2(1554, 358)
+texture = ExtResource("19_ps4i3")
+centered = false
+offset = Vector2(0, -58)
 
 [node name="privada" type="Sprite2D" parent="ysort/moveis" unique_id=1159096629 groups=["movel"]]
 texture_filter = 1
-position = Vector2(1579, 321)
-texture = ExtResource("50_wneqp")
+position = Vector2(1551, 354)
+texture = ExtResource("20_06vkn")
+centered = false
+offset = Vector2(0, -57)
 
 [node name="fogao" type="Sprite2D" parent="ysort/moveis" unique_id=1094918961 groups=["movel", "quebravel"]]
 texture_filter = 1
@@ -318,13 +349,18 @@ offset = Vector2(5, -32)
 
 [node name="estante" type="Sprite2D" parent="ysort/moveis" unique_id=713878309 groups=["movel"]]
 texture_filter = 1
-position = Vector2(1357, 111)
-texture = ExtResource("53_ot6di")
+position = Vector2(1206, 119)
+texture = ExtResource("23_rb7qi")
+centered = false
+offset = Vector2(0, -34)
+metadata/acima_da_base = 54
 
 [node name="cama_quarto_roxo" type="Sprite2D" parent="ysort/moveis" unique_id=366651124 groups=["movel", "quebravel"]]
 texture_filter = 1
-position = Vector2(767, 800)
-texture = ExtResource("61_4itfr")
+position = Vector2(718, 859)
+texture = ExtResource("24_eku66")
+centered = false
+offset = Vector2(0, -100)
 
 [node name="armario" type="Sprite2D" parent="ysort/moveis" unique_id=1167194819 groups=["movel", "quebravel"]]
 texture_filter = 1
@@ -334,8 +370,10 @@ offset = Vector2(1, -32)
 
 [node name="cama_quarto_roxo_fixa" type="Sprite2D" parent="ysort/moveis" unique_id=322167262 groups=["movel"]]
 texture_filter = 1
-position = Vector2(767, 800)
-texture = ExtResource("61_4itfr")
+position = Vector2(718, 859)
+texture = ExtResource("24_eku66")
+centered = false
+offset = Vector2(0, -100)
 
 [node name="objetos" type="Node2D" parent="ysort" unique_id=1347903720]
 y_sort_enabled = true
@@ -617,7 +655,7 @@ lampadas = 16
 
 [node name="fogo_lareira" type="CPUParticles2D" parent="." unique_id=815584450]
 material = ExtResource("71_brilho")
-position = Vector2(875, 76)
+position = Vector2(881, 94)
 amount = 30
 lifetime = 0.7
 emission_shape = 3
@@ -634,7 +672,7 @@ color_ramp = SubResource("Gradient_fogo")
 [node name="luzes" type="Node2D" parent="." unique_id=802874722]
 
 [node name="lareira" type="PointLight2D" parent="luzes" unique_id=1566802471]
-position = Vector2(861, 120)
+position = Vector2(867, 138)
 color = Color(1, 0.5, 0.18, 1)
 energy = 1.3
 texture = ExtResource("62_luz_tex")
@@ -945,7 +983,7 @@ script = ExtResource("43_ponto")
 [node name="pontos_lareira" type="Node2D" parent="." unique_id=2008083306]
 
 [node name="lareira1" type="Marker2D" parent="pontos_lareira" unique_id=279216836 groups=["lareira"]]
-position = Vector2(877, 125)
+position = Vector2(883, 143)
 script = ExtResource("43_ponto")
 
 [node name="area_vaso_corredor" type="Polygon2D" parent="." unique_id=1730245599]

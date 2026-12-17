@@ -37,6 +37,16 @@ func rodar() -> void:
 	var area = house.ui.get_node("area_jogo")
 	var cards = house.ui.get_node("painel_fantasmas/lista")
 
+	# 0) arte do Casa.aseprite: cada camada é um Sprite2D com a base no lugar (o (0, 0) dela fica em (112, -57))
+	var Fase = load("res://addons/fase_aseprite/fase_aseprite.gd")
+	var level = house.get_node("level")
+	var camadas = Fase.dados("res://assets/aseprite/Casa.aseprite").camadas
+	var no_base = func(c):
+		var no = level.get_node(Fase.pai_de(c)).find_child(c.nome, true, false)
+		return no is Sprite2D and no.texture.get_height() == c.h and (no.scale != Vector2.ONE or no.position + Vector2(0, no.get_meta("acima_da_base", 0)) == Vector2(112 + c.x, -57 + c.y + c.h))
+	checar(camadas.size() > 15 and camadas.all(no_base), "as %d camadas do Casa.aseprite viraram sprites com a base no lugar" % camadas.size())
+	checar(level.get_node("ysort/objetos/livro1").position.y > level.get_node("ysort/moveis/mesa_escritorio").position.y, "livros na frente da mesa do escritório")
+
 	# 1) cão: a faixa entre a parede e o quarto agora é quarto (proibido pro cão)
 	var card_cao = cards.get_node("card_cao")
 	checar(house.comodo_em(Vector2(250, 465)) == "quarto", "faixa da parede esquerda é quarto")
