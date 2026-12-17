@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://buqoioeshya8m"
-path="res://.godot/imported/medo1.png-214cf4256d819742bd724e42119cabc2.ctex"
+uid="uid://df617y2a0qaxg"
+path="res://.godot/imported/NoteParticle0.png-23e6a15ad024daabd26e5ed9607cb021.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/UI/medo/medo1.png"
-dest_files=["res://.godot/imported/medo1.png-214cf4256d819742bd724e42119cabc2.ctex"]
+source_file="res://assets/UI/NoteParticle0.png"
+dest_files=["res://.godot/imported/NoteParticle0.png-23e6a15ad024daabd26e5ed9607cb021.ctex"]
 
 [params]
 

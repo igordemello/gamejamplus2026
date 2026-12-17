@@ -72,7 +72,8 @@ columns = 2
 
 [node name="niveis" type="Control" parent="painel/margem/coluna/topo/textos/medidor" unique_id=566716705]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(186, 27)
+texture_filter = 1
+custom_minimum_size = Vector2(186, 32)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2

@@ -31,7 +31,7 @@ func rodar() -> void:
 	var vaso_seta = house.tutorial.alvo
 	var na_tela = (vaso_seta.global_position - cam.position) * cam.zoom.x
 	checar(cam.zoom_alvo >= cam.zoom_aproximar and cam.position.distance_to(cam.limitar(vaso_seta.global_position, cam.zoom.x)) < 20.0, "câmera foi até o vaso do tutorial (%s, vaso a %s do meio da tela)" % [vaso_seta.name, na_tela])
-	checar(house.tutorial.passos.any(func(p): return "4 quadradinhos acesos" in p.texto), "texto do infarto fala dos 4 quadradinhos acesos")
+	checar(house.tutorial.passos.any(func(p): return "nível 4 de medo" in p.texto), "texto do infarto fala do nível 4 de medo")
 	house.tutorial.terminar()
 	await esperar(10)
 	var area = house.ui.get_node("area_jogo")

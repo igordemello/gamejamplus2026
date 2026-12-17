@@ -18,7 +18,6 @@ const TREME = [0.0, 0.0, 0.0, 0.0, 1.0, 2.0]
 @onready var rotulo: Label = $botao/rotulo
 
 var npc: Npc
-var emojis: Array[Texture2D] = []
 var nivel: int = 0
 # "" na festa, "Possuído", "Morreu" ou "Fugiu"
 var estado: String = ""
@@ -39,9 +38,8 @@ func _ready() -> void:
 		if not botao.disabled:
 			pular_emoji(1.35))
 
-func mostrar(alvo: Npc, lista: Array[Texture2D], espera: float) -> void:
+func mostrar(alvo: Npc, espera: float) -> void:
 	npc = alvo
-	emojis = lista
 	retrato.texture = rosto()
 	trocar_nivel(npc.nivel_medo)
 	# chega deslizando da direita, um atrás do outro
@@ -105,7 +103,7 @@ func estado_agora() -> String:
 func trocar_nivel(novo: int) -> void:
 	var subiu = nivel > 0 and novo > nivel
 	nivel = novo
-	emoji.texture = emojis[clampi(nivel - 1, 0, emojis.size() - 1)]
+	emoji.texture = Npc.emoji(nivel)
 	botao.tooltip_text = "%s - %s" % [npc.dados_lore().nome, Npc.NOME_NIVEL[nivel]]
 	if subiu:
 		pular_emoji(1.9)

@@ -75,7 +75,7 @@ func _ready() -> void:
 	selo = Node2D.new()
 	selo.z_index = 2
 	selo.material = SEM_LUZ
-	selo.position = Vector2(0, topo_desenho - 44.0)
+	selo.position = Vector2(0, topo_desenho - 54.0)
 	selo.draw.connect(_desenhar_selo)
 	add_child(selo)
 	acima = Node2D.new()
@@ -101,7 +101,7 @@ func _process(delta: float) -> void:
 	silhueta.material.set_shader_parameter("forca", (0.45 + 0.1 * sin(tempo_fx * 2.0) + prep) * alfa)
 	luz_aura.energy = (0.15 + 0.05 * sin(tempo_fx * 1.6) + prep * 0.8 + soco) * alfa
 	# pronto pra usar, o selo boia
-	selo.position.y = topo_desenho - 44.0 + (roundf(sin(tempo_fx * 2.5) * 1.5) if restante <= 0.0 else 0.0)
+	selo.position.y = topo_desenho - 54.0 + (roundf(sin(tempo_fx * 2.5) * 1.5) if restante <= 0.0 else 0.0)
 	# se preparando, olha pro alvo
 	if preparando >= 0.0 and is_instance_valid(alvo) and absf(alvo.global_position.x - global_position.x) > 8.0:
 		sprite.flip_h = alvo.global_position.x < global_position.x

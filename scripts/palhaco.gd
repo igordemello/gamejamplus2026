@@ -6,6 +6,9 @@ extends Fantasma
 # segundos entre uma nota e outra subindo em volta dele
 @export var intervalo_notas: float = 0.25
 @export var duracao_nota: float = 1.4
+# as imagens das notas (cada uma sorteia uma) e quanto elas aparecem: bem fracas, pra não poluir
+@export var texturas_notas: Array[Texture2D] = [preload("res://assets/UI/NoteParticle0.png"), preload("res://assets/UI/NoteParticle1.png")]
+@export var opacidade_notas: float = 0.35
 
 @export var raio_balao: float = 250.0
 @export var medo_balao: int = 36
@@ -21,7 +24,7 @@ var comodo_musica: String = ""
 var tempo_musica: float = 0.0
 var tempo_balanco: float = 0.0
 var proxima_nota: float = 0.0
-# cada nota é [posição, idade]
+# cada nota é [posição, idade, textura]
 var lista_notas: Array = []
 var alvo: Npc
 var som_inflando: AudioStreamPlayer
@@ -31,6 +34,7 @@ func _ready() -> void:
 	sprite.frame_changed.connect(_on_quadro_mudou)
 	sprite.animation_finished.connect(sprite.play.bind("parado"))
 	notas.draw.connect(_desenhar_notas)
+	notas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 func area_de(acao: Acao) -> Dictionary:
 	return area_comodo() if acao.metodo == &"musica_de_circo" else area_raio(raio_balao)
@@ -53,7 +57,7 @@ func _process(delta: float) -> void:
 		if proxima_nota <= 0.0:
 			proxima_nota = intervalo_notas
 			# dos lados, pra não tampar a cara dele
-			lista_notas.append([Vector2(randf_range(40.0, 130.0) * [-1, 1].pick_random(), randf_range(-110.0, 10.0)), 0.0])
+			lista_notas.append([Vector2(randf_range(40.0, 130.0) * [-1, 1].pick_random(), randf_range(-110.0, 10.0)), 0.0, texturas_notas.pick_random()])
 		if tempo_musica <= 0.0:
 			remove_from_group("musica")
 			create_tween().set_ignore_time_scale().tween_property(musica, "volume_linear", 0.001, 0.4).finished.connect(musica.stop)
@@ -100,15 +104,14 @@ func _on_quadro_mudou() -> void:
 	tween.tween_property(sprite, "scale", escala_sprite * 1.3, 0.06)
 	tween.tween_property(sprite, "scale", escala_sprite, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
-# notas brancas com borda preta subindo, balançando e sumindo
+# notas subindo, balançando e sumindo, em 2x e em pixel inteiro (o nó tem filtro nearest)
 func _desenhar_notas() -> void:
 	for nota in lista_notas:
+		var textura: Texture2D = nota[2]
+		if textura == null:
+			continue
 		var vida = nota[1] / duracao_nota
-		var alfa = minf(vida * 5.0, 1.0) * (1.0 - vida)
-		var p = nota[0] + Vector2(sin(nota[1] * 6.0) * 6.0, -vida * 50.0)
-		for camada in [[Color(0, 0, 0, alfa), 2.0], [Color(1, 1, 1, alfa), 0.0]]:
-			var cor = camada[0]
-			var borda = camada[1]
-			notas.draw_circle(p, 7.0 + borda, cor)
-			notas.draw_line(p + Vector2(6, 0), p + Vector2(6, -22), cor, 3.0 + borda * 2.0)
-			notas.draw_line(p + Vector2(6, -22), p + Vector2(14, -15), cor, 3.0 + borda * 2.0)
+		var alfa = minf(vida * 5.0, 1.0) * (1.0 - vida) * opacidade_notas
+		var p = (nota[0] + Vector2(sin(nota[1] * 6.0) * 6.0, -vida * 50.0)).round()
+		var tamanho = textura.get_size() * 2.0
+		notas.draw_texture_rect(textura, Rect2(p - tamanho / 2.0, tamanho), false, Color(1, 1, 1, alfa))

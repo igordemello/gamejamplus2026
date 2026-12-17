@@ -5,8 +5,6 @@ extends "res://scripts/quadro.gd"
 
 const LINHA = preload("res://scene/ui/morador.tscn")
 
-# um por nível de medo (1 normal ... 5 fugindo)
-@export var emojis: Array[Texture2D] = []
 # no endless quem saiu some da lista depois desse tempo, senão as ondas enchem a tela
 @export var tempo_sumir: float = 4.0
 
@@ -24,7 +22,7 @@ func _process(delta: float) -> void:
 		if not linhas.any(func(l): return l.npc == npc):
 			var linha = LINHA.instantiate()
 			grade.add_child(linha)
-			linha.mostrar(npc, emojis, 0.05 * chegando)
+			linha.mostrar(npc, 0.05 * chegando)
 			chegando += 1
 	if GameManager.endless:
 		for linha in linhas:

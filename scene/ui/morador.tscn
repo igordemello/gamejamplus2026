@@ -1,7 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/morador.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/UI/medo/medo1.png" id="2_medo"]
+[ext_resource type="Texture2D" path="res://assets/UI/nivelMedoEmojis.png" id="2_medo"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_medo1"]
+atlas = ExtResource("2_medo")
+region = Rect2(0, 0, 16, 16)
 
 [node name="morador" type="Control"]
 custom_minimum_size = Vector2(172, 52)
@@ -40,7 +44,7 @@ offset_right = 146.0
 offset_bottom = 42.0
 pivot_offset = Vector2(16, 16)
 mouse_filter = 2
-texture = ExtResource("2_medo")
+texture = SubResource("AtlasTexture_medo1")
 expand_mode = 1
 stretch_mode = 5
 

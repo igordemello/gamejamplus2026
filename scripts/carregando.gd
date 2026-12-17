@@ -64,7 +64,7 @@ func sumir() -> void:
 	tween.tween_property(fundo, "modulate:a", 0.0, 0.3)
 	tween.tween_callback(queue_free)
 
-# 5 quadradinhos que enchem com o progresso, como o medidor de medo
+# 5 quadradinhos que enchem com o progresso
 func desenhar_barra() -> void:
 	var lado = 22.0
 	var passo = (barra.size.x - lado) / 4.0

@@ -79,7 +79,7 @@ func comecar(casa, comeco_da_partida: bool = false) -> void:
 		{"texto": "Cada convidado tem uma fraqueza. Clique no da caveira!",
 			"alvo": marcado_vivo,
 			"feito": func(): return viu_lore and not house.get_node("lore").aberto},
-		{"texto": "Com %d quadradinhos acesos, a fraqueza mata do coração!" % Npc.NIVEL_INFARTO},
+		{"texto": "No nível %d de medo, a fraqueza mata do coração!" % Npc.NIVEL_INFARTO},
 		{"texto": "Pra vencer: casa vazia + 1 objetivo.",
 			"destaque": house.ui.get_node("objetivos"), "abrir_objetivos": true},
 		{"texto": "Ímã: prende alguém onde você quiser por %d s." % house.ui.poder.tempo_preso,

@@ -15,6 +15,9 @@ const NIVEL_CATEGORIA = [4, 3, 2, 1]
 # no 5 ele foge (e encher o medo de novo com a fraqueza também mata)
 const NOME_NIVEL = ["", "Normal", "Inquieto", "Assustado", "Insano", "Fugindo"]
 const NIVEL_INFARTO = 4
+# os emojis do nível de medo, 16x16 lado a lado (1 normal ... 5 fugindo): medidor, ficha e moradores usam
+const FOLHA_EMOJIS = preload("res://assets/UI/nivelMedoEmojis.png")
+static var emojis: Array[AtlasTexture] = []
 
 @export var house: House
 # animações desse npc (gotica.tres, cheerleader.tres...), precisa ter "andar" desenhada virada pra direita
@@ -174,6 +177,7 @@ func _ready() -> void:
 	medidor.z_index = 2
 	medidor.position = Vector2(0, topo_desenho - 16.0)
 	medidor.material = SEM_LUZ
+	medidor.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(medidor)
 	medidor.draw.connect(_desenhar_medidor)
 	# sombra no chão, embaixo dos pés (fica no lugar quando ele pula de susto)
@@ -681,7 +685,17 @@ func mostrar_exclamacao(texto: String) -> void:
 	tween_exclamacao.tween_interval(0.35)
 	tween_exclamacao.tween_property(exclamacao, "modulate:a", 0.0, 0.2)
 
-# barra de medo com os 5 níveis em quadradinhos em cima e a sanidade embaixo
+# o emoji do nível de medo (1 a 5), recortado da folha
+static func emoji(nivel: int) -> AtlasTexture:
+	if emojis.is_empty():
+		for i in 5:
+			var recorte = AtlasTexture.new()
+			recorte.atlas = FOLHA_EMOJIS
+			recorte.region = Rect2(i * 16, 0, 16, 16)
+			emojis.append(recorte)
+	return emojis[clampi(nivel, 1, 5) - 1]
+
+# barra de medo com o emoji do nível em cima e a sanidade embaixo
 func _desenhar_medidor() -> void:
 	if alfa_medidor <= 0.01:
 		return
@@ -694,12 +708,8 @@ func _desenhar_medidor() -> void:
 	medidor.draw_rect(barra.grow(2.0), Color(0, 0, 0, a))
 	medidor.draw_rect(barra, Color(0.25, 0.25, 0.25, a))
 	medidor.draw_rect(Rect2(barra.position, Vector2(largura * barra_mostrada / 100.0, 8)), Color(1, 1, 1, a))
-	# os 5 quadradinhos de nível ocupam a largura toda da barra
-	var passo = (largura - 9.0) / 4.0
-	for i in 5:
-		var nivel = Rect2(-largura / 2.0 + i * passo, -12, 9, 7)
-		medidor.draw_rect(nivel.grow(1.5), Color(0, 0, 0, a))
-		medidor.draw_rect(nivel, Color(1, 1, 1, a) if i < nivel_medo else Color(0.25, 0.25, 0.25, a))
+	# o emoji do nível no meio, em cima da barra
+	medidor.draw_texture(emoji(nivel_medo), Vector2(-8, -20), Color(1, 1, 1, a))
 	# a sanidade numa barrinha fina embaixo: o escudo que segura o medo
 	var escudo_rect = Rect2(-largura / 2.0, 12, largura, 3)
 	medidor.draw_rect(escudo_rect.grow(1.5), Color(0, 0, 0, a))
@@ -836,8 +846,8 @@ func marcar() -> void:
 	marca.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	marca.material = SEM_LUZ
 	marca.modulate = Color(1, 0.25, 0.25)
-	# acima do medidor de medo (os quadradinhos de nível sobem até uns 14 px do ponto dele)
-	altura_marca = medidor.position.y - 28.0
+	# acima do medidor de medo (o emoji do nível sobe até 20 px do ponto dele)
+	altura_marca = medidor.position.y - 34.0
 	# sem medidor, logo acima da cabeça: o primeiro pixel do desenho, não o topo do quadro (a criança é baixinha)
 	var imagem = sprite.sprite_frames.get_frame_texture("andar", 0).get_image()
 	var margem = imagem.get_used_rect().position.y if imagem and not imagem.is_empty() else 0

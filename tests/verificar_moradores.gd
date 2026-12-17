@@ -72,7 +72,7 @@ func rodar() -> void:
 	var npc = linha.npc
 	npc.nivel_medo = 3
 	await esperar(2)
-	checar(linha.emoji.texture == janela.emojis[2], "emoji muda com o nível de medo")
+	checar(linha.emoji.texture == load("res://scripts/npc.gd").emoji(3), "emoji muda com o nível de medo")
 
 	# clique abre a ficha com zoom
 	var lore = house.get_node("lore")

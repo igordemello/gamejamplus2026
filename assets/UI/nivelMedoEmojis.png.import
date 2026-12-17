@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c07lppjl072m1"
-path="res://.godot/imported/medo3.png-5b8b513148b37ecea70091c9769a44dd.ctex"
+uid="uid://d2rccwp3ac13w"
+path="res://.godot/imported/nivelMedoEmojis.png-33060104c173104703a22ef60b7d5a91.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/UI/medo/medo3.png"
-dest_files=["res://.godot/imported/medo3.png-5b8b513148b37ecea70091c9769a44dd.ctex"]
+source_file="res://assets/UI/nivelMedoEmojis.png"
+dest_files=["res://.godot/imported/nivelMedoEmojis.png-33060104c173104703a22ef60b7d5a91.ctex"]
 
 [params]
 

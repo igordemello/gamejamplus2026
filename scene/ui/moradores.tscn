@@ -1,11 +1,6 @@
 [gd_scene format=3 uid="uid://bve4r5ep67qi1"]
 
 [ext_resource type="Script" uid="uid://b8q60syiaitvd" path="res://scripts/moradores.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://buqoioeshya8m" path="res://assets/UI/medo/medo1.png" id="2_medo1"]
-[ext_resource type="Texture2D" uid="uid://buneuaniv8bne" path="res://assets/UI/medo/medo2.png" id="3_medo2"]
-[ext_resource type="Texture2D" uid="uid://c07lppjl072m1" path="res://assets/UI/medo/medo3.png" id="4_medo3"]
-[ext_resource type="Texture2D" uid="uid://mcak0bra8v04" path="res://assets/UI/medo/medo4.png" id="5_medo4"]
-[ext_resource type="Texture2D" uid="uid://c5ruv5eaobqny" path="res://assets/UI/medo/medo5.png" id="6_medo5"]
 
 [node name="moradores" type="PanelContainer" unique_id=308649680]
 custom_minimum_size = Vector2(380, 0)
@@ -19,7 +14,6 @@ offset_bottom = 320.0
 grow_horizontal = 0
 mouse_filter = 2
 script = ExtResource("1_script")
-emojis = Array[Texture2D]([ExtResource("2_medo1"), ExtResource("3_medo2"), ExtResource("4_medo3"), ExtResource("5_medo4"), ExtResource("6_medo5")])
 metadata/_edit_vertical_guides_ = [1904.0]
 
 [node name="margem" type="MarginContainer" parent="." unique_id=562881863]
