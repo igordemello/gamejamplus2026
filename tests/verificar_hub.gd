@@ -29,7 +29,7 @@ func _initialize() -> void:
 	var camera: Camera2D = hub.get_node("camera")
 	var jogar: Button = hub.get_node("ui/jogar")
 	var fantasmas = hub.fantasmas()
-	checar(fantasmas.size() >= 10 and fantasmas.all(func(f): return f.sprite.sprite_frames and not f.is_in_group("fantasma")), "%d fantasmas, a cena de cada um sem o script do jogo" % fantasmas.size())
+	checar(fantasmas.size() == 12 and fantasmas.all(func(f): return f.sprite.sprite_frames and not f.is_in_group("fantasma")), "%d fantasmas, a cena de cada um sem o script do jogo" % fantasmas.size())
 
 	# a intro em ordem
 	var fade = hub.get_node("ui/fade")
@@ -52,7 +52,8 @@ func _initialize() -> void:
 	checar(fantasmas.all(func(f): return not f.visible), "os fantasmas ficam escondidos na intro")
 	var do_meio = fantasmas.reduce(func(a, b): return a if a.meio().distance_to(hub.pentagrama.global_position) < b.meio().distance_to(hub.pentagrama.global_position) else b)
 	checar(do_meio.pode_ir_pro_meio and do_meio.meio().distance_to(hub.pentagrama.global_position) < 20.0, "o do meio do pentagrama é sorteado, nunca cavaleiro nem caveira (%s)" % do_meio.name)
-	checar(fantasmas.filter(func(f): return f.como_gente).size() == 2 and hub.get_node("ysort/fantasmas/zumbi").get_child(0).get_class() == "Node2D", "a possuída e o zumbi têm a sombra dos NPCs")
+	var assassinada = hub.get_node("ysort/fantasmas/assassinada")
+	checar(fantasmas.filter(func(f): return f.como_gente).size() == 3 and hub.get_node("ysort/fantasmas/zumbi").get_child(0).get_class() == "Node2D" and assassinada.voa and assassinada.get_child(0).get_class() == "Node2D", "a possuída, o zumbi e a assassinada têm a sombra dos NPCs")
 	checar(logo.visible and logo.get_global_rect().end.x > 1800.0 and logo.size.x < 300.0, "a logo fica pequena no canto da intro")
 	var sombra = hub.get_node("pentagrama/sombra_jogar")
 	checar(sombra.visible and jogar.get_global_rect().get_center().y < hub.get_viewport_rect().size.y / 2.0, "o Jogar flutua acima do meio da tela, com a sombra no pentagrama")
@@ -114,7 +115,8 @@ func _initialize() -> void:
 	checar(carta != null and carta.cena.resource_path == falante.scene_file_path and (na_tela.x < tela.x / 2.0) == (dialogo.lugar_carta.position.x > tela.x / 2.0), "a carta dele aparece na outra metade da tela (%s)" % dialogo.nome.text)
 	var cadeados = carta.trancadas.values().filter(func(l): return l.get_node("cadeado").visible)
 	checar(not carta.get_node("trava").visible and cadeados.is_empty() and not carta.is_processing(), "a carta vem sem trava e sem cadeado nas habilidades")
-	checar(falante.destacado and dados_dialogos[String(falante.name)].dialogos_meio.has(Array(dialogo.falas)) and dialogo.texto.text == dialogo.falas[0] and dialogo.seta.visible, "o do meio do pentagrama fala o diálogo do meio, com contorno")
+	var primeira_fala = dialogo.falas[0] if dialogo.falas[0] != "" else "..."
+	checar(falante.destacado and dados_dialogos[String(falante.name)].dialogos_meio.has(Array(dialogo.falas)) and dialogo.texto.text == primeira_fala and dialogo.seta.visible, "o do meio do pentagrama fala o diálogo do meio, com contorno")
 	var passa = InputEventAction.new()
 	passa.action = "ui_accept"
 	passa.pressed = true
@@ -159,7 +161,7 @@ func _initialize() -> void:
 	hub.queue_free()
 	await esperar(3)
 
-	# voltando após concluir a campanha: sem intro, oito presos e três personagens livres
+	# voltando após concluir a campanha: sem intro, nove presos e três personagens livres
 	gm.fases_vencidas = gm.FASES_CAMPANHA.duplicate()
 	var hub2 = load("res://scene/hub.tscn").instantiate()
 	root.add_child(hub2)
@@ -171,7 +173,7 @@ func _initialize() -> void:
 	var presos = presentes.filter(func(f): return f.prisao != null)
 	presos.sort_custom(func(a, b): return a.prisao.lugar.x < b.prisao.lugar.x)
 	var livres = presentes.filter(func(f): return f.prisao == null)
-	checar(presos.size() == 8 and livres.size() == 3 and livres.all(func(f): return f.name in [&"caveira", &"cavaleiro", &"cavaleiro2"]), "o Caveira e os cavaleiros ficam livres, os outros oito presos")
+	checar(presos.size() == 9 and livres.size() == 3 and livres.all(func(f): return f.name in [&"caveira", &"cavaleiro", &"cavaleiro2"]), "o Caveira e os cavaleiros ficam livres, os outros nove presos")
 	checar(hub2.do_meio == null and presos.all(func(f): return f.prisao.lugar == hub2.posicoes_presos[f.name]), "presos espalhados nas laterais e abaixo do pentagrama vazio")
 	checar(presos.all(func(f): return f.prisao.permanente and f.prisao.visible and f.sprite.material.get_shader_parameter("cinza") == 1.0), "cada preso usa a marca permanente cinza do policial")
 	var dialogo2 = hub2.get_node("ui/dialogo")
@@ -193,7 +195,7 @@ func _initialize() -> void:
 	checar(hub2.fantasmas().size() >= 10 and hub2.fantasmas().all(func(f): return f.visible and f.prisao == null) and hub2.do_meio != null and hub2.get_node("prisoes").get_child_count() == 0, "trocar para um slot sem campanha concluída restaura os fantasmas livres e o sorteio")
 	gm.fases_vencidas = gm.FASES_CAMPANHA.duplicate()
 	gm.slot_alterado.emit()
-	checar(hub2.get_node("prisoes").get_child_count() == 8 and hub2.do_meio == null, "recarregar o slot concluído restaura oito prisões sem duplicar")
+	checar(hub2.get_node("prisoes").get_child_count() == 9 and hub2.do_meio == null, "recarregar o slot concluído restaura nove prisões sem duplicar")
 
 	print("FALHAS: ", falhas.size())
 	quit(1 if falhas.size() > 0 else 0)

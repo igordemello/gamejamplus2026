@@ -170,6 +170,11 @@
             ]
         ]
     },
+    "assassinada": {
+        "dialogos": [[""]],
+        "dialogos_meio": [[""]],
+        "dialogos_preso": [[""]]
+    },
     "possuida": {
         "dialogos": [
             [

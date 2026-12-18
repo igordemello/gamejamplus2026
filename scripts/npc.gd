@@ -143,6 +143,11 @@ var last_susto: String = ""
 # quando diferente de zero o npc corre reto até bater numa parede e fica atordoado
 var direcao_correr: Vector2 = Vector2.ZERO
 var tempo_stun: float = 0.0
+var suspenso_por: Fantasma
+var altura_suspensao: float = 0.0
+var escala_cabeca_suspensa: float = 1.0
+var altura_extra_cabeca: float = 0.0
+var desenho_suspenso: Node2D
 # quanto da barra de susto cai por segundo enquanto está atordoado
 var dreno_medo: float = 0.0
 # enquanto for > 0 anda com o dobro da velocidade (fugindo pra outro cômodo)
@@ -216,7 +221,7 @@ func _process(delta: float) -> void:
 		anel.queue_redraw()
 	esbranquecer(possuivel_agora and is_in_group("npc"))
 	if marca:
-		marca.position.y = roundf(lerpf(altura_marca_perto, altura_marca, alfa_medidor)) + roundf(sin(Time.get_ticks_msec() / 300.0) * 2.0)
+		marca.position.y = roundf(lerpf(altura_marca_perto, altura_marca, alfa_medidor)) + roundf(sin(Time.get_ticks_msec() / 300.0) * 2.0) - altura_suspensao - altura_extra_cabeca
 	if current_estado == Estado.Infarta:
 		processar_infarto(delta)
 		return
@@ -229,7 +234,9 @@ func _process(delta: float) -> void:
 
 	# sendo arrastado pelo poder de atrair: inclina pra onde está indo; depois volta a ficar reto
 	var inclinacao = 0.0
-	if atraido and not agent.is_navigation_finished():
+	if altura_suspensao > 0.0:
+		inclinacao = sin(tempo_jogo * 23.0) * 0.15
+	elif atraido and not agent.is_navigation_finished():
 		inclinacao = clampf(velocity.x / 800.0, -0.35, 0.35)
 	if inclinacao != 0.0 or sprite.rotation != 0.0:
 		sprite.rotation = lerpf(sprite.rotation, inclinacao, minf(12.0 * delta, 1.0))
@@ -237,7 +244,12 @@ func _process(delta: float) -> void:
 			sprite.rotation = 0.0
 
 	# parado fica no primeiro quadro; andando vira pro lado que está indo
-	if velocity.length() > 10.0:
+	if altura_suspensao > 0.0:
+		# As pernas se agitam enquanto a vítima tenta escapar.
+		sprite.play("andar")
+		sprite.speed_scale = 2.4
+		sprite.scale = escala_sprite * deformacao
+	elif velocity.length() > 10.0:
 		sprite.play("andar")
 		# correndo ou fugindo as pernas vão no dobro
 		sprite.speed_scale = 2.0 if tempo_correndo > 0.0 or current_estado == Estado.Foge else 1.0
@@ -262,6 +274,8 @@ func _physics_process(delta: float) -> void:
 	if tempo_stun > 0.0:
 		tempo_stun -= delta
 		barra_susto = maxf(barra_susto - dreno_medo * delta, 0.0)
+		return
+	if is_instance_valid(suspenso_por):
 		return
 
 	tempo_correndo = maxf(tempo_correndo - delta, 0.0)
@@ -502,7 +516,7 @@ func get_random_point_in_region(region: NavigationRegion2D) -> Vector2:
 # fantasma = quem assustou (null no objeto levitável e no interruptor, que não passam pela sanidade).
 # susto de fantasma: o tipo contra a fraqueza, a sanidade (escudo) e a repetição da mesma ação mudam o medo,
 # e a sanidade cai junto (só o medo sente a repetição)
-func tomar_susto(susto: String, pontosDeSusto: int, fantasma: Fantasma = null) -> void:
+func tomar_susto(susto: String, pontosDeSusto: int, fantasma: Fantasma = null, infarto_qualquer_tipo: bool = false) -> void:
 	if current_estado == Estado.Infarta:
 		return
 	if pontosDeSusto <= 0:
@@ -527,7 +541,7 @@ func tomar_susto(susto: String, pontosDeSusto: int, fantasma: Fantasma = null) -
 		if global_position.distance_to(cavaleiro.global_position) <= cavaleiro.raio_levitacao:
 			cavaleiro.reforcar(self)
 	house.registrar_susto(global_position)
-	somar_medo(pontos_recebidos, fantasma)
+	somar_medo(pontos_recebidos, fantasma, infarto_qualquer_tipo)
 
 # quanto a mesma ação ainda rende nele: perda_repeticao a cada vez, e cada vez é esquecida em tempo_esquecer
 func cansaco(susto: String) -> float:
@@ -539,13 +553,13 @@ func cansaco(susto: String) -> float:
 
 # enche a barra; cheia, sobe de nível. do 4 pro 5 o fantasma da fraqueza mata do coração em vez de fazer fugir,
 # e no 5 (fugindo) encher de novo com a fraqueza também mata. sem fantasma (objetos, medo passivo) ninguém foge
-func somar_medo(pontos: float, fantasma: Fantasma = null) -> void:
+func somar_medo(pontos: float, fantasma: Fantasma = null, infarto_qualquer_tipo: bool = false) -> void:
 	if current_estado == Estado.Infarta:
 		return
 	barra_susto = minf(barra_susto + pontos, 100.0)
 	if barra_susto < 100.0:
 		return
-	if nivel_medo >= NIVEL_INFARTO and mata_do_coracao(fantasma):
+	if nivel_medo >= NIVEL_INFARTO and (infarto_qualquer_tipo or mata_do_coracao(fantasma)):
 		infartar()
 		return
 	if nivel_medo >= 5:
@@ -615,7 +629,10 @@ func mouse_em_cima() -> bool:
 
 func desenho_contem(pos: Vector2) -> bool:
 	var tamanho = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame).get_size()
-	return Rect2(sprite.offset - tamanho / 2.0, tamanho).has_point(sprite.to_local(pos))
+	var largura_extra = tamanho.x * (escala_cabeca_suspensa - 1.0)
+	var altura_extra = altura_extra_cabeca / sprite.scale.y
+	var area = Rect2(sprite.offset - tamanho / 2.0 - Vector2(largura_extra / 2.0, altura_extra), tamanho + Vector2(largura_extra, altura_extra))
+	return area.has_point(sprite.to_local(pos))
 
 # nome do tipo, do npc ou, se ele não tiver, do visual
 func dados_lore() -> Dictionary:
@@ -735,6 +752,77 @@ func atordoar(tempo: float, dreno: float = 0.0) -> void:
 	dreno_medo = dreno
 	velocity = Vector2.ZERO
 
+# A Assassinada controla o movimento e levanta o desenho sobre a sombra.
+func suspender(fantasma: Fantasma) -> bool:
+	if not is_in_group("npc") or is_instance_valid(suspenso_por):
+		return false
+	suspenso_por = fantasma
+	sair_do_ponto()
+	indo_comer = null
+	direcao_correr = Vector2.ZERO
+	velocity = Vector2.ZERO
+	return true
+
+func levitar_suspenso(altura: float, escala_cabeca: float = 1.0) -> void:
+	var quadro = sprite.sprite_frames.get_frame_texture("andar", 0)
+	sprite.offset.y = 8.0 - quadro.get_height() / 2.0 - altura / sprite.scale.y
+	var extra = corte_cabeca(quadro.get_height()) * (escala_cabeca - 1.0) * sprite.scale.y
+	medidor.position.y = topo_desenho - 16.0 - altura - extra
+	exclamacao.position.y += altura_suspensao + altura_extra_cabeca - altura - extra
+	altura_suspensao = altura
+	altura_extra_cabeca = extra
+	escala_cabeca_suspensa = escala_cabeca
+	if escala_cabeca > 1.0:
+		if not is_instance_valid(desenho_suspenso):
+			desenho_suspenso = Node2D.new()
+			desenho_suspenso.self_modulate = sprite.self_modulate
+			desenho_suspenso.draw.connect(desenhar_cabeca_inchada)
+			sprite.add_child(desenho_suspenso)
+			sprite.self_modulate.a = 0.0
+		desenho_suspenso.queue_redraw()
+	elif is_instance_valid(desenho_suspenso):
+		sprite.self_modulate = desenho_suspenso.self_modulate
+		desenho_suspenso.hide()
+		desenho_suspenso.queue_free()
+		desenho_suspenso = null
+
+# Os sprites têm o pescoço na mesma altura, salvo visuais menores como a criança.
+func corte_cabeca(altura: float) -> float:
+	return clampf(float(sprite.sprite_frames.get_meta("corte_cabeca", roundf(altura * 0.42))), 1.0, altura - 1.0)
+
+# Redesenha o corpo no tamanho normal e aumenta apenas o pedaço da cabeça, ancorado no pescoço.
+func desenhar_cabeca_inchada() -> void:
+	var textura = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	var tamanho = textura.get_size()
+	var corte = corte_cabeca(tamanho.y)
+	var origem = -tamanho / 2.0
+	var corpo = Rect2(0.0, corte, tamanho.x, tamanho.y - corte)
+	var cabeca = Rect2(0.0, 0.0, tamanho.x, corte)
+	var tamanho_cabeca = cabeca.size * escala_cabeca_suspensa
+	var pos_cabeca = origem + Vector2((tamanho.x - tamanho_cabeca.x) / 2.0, corte - tamanho_cabeca.y)
+	var transformacao = Transform2D(0.0, Vector2(-1.0, 1.0) if sprite.flip_h else Vector2.ONE, 0.0, sprite.offset)
+	# O corpo balança a partir do pescoço, enquanto a cabeça permanece presa.
+	var pescoco = origem + Vector2(tamanho.x / 2.0, corte)
+	var giro = sin(tempo_jogo * 17.0) * 0.20 + sin(tempo_jogo * 31.0) * 0.07
+	var balanco = Transform2D(giro, pescoco) * Transform2D(0.0, -pescoco)
+	desenho_suspenso.draw_set_transform_matrix(transformacao * balanco)
+	desenho_suspenso.draw_texture_rect_region(textura, Rect2(origem + corpo.position, corpo.size), corpo)
+	desenho_suspenso.draw_set_transform_matrix(transformacao)
+	desenho_suspenso.draw_texture_rect_region(textura, Rect2(pos_cabeca, tamanho_cabeca), cabeca)
+
+func soltar_suspensao() -> void:
+	suspenso_por = null
+	levitar_suspenso(0.0)
+	sprite.stop()
+	sprite.speed_scale = 1.0
+	sprite.rotation = 0.0
+	if is_instance_valid(agent) and agent.is_inside_tree():
+		if atraido or current_estado == Estado.Foge:
+			agent.target_position = agent.target_position
+		else:
+			agent.target_position = global_position
+			tempo_atividade = 0.0
+
 # um inimigo (o padre) vem falar com ele: para onde está e espera. correndo, fugindo ou atraído, não
 func esperar_inimigo() -> void:
 	if atraido or tempo_correndo > 0.0 or direcao_correr != Vector2.ZERO or current_estado == Estado.Foge or current_estado == Estado.Infarta:
@@ -743,7 +831,7 @@ func esperar_inimigo() -> void:
 	tempo_atividade = maxf(tempo_atividade, 0.5)
 
 func pode_ser_atraido() -> bool:
-	return is_in_group("npc") and current_estado != Estado.Foge and current_estado != Estado.Infarta and not atraido
+	return is_in_group("npc") and current_estado != Estado.Foge and current_estado != Estado.Infarta and not atraido and not is_instance_valid(suspenso_por)
 
 # o poder do jogador: vai correndo até o ponto e só sai depois de ficar lá esse tempo
 func atrair(lugar: Vector2, tempo: float) -> void:
@@ -782,7 +870,7 @@ func processar_atraido(delta: float) -> void:
 		soltar_atracao()
 
 func pode_ir_comer() -> bool:
-	return not atraido and current_estado != Estado.Foge and current_estado != Estado.Infarta and tempo_stun <= 0.0 and direcao_correr == Vector2.ZERO and tempo_correndo <= 0.0 and not is_instance_valid(indo_comer)
+	return not atraido and current_estado != Estado.Foge and current_estado != Estado.Infarta and tempo_stun <= 0.0 and direcao_correr == Vector2.ZERO and tempo_correndo <= 0.0 and not is_instance_valid(indo_comer) and not is_instance_valid(suspenso_por)
 
 # sentiu o cheiro da comida da geleia: larga o que estava fazendo e vai até ela
 func ir_comer(comida: Node2D) -> void:
@@ -793,7 +881,7 @@ func ir_comer(comida: Node2D) -> void:
 
 # ficou tempo demais em cima de outro (House.vigiar_sobreposicao): vai pra outro lugar
 func redirecionar() -> bool:
-	if current_estado == Estado.Foge or current_estado == Estado.Infarta or tempo_stun > 0.0:
+	if current_estado == Estado.Foge or current_estado == Estado.Infarta or tempo_stun > 0.0 or is_instance_valid(suspenso_por):
 		return false
 	escolher_atividade()
 	return true
@@ -832,6 +920,8 @@ func fugir() -> void:
 func sair_da_festa() -> void:
 	if saindo:
 		return
+	if is_instance_valid(suspenso_por):
+		soltar_suspensao()
 	saindo = true
 	remove_from_group("npc")
 	house.pontuar("fuga")
@@ -850,7 +940,7 @@ func marcar() -> void:
 	marca.material = SEM_LUZ
 	marca.modulate = Color(1, 0.25, 0.25)
 	# acima do medidor de medo (o emoji do nível sobe até 20 px do ponto dele)
-	altura_marca = medidor.position.y - 34.0
+	altura_marca = topo_desenho - 16.0 - 34.0
 	# sem medidor, logo acima da cabeça: o primeiro pixel do desenho, não o topo do quadro (a criança é baixinha)
 	var imagem = sprite.sprite_frames.get_frame_texture("andar", 0).get_image()
 	var margem = imagem.get_used_rect().position.y if imagem and not imagem.is_empty() else 0
@@ -889,6 +979,8 @@ func mata_do_coracao(fantasma: Fantasma) -> bool:
 	return fantasma.tipo == fraqueza
 
 func infartar() -> void:
+	if is_instance_valid(suspenso_por):
+		soltar_suspensao()
 	current_estado = Estado.Infarta
 	atraido = false
 	# já não conta como npc: nenhum fantasma mira nele nem assusta mais

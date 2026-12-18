@@ -49,8 +49,9 @@ func abrir(cartas: Array, ja_escolhidas: Array, recorde: int) -> void:
 		if cartas[i].name in ja_escolhidas:
 			vaga.marcada = true
 			escolhidas.append(vaga)
-	# 5 por linha, a de baixo centralizada
-	%cartas.custom_minimum_size.x = 5 * vagas[0].custom_minimum_size.x + 4 * %cartas.get_theme_constant("h_separation")
+	# Duas fileiras, com a última centralizada.
+	var colunas = ceili(vagas.size() / 2.0)
+	%cartas.custom_minimum_size.x = colunas * vagas[0].custom_minimum_size.x + (colunas - 1) * %cartas.get_theme_constant("h_separation")
 	atualizar()
 	show()
 	# o título cai quicando e o resto aparece depois

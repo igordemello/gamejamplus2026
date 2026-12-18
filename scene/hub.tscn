@@ -30,6 +30,7 @@
 [ext_resource type="PackedScene" path="res://scene/caveira.tscn" id="f7_caveira"]
 [ext_resource type="PackedScene" uid="uid://b0ynon8qssiww" path="res://scene/palhaco.tscn" id="f8_palhaco"]
 [ext_resource type="PackedScene" path="res://scene/possuida.tscn" id="f9_possuida"]
+[ext_resource type="PackedScene" path="res://scene/assassinada.tscn" id="f10_assassinada"]
 
 [sub_resource type="Gradient" id="Gradient_brasas"]
 offsets = PackedFloat32Array(0, 0.5, 1)
@@ -328,6 +329,14 @@ abre_fases = false
 position = Vector2(1406, 782)
 script = ExtResource("9_fantasma")
 voa = false
+pode_ir_pro_meio = true
+como_gente = true
+abre_fases = false
+
+[node name="assassinada" parent="ysort/fantasmas" instance=ExtResource("f10_assassinada")]
+position = Vector2(1090, 923)
+script = ExtResource("9_fantasma")
+voa = true
 pode_ir_pro_meio = true
 como_gente = true
 abre_fases = false

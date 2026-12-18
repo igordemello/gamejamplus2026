@@ -22,6 +22,8 @@
 [ext_resource type="Script" uid="uid://b6cshrshcjpw4" path="res://scripts/baralho.gd" id="78_baralho"]
 [ext_resource type="PackedScene" path="res://scene/possuida.tscn" id="possuida_cena"]
 [ext_resource type="Texture2D" uid="uid://dlgpgodbfklwo" path="res://assets/pessoa posssuida/Pessoa Possuida.png" id="possuida_tex"]
+[ext_resource type="PackedScene" path="res://scene/assassinada.tscn" id="assassinada_cena"]
+[ext_resource type="Texture2D" uid="uid://cka72ys52cg5n" path="res://assets/assassinada/Assassinada.png" id="assassinada_tex"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_morc0"]
 atlas = ExtResource("11_morc")
@@ -114,6 +116,11 @@ icone = SubResource("AtlasTexture_icone_zumbi")
 layout_mode = 0
 cena = ExtResource("42_cao")
 icone = SubResource("AtlasTexture_icone_cao")
+
+[node name="card_assassinada" parent="lista" instance=ExtResource("10_card")]
+layout_mode = 0
+cena = ExtResource("assassinada_cena")
+icone = ExtResource("assassinada_tex")
 
 [node name="card_caveira" parent="lista" unique_id=1009804634 instance=ExtResource("10_card")]
 layout_mode = 0

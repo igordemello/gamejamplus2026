@@ -4,7 +4,7 @@ Os nomes de arquivo são só sugestão: com eles é só ligar no `scripts/som.gd
 
 ## Fantasmas
 
-Quase todas as ações já têm som: 21 das 23 tocam algo (7 das novas com som emprestado; o Cantar da possuída está mudo) (tabela `SONS` em `scripts/som.gd`). Se no jogo parece que não tem, é o volume: elas estão baixas de propósito, e morcego, cavaleiro, latido, arranhão e risada ficam entre -15 e -18 dB.
+Quase todas as ações já têm som: 23 das 25 tocam algo (9 das novas com som emprestado; o Cantar da possuída está mudo) (tabela `SONS` em `scripts/som.gd`). Se no jogo parece que não tem, é o volume: elas estão baixas de propósito, e morcego, cavaleiro, latido, arranhão e risada ficam entre -15 e -18 dB.
 
 | Fantasma | Ação | Som hoje |
 |---|---|---|
@@ -23,6 +23,8 @@ Quase todas as ações já têm som: 21 das 23 tocam algo (7 das novas com som e
 | Caveira | Risada / Mordida / Cabeçada | `caveira ahhaha.mp3` / `caveira mordida.mp3` / `caveira pow.mp3` |
 | Palhaço | Música / Balão | `musica palhaço.mp3` / `palhaço balao inflando.mp3` + `estourando.mp3` |
 | Palhaço | Se Repartir ao Meio | emprestado: `caveira mordida.mp3` grave (rachando), `geleia nhac.mp3` grave (engolindo) e `estourando.mp3` (fechando) |
+| Assassinada | Gritar | emprestado: `sustos/susto1.mp3` |
+| Assassinada | Enforcar | emprestado: `objeto levitado (sme loop).mp3` e `caveira pow.mp3` |
 | Pessoa Possuída | Atacar | emprestado: `cavaleiro shing.mp3` mais agudo, a cada facada |
 | Pessoa Possuída | Manipular | emprestado: `vush invocação.mp3` grave, na troca de corpo |
 | Pessoa Possuída | Cantar | sem som (a música do palhaço emprestada saiu: não combinava) |
@@ -41,6 +43,7 @@ Quase todas as ações já têm som: 21 das 23 tocam algo (7 das novas com som e
 - [ ] Pessoa Possuída, Cantar: cantoria desafinada e assustadora, em loop, uns 12 s (`possuida cantando.mp3`) e uma respiração ofegante pro descanso (`possuida ofegante.mp3`). Hoje a corrida e o descanso ficam mudos
 - [ ] Palhaço, Se Repartir ao Meio: corpo rasgando ao meio, "craaack" molhado (`palhaco rachando.mp3`), uma bocarra engolindo, "glup" grave (`palhaco engolindo.mp3`), mastigada abafada em loop enquanto a pessoa está dentro (`palhaco mastigando.mp3`) e um cuspe, "ptui" (`palhaco cuspindo.mp3`). Hoje é a mordida da caveira grave, o nhac da geleia grave e o estouro do balão ao fechar; a mastigada e o cuspe ficam mudos
 - [ ] Cavaleiro, Levitação: armadura chacoalhando e subindo (`cavaleiro levitando.mp3`) e as peças caindo de volta no lugar, "clank" metálico (`cavaleiro clank.mp3`). Hoje é a espada mais grave e o POW da caveira mais grave
+- [ ] Assassinada, Gritar: grito de fantasma (`assassinada grito.mp3`). Enforcar: fios tensos e sufocamento (`assassinada enforcar.mp3`), seguido da queda (`assassinada queda.mp3`). Hoje usa os sons emprestados da tabela.
 
 ### Bom ter: um som de aparecer pra cada fantasma
 
@@ -55,6 +58,7 @@ Hoje todos aparecem com o mesmo VUUSH + BUU da invocação. Um som próprio dá 
 - [ ] Zumbi: gemido "uuurgh"
 - [ ] Caveira: chocalho de ossos
 - [ ] Palhaço: buzina de palhaço ou risada
+- [ ] Assassinada: suspiro sobrenatural
 - [ ] Pessoa Possuída: o convidado sendo possuído, um gemido ou estalo de ossos
 
 ### Bom ter: pedaços de ação sem som

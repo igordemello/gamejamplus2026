@@ -212,7 +212,7 @@ func abrir_corpo() -> void:
 	# preso pelo ímã também)
 	var presa: Npc = null
 	for npc in no_comodo():
-		if npc.atraido or npc.is_in_group("inimigo"):
+		if npc.atraido or npc.is_in_group("inimigo") or is_instance_valid(npc.suspenso_por):
 			continue
 		if presa == null or global_position.distance_to(npc.global_position) < global_position.distance_to(presa.global_position):
 			presa = npc

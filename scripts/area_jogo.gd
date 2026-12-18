@@ -242,7 +242,7 @@ func _drop_data(_at_position: Vector2, card: Variant) -> void:
 # preso pelo ímã (marcado pode: possuir conta como morte)
 func possuivel(npc: Npc, card: Variant) -> bool:
 	var limite = card.get("sanidade_possuir") if card is Object else null
-	return limite and npc.sanidade < limite and not npc.atraido and not npc.is_in_group("inimigo")
+	return limite and npc.sanidade < limite and not npc.atraido and not npc.is_in_group("inimigo") and not is_instance_valid(npc.suspenso_por)
 
 func npc_possuivel_em(card: Variant, pos: Vector2) -> Npc:
 	for npc in get_tree().get_nodes_in_group("npc"):

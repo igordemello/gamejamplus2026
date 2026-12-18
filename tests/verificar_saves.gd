@@ -157,7 +157,7 @@ func _initialize() -> void:
 		vitoria.get_node("%menu").pressed.emit()
 		await process_frame
 		await process_frame
-		checar(current_scene.scene_file_path == "res://scene/hub.tscn" and current_scene.fantasmas().filter(func(f): return f.prisao != null).size() == 8 and not current_scene.selecao.visible, "retorno abre a sala pós-campanha com oito presos e a seleção fechada")
+		checar(current_scene.scene_file_path == "res://scene/hub.tscn" and current_scene.fantasmas().filter(func(f): return f.prisao != null).size() == 9 and not current_scene.selecao.visible, "retorno abre a sala pós-campanha com nove presos e a seleção fechada")
 	print("%d falhas" % falhas.size())
 	quit(1 if not falhas.is_empty() else 0)
 

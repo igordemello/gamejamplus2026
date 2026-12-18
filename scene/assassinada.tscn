@@ -1,0 +1,286 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://c5m5gtua1n6ju" path="res://scripts/assassinada.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dtu3rtcl8iegv" path="res://scripts/acao.gd" id="2_acao"]
+[ext_resource type="Texture2D" uid="uid://cka72ys52cg5n" path="res://assets/assassinada/Assassinada.png" id="3_parado"]
+[ext_resource type="Texture2D" uid="uid://cew4j0g5lwevw" path="res://assets/assassinada/Assassinada_grito.png" id="4_grito"]
+[ext_resource type="Texture2D" uid="uid://cjcarx5d2yali" path="res://assets/assassinada/Assassinada_enforcar.png" id="5_enforcar"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_grito1"]
+atlas = ExtResource("4_grito")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_grito2"]
+atlas = ExtResource("4_grito")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_grito3"]
+atlas = ExtResource("4_grito")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_grito4"]
+atlas = ExtResource("4_grito")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_grito5"]
+atlas = ExtResource("4_grito")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_grito6"]
+atlas = ExtResource("4_grito")
+region = Rect2(320, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_grito7"]
+atlas = ExtResource("4_grito")
+region = Rect2(384, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_enforcar1"]
+atlas = ExtResource("5_enforcar")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_enforcar2"]
+atlas = ExtResource("5_enforcar")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_enforcar3"]
+atlas = ExtResource("5_enforcar")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_enforcar4"]
+atlas = ExtResource("5_enforcar")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_enforcar5"]
+atlas = ExtResource("5_enforcar")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_enforcar6"]
+atlas = ExtResource("5_enforcar")
+region = Rect2(320, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_enforcar7"]
+atlas = ExtResource("5_enforcar")
+region = Rect2(384, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_enforcar8"]
+atlas = ExtResource("5_enforcar")
+region = Rect2(448, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_enforcar9"]
+atlas = ExtResource("5_enforcar")
+region = Rect2(512, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_enforcar10"]
+atlas = ExtResource("5_enforcar")
+region = Rect2(576, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_enforcar11"]
+atlas = ExtResource("5_enforcar")
+region = Rect2(640, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_enforcar12"]
+atlas = ExtResource("5_enforcar")
+region = Rect2(704, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_enforcar13"]
+atlas = ExtResource("5_enforcar")
+region = Rect2(768, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_enforcar14"]
+atlas = ExtResource("5_enforcar")
+region = Rect2(832, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_enforcar15"]
+atlas = ExtResource("5_enforcar")
+region = Rect2(896, 0, 64, 64)
+
+[sub_resource type="Resource" id="Resource_grito"]
+script = ExtResource("2_acao")
+nome = "Gritar"
+icone = SubResource("AtlasTexture_grito7")
+descricao = "Dá um grito que assusta todos os residentes do cômodo."
+recarga = 10.0
+metodo = &"gritar"
+resumo = "Grita e assusta todo o cômodo"
+propriedade_medo = &"medo_grito"
+em_grupo = true
+
+[sub_resource type="Resource" id="Resource_enforcar"]
+script = ExtResource("2_acao")
+nome = "Enforcar"
+icone = SubResource("AtlasTexture_enforcar14")
+descricao = "Puxa, levanta e enforca o residente mais próximo. Pode infartar qualquer tipo de residente se encher a barra de medo no nível 4 ou 5."
+recarga = 24.0
+metodo = &"enforcar"
+resumo = "Puxa e enforca o mais perto. Pode infartar qualquer tipo"
+propriedade_medo = &"medo_enforcar"
+preco = 1
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_assassinada"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_parado")
+}],
+"loop": 1,
+"name": &"parado",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_grito1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_grito2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_grito3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_grito4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_grito5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_grito6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_grito7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_grito5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_grito6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_grito7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_grito5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_grito6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_grito7")
+}],
+"loop": 0,
+"name": &"grito",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar9")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar10")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar11")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar12")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar13")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar14")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar15")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar13")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar14")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar15")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar13")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar14")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar15")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar13")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar14")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar15")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar13")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar14")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar15")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar13")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar14")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enforcar15")
+}],
+"loop": 0,
+"name": &"enforcar",
+"speed": 10.0
+}]
+
+[node name="Assassinada" type="Node2D"]
+script = ExtResource("1_script")
+custo = 8
+tier = 2
+tipo = 1
+acoes = Array[ExtResource("2_acao")]([SubResource("Resource_grito"), SubResource("Resource_enforcar")])
+raio_clique = 40.0
+pode_mover = true
+passeia = true
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -25)
+scale = Vector2(1.75, 1.75)
+sprite_frames = SubResource("SpriteFrames_assassinada")
+animation = &"parado"
+autoplay = "parado"
+offset = Vector2(0, -28)

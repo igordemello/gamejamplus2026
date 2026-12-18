@@ -9,11 +9,11 @@ const FUMACA = preload("res://scene/fumaca.tscn")
 const CONTORNO = preload("res://assets/contorno.tres")
 const MARCA = preload("res://scripts/marca_atracao.gd")
 
-# voa (morcego, diabrete, palhaço): balança no ar
+# voa (morcego, diabrete, palhaço, assassinada): balança no ar
 @export var voa: bool = false
 # pode ser sorteado pro meio do pentagrama (cavaleiro e caveira não)
 @export var pode_ir_pro_meio: bool = true
-# fica no chão como gente (possuída, zumbi): a sombra nos pés e a respiração dos NPCs
+# sombra no chão e respiração dos NPCs (possuída, zumbi, assassinada)
 @export var como_gente: bool = false
 # no fim do diálogo abre a seleção de fases (a caveira)
 @export var abre_fases: bool = false
@@ -55,7 +55,7 @@ func _ready() -> void:
 		# a sombra dos NPCs (raio 16 na escala 1.5 deles), crescendo com o desenho
 		var sombra = Node2D.new()
 		var raio = 16.0 * sprite.scale.x / 1.5
-		sombra.position = sprite.position
+		sombra.position = Vector2.ZERO if voa else sprite.position
 		sombra.draw.connect(func():
 			sombra.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.35))
 			sombra.draw_circle(Vector2.ZERO, raio, Color(0, 0, 0, 0.35)))

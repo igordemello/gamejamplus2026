@@ -99,12 +99,13 @@ func _process(delta: float) -> void:
 	silhueta.flip_h = sprite.flip_h
 	silhueta.offset = sprite.offset
 	silhueta.transform = sprite.transform
+	silhueta.visible = escala_cabeca_suspensa <= 1.0
 	var prep = clampf(preparando / preparo, 0.0, 1.0) if preparando >= 0.0 else 0.0
 	silhueta.material.set_shader_parameter("cor", COR_INIMIGO.lerp(Color.WHITE, prep * (0.5 + 0.5 * sin(tempo_fx * 30.0))))
 	silhueta.material.set_shader_parameter("forca", (0.45 + 0.1 * sin(tempo_fx * 2.0) + prep) * alfa)
 	luz_aura.energy = (0.15 + 0.05 * sin(tempo_fx * 1.6) + prep * 0.8 + soco) * alfa
 	# pronto pra usar, o selo boia
-	selo.position.y = topo_desenho - 54.0 + (roundf(sin(tempo_fx * 2.5) * 1.5) if restante <= 0.0 else 0.0)
+	selo.position.y = topo_desenho - 54.0 - altura_suspensao - altura_extra_cabeca + (roundf(sin(tempo_fx * 2.5) * 1.5) if restante <= 0.0 else 0.0)
 	# se preparando, olha pro alvo
 	if preparando >= 0.0 and is_instance_valid(alvo) and absf(alvo.global_position.x - global_position.x) > 8.0:
 		sprite.flip_h = alvo.global_position.x < global_position.x
@@ -124,7 +125,7 @@ func _physics_process(delta: float) -> void:
 	if restante > 0.0:
 		return
 	# atraído pelo ímã, atordoado ou correndo de um susto: não caça, e perde o preparo
-	if atraido or tempo_stun > 0.0 or tempo_correndo > 0.0 or direcao_correr != Vector2.ZERO:
+	if atraido or tempo_stun > 0.0 or tempo_correndo > 0.0 or direcao_correr != Vector2.ZERO or is_instance_valid(suspenso_por):
 		desistir()
 		return
 	if not alvo_valido(alvo):

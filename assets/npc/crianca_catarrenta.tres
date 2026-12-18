@@ -53,3 +53,4 @@ animations = [{
 }]
 metadata/fraqueza = "Aparicao"
 metadata/nome_tipo = "Criança"
+metadata/corte_cabeca = 36

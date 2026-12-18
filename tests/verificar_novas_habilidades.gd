@@ -1,6 +1,6 @@
 extends SceneTree
 
-# mordida do morcego, berro da criança, cutucada do diabrete, levitação do cavaleiro e o palhaço repartido
+# mordida do morcego, berro da criança, cutucada do diabrete, levitação do cavaleiro, palhaço e assassinada
 var falhas: int = 0
 var house
 
@@ -154,6 +154,74 @@ func _initialize() -> void:
 	checar(palhaco.engolido == null and not palhaco.repartido and palhaco.sprite.visible, "depois de 5 s cospe e fecha")
 	checar(a.tempo_stun <= 0.0 and a.global_position.distance_to(palhaco.global_position) > 20.0, "e a pessoa sai solta")
 	checar(palhaco.recarga_restante.get(repartir, 0.0) > 30.0, "a recarga é de 45 s")
+
+	# ---------- assassinada: grito e enforcamento
+	for npc in get_nodes_in_group("npc"):
+		npc.atordoar(30.0)
+		npc.global_position = house.ponto_na_casa(meio + Vector2(0, 900))
+	var assassinada = await colocar("res://scene/assassinada.tscn", meio)
+	assassinada.passeia = false
+	var grito = assassinada.acoes[0]
+	var enforcar = assassinada.acoes[1]
+	var frames = assassinada.sprite.sprite_frames
+	checar(assassinada.tier == 2 and assassinada.tipo == 1 and assassinada.comodo_spawn == "" and assassinada.mortes_para_liberar == 0, "Assassinada: Poltergeist tier 2 sem requisito")
+	var gritos = range(frames.get_frame_count("grito")).map(func(i): return int(frames.get_frame_texture("grito", i).region.position.x / 64) + 1)
+	var enforcamentos = range(frames.get_frame_count("enforcar")).map(func(i): return int(frames.get_frame_texture("enforcar", i).region.position.x / 64) + 1)
+	checar(gritos == [1, 2, 3, 4, 5, 6, 7, 5, 6, 7, 5, 6, 7] and enforcamentos == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 13, 14, 15, 13, 14, 15, 13, 14, 15, 13, 14, 15, 13, 14, 15], "grito repete os quadros 5, 6, 7 três vezes e enforcamento repete 13, 14, 15 seis vezes")
+	checar(not assassinada.gritar() and not assassinada.enforcar(), "sem residentes na área não começa")
+	a.global_position = meio + Vector2(40, 10)
+	b.global_position = house.ponto_na_casa(meio + Vector2(-110, 0))
+	san_a = a.sanidade
+	san_b = b.sanidade
+	san_c = c.sanidade
+	assassinada.executar(grito)
+	await esperar(150)
+	checar(a.sanidade < san_a and b.sanidade < san_b and c.sanidade == san_c and not assassinada.ocupado(), "Gritar assusta todos do cômodo e volta ao idle")
+	a.fraqueza = 0
+	a.nivel_medo = 4
+	a.sanidade = 0.0
+	a.barra_susto = 95.0
+	a.global_position = house.ponto_na_casa(meio + Vector2(100, 10))
+	b.global_position = house.ponto_na_casa(meio + Vector2(0, 900))
+	var chao = a.global_position
+	assassinada.executar(enforcar)
+	await esperar(24)
+	checar(a.global_position.distance_to(meio) < chao.distance_to(meio) and a.altura_suspensao < 1.0, "Enforcar puxa o residente para perto antes de levitar")
+	await esperar(76)
+	checar(assassinada.alvo == a and a.suspenso_por == assassinada and a.altura_suspensao > 20.0 and a.global_position.distance_to(meio) < 80.0 and house.ponto_na_casa(a.global_position).distance_to(a.global_position) < 2.0, "Enforcar levanta e imobiliza o residente perto da Assassinada")
+	checar(a.escala_cabeca_suspensa > 1.3 and is_instance_valid(a.desenho_suspenso), "a cabeça do residente incha durante o enforcamento")
+	checar(assassinada.y_sort_enabled and assassinada.sprite.global_position.y > a.global_position.y, "a Assassinada é desenhada na frente do residente suspenso")
+	var quadro_agitado = a.sprite.frame
+	await esperar(8)
+	checar(a.sprite.is_playing() and a.sprite.speed_scale > 2.0 and a.sprite.frame != quadro_agitado, "o residente se debate e agita as pernas durante o enforcamento")
+	await esperar(202)
+	checar(a.current_estado == a.Estado.Infarta and a.suspenso_por == null and a.altura_suspensao == 0.0 and a.escala_cabeca_suspensa == 1.0 and a.desenho_suspenso == null and not assassinada.ocupado(), "Enforcar pode infartar um residente de outra fraqueza e solta a vítima com a cabeça normal")
+	checar(not assassinada.y_sort_enabled and assassinada.sprite.offset.y == assassinada.offset_sprite_y and a.sprite.speed_scale == 1.0, "soltar a vítima restaura a ordem de desenho e o movimento normal")
+	b.nivel_medo = 1
+	b.barra_susto = 0.0
+	b.sanidade = b.sanidade_maxima
+	b.global_position = meio + Vector2(40, 10)
+	assassinada.recarga_restante[enforcar] = 0.0
+	assassinada.executar(enforcar)
+	await esperar(100)
+	var foi_enforcado = b.suspenso_por == assassinada and b.escala_cabeca_suspensa > 1.3
+	await esperar(100)
+	checar(foi_enforcado and b.is_in_group("npc") and b.suspenso_por == null and b.altura_suspensao == 0.0 and b.escala_cabeca_suspensa == 1.0 and b.desenho_suspenso == null and b.sprite.self_modulate.a == 1.0, "se sobrevive ao enforcamento, o residente volta ao normal")
+	b.global_position = meio + Vector2(40, 10)
+	assassinada.recarga_restante[enforcar] = 0.0
+	assassinada.executar(enforcar)
+	await esperar(100)
+	var estava_suspenso = b.suspenso_por == assassinada and b.altura_suspensao > 0.0
+	assassinada.congelar(true)
+	checar(estava_suspenso and b.suspenso_por == null and b.altura_suspensao == 0.0 and b.escala_cabeca_suspensa == 1.0 and b.desenho_suspenso == null and not assassinada.ocupado() and not assassinada.y_sort_enabled, "se a Assassinada for presa, o residente volta ao chão com a cabeça normal")
+	assassinada.libertar()
+	assassinada.recarga_restante[enforcar] = 0.0
+	assassinada.executar(enforcar)
+	await esperar(100)
+	estava_suspenso = b.suspenso_por == assassinada and b.altura_suspensao > 0.0
+	assassinada.queue_free()
+	await esperar(2)
+	checar(estava_suspenso and b.suspenso_por == null and b.altura_suspensao == 0.0 and b.escala_cabeca_suspensa == 1.0 and b.desenho_suspenso == null, "ao remover a Assassinada, a vítima sai da suspensão com a cabeça normal")
 
 	print("FALHAS: %d" % falhas)
 	quit(falhas)

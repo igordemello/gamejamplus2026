@@ -31,6 +31,7 @@ extends Node2D
 	&"cao": Vector2(1283, 700),
 	&"possuida": Vector2(1438, 650),
 	&"palhaco": Vector2(1418, 835),
+	&"assassinada": Vector2(959, 895),
 }
 
 @onready var camera: Camera2D = $camera
