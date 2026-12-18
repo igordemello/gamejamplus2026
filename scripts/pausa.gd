@@ -30,7 +30,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func pausar() -> void:
 	get_tree().paused = true
 	%como_jogar.visible = not no_hub and GameManager.house.tem_tutorial
-	%menu.visible = not no_hub
+	%menu.visible = not no_hub and GameManager.primeira_fase_concluida()
 	%creditos.visible = no_hub
 	%saves.visible = no_hub
 	botoes.show()
@@ -57,9 +57,12 @@ func _on_saves() -> void:
 		gerenciar_saves.abrir()
 
 func _on_menu() -> void:
+	if no_hub or not GameManager.primeira_fase_concluida():
+		return
 	despausar()
 	# se pausou segurando um fantasma ou uma carta, o jogo ficou em câmera lenta
 	GameManager.tempo_normal()
+	GameManager.intro_hub = false
 	get_tree().change_scene_to_file("res://scene/hub.tscn")
 
 func _on_creditos() -> void:

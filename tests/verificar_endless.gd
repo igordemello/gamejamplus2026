@@ -108,14 +108,35 @@ func rodar() -> void:
 	house.queue_free()
 	await esperar(5)
 
-	# seleção de fases: o modo escolhido muda a explicação e volta marcado
+	# seleção de fases: campanha incompleta, rank de cada mapa e Infinitude liberada
+	gm.fases_vencidas = []
 	var menu = load("res://scene/ui/selecao_fases.tscn").instantiate()
 	root.add_child(menu)
 	await process_frame
-	checar(menu.get_node("modos/endless").button_pressed, "a seleção volta com o endless marcado")
+	var botao = menu.get_node("modos/endless")
+	var fase_festa = menu.get_node("lista/fase_festa")
+	var fase_hospital = menu.get_node("lista/fase_hospital")
+	var festa = fase_festa.get_meta("cena")
+	var hospital = fase_hospital.get_meta("cena")
+	checar(botao.disabled and botao.get_node("cadeado").visible and not botao.tooltip_text.is_empty() and menu.get_node("modos/campanha").button_pressed, "Infinitude começa trancada com cadeado e dica")
+	gm.fases_vencidas = [festa]
+	gm.ranks_campanha = {festa: "A"}
+	menu.abrir()
+	checar(botao.disabled and not fase_festa.disabled and not fase_hospital.disabled and fase_festa.get_node("progresso").visible and fase_festa.get_node("progresso/linhas/valor").text == "Rank A" and not fase_hospital.get_node("progresso").visible, "uma fase concluída mostra seu rank e libera a segunda, mas Infinitude continua trancada")
+	await process_frame
+	var selo = fase_festa.get_node("progresso")
+	checar(selo.get_rect().get_center().is_equal_approx(fase_festa.size / 2.0) and selo.get_theme_stylebox("panel").border_width_left == 0, "selo de conclusão centralizado e sem borda")
+	gm.fases_vencidas = [festa, hospital]
+	gm.ranks_campanha[hospital] = "S"
+	gm.recordes_endless = {festa: 1000, hospital: 200}
+	menu.abrir()
+	checar(not botao.disabled and botao.button_pressed and not botao.get_node("cadeado").visible, "após vencer as duas, Infinitude é o modo padrão")
+	checar(fase_festa.get_node("progresso/linhas/valor").text == "1000" and fase_hospital.get_node("progresso/linhas/valor").text == "200", "Infinitude mostra o recorde de cada mapa")
+	checar(selo.anchor_left == 1.0 and selo.anchor_top == 0.0 and selo.offset_right == -36.0 and selo.offset_top == 22.0 and selo.get_theme_stylebox("panel").border_width_left == 2, "recorde conserva o canto e o estilo original")
 	var texto_endless = menu.get_node("explicacao").text
 	menu.get_node("modos/campanha").button_pressed = true
 	checar(menu.get_node("explicacao").text != texto_endless and not menu.get_node("modos/endless").button_pressed, "trocar o modo troca a explicação")
+	checar(fase_festa.get_node("progresso/linhas/valor").text == "Rank A" and fase_hospital.get_node("progresso/linhas/valor").text == "Rank S" and not fase_festa.disabled and not fase_hospital.disabled, "campanha mostra os ranks nos dois mapas e permite repetir ambos")
 	menu.free()
 
 	print("FALHAS: ", falhas.size())

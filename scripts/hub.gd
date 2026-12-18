@@ -21,6 +21,17 @@ extends Node2D
 @export var velocidade_estouro: float = 700.0
 # na conversa o fantasma sobe esse tanto na tela (px de tela), pra caixa de baixo não cobrir ele
 @export var subida_conversa: float = 150.0
+# posições dos círculos de prisão nas laterais e abaixo do pentagrama
+@export var posicoes_presos: Dictionary[StringName, Vector2] = {
+	&"crianca": Vector2(480, 620),
+	&"diabrete": Vector2(635, 700),
+	&"zumbi": Vector2(500, 835),
+	&"geleia": Vector2(820, 885),
+	&"morcego": Vector2(1098, 885),
+	&"cao": Vector2(1283, 700),
+	&"possuida": Vector2(1438, 650),
+	&"palhaco": Vector2(1418, 835),
+}
 
 @onready var camera: Camera2D = $camera
 @onready var pentagrama: Node2D = $pentagrama
@@ -82,30 +93,46 @@ func _ready() -> void:
 	topo_jogar = jogar.offset_top
 	base_jogar = jogar.offset_bottom
 	dialogo.fechou.connect(_on_dialogo_fechou)
+	GameManager.slot_alterado.connect(atualizar_fantasmas)
 	jogar.pressed.connect(sair_do_pentagrama)
 	jogar.mouse_entered.connect(GameManager.som.tocar_ui.bind("hover_ui"))
 	invocacao.pronto.connect(jogar_pronto)
-	sortear_meio()
 	na_intro = GameManager.intro_hub
+	atualizar_fantasmas()
 	if na_intro:
 		# até o fim da saída quem mexe na câmera é o hub
 		camera.set_process(false)
 		camera.set_process_unhandled_input(false)
 		centro = pentagrama.global_position + desvio_intro
 		zoom_atual = zoom_perto
-		for fantasma in fantasmas():
-			fantasma.esconder()
 		comecar_intro()
 	else:
 		jogar.hide()
 		sombra.hide()
 		logo.hide()
-	if GameManager.abrir_selecao_fases:
-		GameManager.abrir_selecao_fases = false
-		selecao.abrir()
 
 func fantasmas() -> Array:
 	return $ysort/fantasmas.get_children()
+
+# o hub acompanha o slot ativo, inclusive quando ele é trocado na pausa.
+func atualizar_fantasmas() -> void:
+	var concluida = GameManager.campanha_concluida()
+	do_meio = null
+	em_cima = null
+	for fantasma in fantasmas():
+		fantasma.position = fantasma.posicao_original
+		fantasma.destacado = false
+		if concluida and posicoes_presos.has(fantasma.name):
+			fantasma.prender_no_hub(posicoes_presos[fantasma.name], $prisoes)
+		else:
+			fantasma.soltar_prisao()
+		if na_intro:
+			fantasma.esconder()
+		else:
+			fantasma.escondido = false
+			fantasma.show()
+	if not concluida:
+		sortear_meio()
 
 # o fantasma do meio do pentagrama é sorteado (fora os de pode_ir_pro_meio desligado):
 # ele troca de lugar com o que está no meio na cena
@@ -304,7 +331,9 @@ func sair_do_pentagrama() -> void:
 	$pentagrama/explosao.restart()
 	for fantasma in fantasmas():
 		var distancia = ((fantasma.global_position - pentagrama.global_position) * Vector2(1.0, 2.0)).length()
-		get_tree().create_timer(0.15 + distancia / velocidade_estouro).timeout.connect(fantasma.aparecer)
+		get_tree().create_timer(0.15 + distancia / velocidade_estouro).timeout.connect(func():
+			if is_instance_valid(fantasma) and fantasmas().has(fantasma):
+				fantasma.aparecer())
 
 	# as velas labaredam uma atrás da outra, dando a volta no pentagrama
 	var velas = velas_em_roda()

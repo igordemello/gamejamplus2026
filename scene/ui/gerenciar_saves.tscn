@@ -64,7 +64,7 @@ theme_override_font_sizes/font_size = 28
 toggle_mode = true
 button_group = SubResource("ButtonGroup_slots")
 text = "Slot 1  •  Em uso
-Fases vencidas: 0   |   Recorde Endless: 0"
+Fases vencidas: 0   |   Recorde Infinitude: 0"
 alignment = 0
 text_overrun_behavior = 2
 

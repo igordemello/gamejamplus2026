@@ -5,6 +5,7 @@ extends CanvasLayer
 
 const PAPEL = Color(0.86, 0.84, 0.76)
 const SANGUE = Color(1, 0.25, 0.25)
+const CARREGANDO = preload("res://scene/carregando.tscn")
 # tremida do carimbo, cor da letra e o comentário de cada rank
 const RANKS = {
 	"S": {"tremida": 30.0, "cor": SANGUE, "texto": "Ninguém saiu vivo pra contar a história."},
@@ -39,6 +40,7 @@ var almas: Array = []
 func _ready() -> void:
 	hide()
 	%jogar_de_novo.pressed.connect(_on_jogar_de_novo)
+	%proxima_fase.pressed.connect(_on_proxima_fase)
 	%menu.pressed.connect(_on_menu)
 	selo.draw.connect(desenhar_selo)
 	# os textos do rank entram aparecendo
@@ -66,6 +68,11 @@ static func calcular_rank(fugiram: int, mortes: int, objetivos: int) -> String:
 
 func mostrar(fugiram: int, mortes: int, tempo: float, venceu: bool, objetivos: int = 0) -> void:
 	rank = calcular_rank(fugiram, mortes, objetivos)
+	if venceu and not GameManager.endless:
+		GameManager.vencer_fase(get_parent().scene_file_path, rank)
+	# vencendo a primeira propriedade, o jogador pode voltar à sala ou seguir direto
+	%proxima_fase.visible = not GameManager.campanha_concluida() and GameManager.fases_vencidas.has(get_parent().scene_file_path)
+	%menu.visible = GameManager.primeira_fase_concluida()
 	titulo.text = "Vitória!" if venceu else "Fim de festa"
 	$caixa/subtitulo.text = "A casa esvaziou e você cumpriu um objetivo." if venceu else "A casa esvaziou, mas nenhum objetivo foi cumprido."
 	%jogar_de_novo.text = "Jogar de novo" if venceu else "Tentar de novo"
@@ -79,6 +86,9 @@ func mostrar_endless(pontos: int, ondas: int, fugiram: int, mortes: int, tempo: 
 	titulo.text = "A festa lotou!"
 	$caixa/subtitulo.text = "Você aguentou %d onda%s de convidados." % [ondas, "" if ondas == 1 else "s"]
 	%jogar_de_novo.text = "Jogar de novo"
+	%proxima_fase.hide()
+	%menu.show()
+	%menu.text = "Voltar ao hub"
 	rotulo.text = "Pontos"
 	letra.text = str(pontos)
 	letra.add_theme_font_size_override("font_size", tamanho_pontos)
@@ -101,7 +111,7 @@ func animar(fugiram: int, mortes: int, tempo: float) -> void:
 	titulo.scale = Vector2(2.5, 2.5)
 	titulo.modulate.a = 0.0
 	var linhas = [$caixa/subtitulo, $caixa/linha_fugiram, $caixa/linha_mortes, %tempo]
-	var botoes = [%jogar_de_novo, %menu]
+	var botoes = [%jogar_de_novo, %proxima_fase, %menu].filter(func(botao): return botao.visible)
 	for no in linhas + botoes:
 		no.modulate.a = 0.0
 	for botao in botoes:
@@ -231,8 +241,20 @@ func _on_jogar_de_novo() -> void:
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
-# o botão "Seleção de fase": volta pro hub já com a seleção de fases aberta
-func _on_menu() -> void:
+# a próxima propriedade carrega direto, sem precisar passar pelo hub
+func _on_proxima_fase() -> void:
+	if not %proxima_fase.visible or %proxima_fase.disabled:
+		return
+	for botao in [%jogar_de_novo, %proxima_fase, %menu]:
+		botao.disabled = true
+	var tela = CARREGANDO.instantiate()
+	get_tree().root.add_child(tela)
+	tela.carregar(GameManager.proxima_fase_pendente())
 	get_tree().paused = false
-	GameManager.abrir_selecao_fases = true
+
+func _on_menu() -> void:
+	if not %menu.visible or %menu.disabled:
+		return
+	get_tree().paused = false
+	GameManager.intro_hub = false
 	get_tree().change_scene_to_file("res://scene/hub.tscn")

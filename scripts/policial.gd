@@ -4,7 +4,6 @@ extends Inimigo
 # o fantasma fica parado, cinza e sem ações por tempo_prisao segundos
 
 const MARCA = preload("res://scripts/marca_atracao.gd")
-const COR_CORRENTE = Color(0.75, 0.77, 0.85)
 
 @export var tempo_prisao: float = 20.0
 
@@ -63,7 +62,7 @@ func usar(fantasma: Node2D) -> bool:
 	# encostado numa parede de baixo, esse ponto cai nela: sobe pro chão
 	if house.eh_parede(marca.lugar):
 		marca.lugar = house.ponto_na_casa(marca.lugar)
-	marca.cor = COR_CORRENTE
+	marca.cor = MARCA.COR_CORRENTE
 	marca.duracao = tempo_prisao
 	house.efeitos_chao.add_child(marca)
 	GameManager.som.tocar("cavaleiro")

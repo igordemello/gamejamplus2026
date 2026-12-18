@@ -10,6 +10,11 @@
             [
                 "Otários, tão achando que se me sacrificarem pra essa merda de ritual que ninguém explicou o motivo vão virar o batman"
             ]
+        ],
+        "dialogos_preso": [
+            [
+                "Ele realmente acha que pode prender a gente?"
+            ]
         ]
     },
     "cavaleiro": {
@@ -18,7 +23,12 @@
                 "Não sei, pergunta pro cara que ta me imitando na direita"
             ]
         ],
-        "dialogos_meio": []
+        "dialogos_meio": [],
+        "dialogos_pos_campanha": [
+            [
+                "Aqueles idiotas da SKULL acham que podem votar para dissolver o Caveira, mas ele vai resolver isso."
+            ]
+        ]
     },
     "cavaleiro2": {
         "dialogos": [
@@ -26,7 +36,12 @@
                 "Não sei, pergunta pro cara que ta me imitando na esquerda"
             ]
         ],
-        "dialogos_meio": []
+        "dialogos_meio": [],
+        "dialogos_pos_campanha": [
+            [
+                "Aqueles idiotas da SKULL acham que podem votar para dissolver o Caveira, mas ele vai resolver isso."
+            ]
+        ]
     },
     "crianca": {
         "dialogos": [
@@ -41,6 +56,12 @@
                 "EU SOU SÓ UMA CRIANÇA CARA",
                 "Vocês nunca vão se esquecer de mim...."
             ]
+        ],
+        "dialogos_preso": [
+            [
+                "Eu sinto que essas correntes são grandes demais para segurar uma criança...",
+                "Cuidado Caveira...."
+            ]
         ]
     },
     "diabrete": {
@@ -52,6 +73,11 @@
         "dialogos_meio": [
             [
                 "EU VOU CUTUCAR TODOS VOCÊS SE NÃO PARAREM COM ESSA BRINCADEIRA SEM GRAÇA AGORA"
+            ]
+        ],
+        "dialogos_preso": [
+            [
+                "Me prendeu mas esqueceu de tomar o meu garfo, newba."
             ]
         ]
     },
@@ -65,6 +91,11 @@
             [
                 "Geleia no ceú, lambida na terra. ESTOU PRONTO PARA IR!!"
             ]
+        ],
+        "dialogos_preso": [
+            [
+                "Correntes me seguram?? Eu sou uma geleia po."
+            ]
         ]
     },
     "zumbi": {
@@ -77,6 +108,11 @@
         "dialogos_meio": [
             [
                 "Eu já estou morto mesmo, não sei que insistência é essa em sacrificar quem ja foi sacrificado.... Enfim o capitalismo"
+            ]
+        ],
+        "dialogos_preso": [
+            [
+                "POR QUE MEU CÉREBRO NÃO TA MAIS ROSINHA???"
             ]
         ]
     },
@@ -92,6 +128,11 @@
             [
                 "Tão perdendo tempo, um cachorro é inútil pro seu objetivo Caveira"
             ]
+        ],
+        "dialogos_preso": [
+            [
+                "au au au, essa é a reflexão de um cachorro preso"
+            ]
         ]
     },
     "caveira": {
@@ -102,7 +143,14 @@
                 "Falta você cumprir sua parte no acordo para o ritual, tire esses humanos de merda das minhas propriedades para que possamos cumprir o ritual."
             ]
         ],
-        "dialogos_meio": []
+        "dialogos_meio": [],
+        "dialogos_pos_campanha": [
+            [
+                "Achou que era só isso? Só liberar duas propriedades e podemos finalizar o ritual?",
+                "Estou investigando o restante das propriedades, enquanto isso prendi os idiotas e você pode reutilizar eles para se aventurar na infinitude das propriedades que você já liberou.",
+                "Aguarde atualizações, a SKULL CORP. está trabalhando nisso."
+            ]
+        ]
     },
     "palhaco": {
         "dialogos": [
@@ -114,6 +162,11 @@
         "dialogos_meio": [
             [
                 "Eles definitivamente não sabem o que está passando na mente do palhaço pra me colocar aqui. Boa sorte!"
+            ]
+        ],
+        "dialogos_preso": [
+            [
+                "Chega mais perto e mim senhor Caveira, pra você conhecer o que tem no meu estômago"
             ]
         ]
     },
@@ -131,6 +184,11 @@
                 "Ou estou apenas manipulando alguém e você não percebeu?",
                 "E se for algum parente seu senhor caveira? E você apenas não é capaz de enxergar.",
                 "Receio que vá se arrepender disso."
+            ]
+        ],
+        "dialogos_preso": [
+            [
+                "Seraá que os Cavaleiros querem conversar? Se aproximem só um pouquinho de mim.."
             ]
         ]
     }

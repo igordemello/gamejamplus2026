@@ -19,6 +19,7 @@ func esperar(quadros: int) -> void:
 func _initialize() -> void:
 	await process_frame
 	var gm = root.get_node("GameManager")
+	gm.fases_vencidas = []
 	gm.intro_hub = true
 
 	var hub = load("res://scene/hub.tscn").instantiate()
@@ -158,14 +159,41 @@ func _initialize() -> void:
 	hub.queue_free()
 	await esperar(3)
 
-	# voltando de uma fase (Seleção de fase da tela final): sem intro, já com a seleção aberta
-	gm.abrir_selecao_fases = true
+	# voltando após concluir a campanha: sem intro, oito presos e três personagens livres
+	gm.fases_vencidas = gm.FASES_CAMPANHA.duplicate()
 	var hub2 = load("res://scene/hub.tscn").instantiate()
 	root.add_child(hub2)
 	current_scene = hub2
 	await esperar(3)
 	checar(not hub2.get_node("ui/jogar").visible and hub2.fantasmas().all(func(f): return f.visible) and absf(hub2.get_node("camera").zoom.x - hub2.camera.zoom_min) < 0.01, "voltando de uma fase o hub já abre afastado, sem o Jogar")
-	checar(hub2.get_node("ui/selecao_fases").visible and not gm.abrir_selecao_fases, "e com a seleção de fases aberta")
+	checar(not hub2.get_node("ui/selecao_fases").visible, "a seleção depende de conversar novamente com o Caveira")
+	var presentes = hub2.get_node("ysort/fantasmas").get_children().filter(func(f): return f.visible)
+	var presos = presentes.filter(func(f): return f.prisao != null)
+	presos.sort_custom(func(a, b): return a.prisao.lugar.x < b.prisao.lugar.x)
+	var livres = presentes.filter(func(f): return f.prisao == null)
+	checar(presos.size() == 8 and livres.size() == 3 and livres.all(func(f): return f.name in [&"caveira", &"cavaleiro", &"cavaleiro2"]), "o Caveira e os cavaleiros ficam livres, os outros oito presos")
+	checar(hub2.do_meio == null and presos.all(func(f): return f.prisao.lugar == hub2.posicoes_presos[f.name]), "presos espalhados nas laterais e abaixo do pentagrama vazio")
+	checar(presos.all(func(f): return f.prisao.permanente and f.prisao.visible and f.sprite.material.get_shader_parameter("cinza") == 1.0), "cada preso usa a marca permanente cinza do policial")
+	var dialogo2 = hub2.get_node("ui/dialogo")
+	for personagem in livres:
+		checar(Array(dialogo2.sortear_falas(String(personagem.name), false)) == dados_dialogos[String(personagem.name)].dialogos_pos_campanha[0], "diálogo pós-campanha de " + String(personagem.name))
+	for personagem in presos:
+		checar(Array(dialogo2.sortear_falas(String(personagem.name), false)) == dados_dialogos[String(personagem.name)].dialogos_preso[0], "diálogo de preso de " + String(personagem.name))
+	hub2.conversar(presos[0])
+	checar(dialogo2.aberto and dialogo2.fantasma == presos[0], "presos continuam clicáveis e conversam")
+	dialogo2.fechar(true)
+	await esperar(32 * 60)
+	checar(presos.all(func(f): return is_instance_valid(f.prisao) and f.prisao.visible), "as correntes do hub não expiram com o tempo")
+	hub2.conversar(hub2.get_node("ysort/fantasmas/caveira"))
+	dialogo2.fechar(true)
+	checar(hub2.get_node("ui/selecao_fases").visible and hub2.get_node("ui/selecao_fases/modos/endless").button_pressed, "conversa pós-campanha abre a Infinitude por padrão")
+	gm.fases_vencidas = []
+	gm.slot_alterado.emit()
+	await process_frame
+	checar(hub2.fantasmas().size() >= 10 and hub2.fantasmas().all(func(f): return f.visible and f.prisao == null) and hub2.do_meio != null and hub2.get_node("prisoes").get_child_count() == 0, "trocar para um slot sem campanha concluída restaura os fantasmas livres e o sorteio")
+	gm.fases_vencidas = gm.FASES_CAMPANHA.duplicate()
+	gm.slot_alterado.emit()
+	checar(hub2.get_node("prisoes").get_child_count() == 8 and hub2.do_meio == null, "recarregar o slot concluído restaura oito prisões sem duplicar")
 
 	print("FALHAS: ", falhas.size())
 	quit(1 if falhas.size() > 0 else 0)

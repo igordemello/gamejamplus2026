@@ -7,6 +7,7 @@ extends Node2D
 
 const FUMACA = preload("res://scene/fumaca.tscn")
 const CONTORNO = preload("res://assets/contorno.tres")
+const MARCA = preload("res://scripts/marca_atracao.gd")
 
 # voa (morcego, diabrete, palhaço): balança no ar
 @export var voa: bool = false
@@ -23,6 +24,9 @@ var tempo: float = randf() * 10.0
 var y_base: float
 var escala: Vector2
 var escala_sprite: Vector2
+var posicao_original: Vector2
+var prisao: Node2D
+var sprite_estava_animando: bool = false
 var escondido: bool = false
 # a luz acende forte quando ele aparece e vai voltando
 var clarao: float = 0.0
@@ -35,6 +39,7 @@ var realce: float = 0.0
 var tamanho: Vector2 = Vector2.ONE
 
 func _ready() -> void:
+	posicao_original = position
 	y_base = sprite.position.y
 	escala = scale
 	escala_sprite = sprite.scale
@@ -56,14 +61,17 @@ func _ready() -> void:
 			sombra.draw_circle(Vector2.ZERO, raio, Color(0, 0, 0, 0.35)))
 		add_child(sombra)
 		move_child(sombra, 0)
+	visibility_changed.connect(atualizar_visibilidade_prisao)
 
 func _process(delta: float) -> void:
 	tempo += delta
 	clarao = move_toward(clarao, 0.0, delta * 3.0)
-	luz.energy = 0.55 + 0.15 * sin(tempo * 1.5) + clarao + 0.3 * realce
+	luz.energy = (0.35 if prisao else 0.55 + 0.15 * sin(tempo * 1.5)) + clarao + 0.3 * realce
 	realce = move_toward(realce, 1.0 if destacado else 0.0, delta * 8.0)
 	sprite.material.set_shader_parameter("contorno", destacado)
 	scale = escala * tamanho * (1.0 + 0.08 * realce)
+	if prisao:
+		return
 	if voa:
 		sprite.position.y = y_base + roundf(sin(tempo * 2.5) * 5.0)
 	if como_gente:
@@ -88,6 +96,45 @@ func meio() -> Vector2:
 
 func mouse_em_cima() -> bool:
 	return area.grow(4.0).has_point(sprite.get_local_mouse_position())
+
+func prender_no_hub(lugar: Vector2, marcas: Node2D) -> void:
+	if not prisao:
+		sprite_estava_animando = sprite.is_playing()
+		sprite.pause()
+		sprite.material.set_shader_parameter("cinza", 1.0)
+		luz.color = MARCA.COR_CORRENTE
+		prisao = MARCA.new()
+		prisao.alvo = self
+		prisao.lugar = lugar
+		prisao.cor = MARCA.COR_CORRENTE
+		prisao.permanente = true
+		marcas.add_child(prisao)
+	prisao.lugar = lugar
+	prisao.luz.position = lugar
+	# alinha a base do desenho com o círculo e mantém os voadores um pouco acima do chão
+	scale = escala
+	sprite.scale = escala_sprite
+	sprite.position.y = y_base
+	area = medir_area()
+	var pes = sprite.to_global(Vector2(area.get_center().x, area.end.y))
+	global_position += lugar - pes - Vector2(0, 18.0 if voa else 0.0)
+	atualizar_visibilidade_prisao()
+
+func soltar_prisao() -> void:
+	if not prisao:
+		return
+	prisao.hide()
+	prisao.queue_free()
+	prisao = null
+	sprite.material.set_shader_parameter("cinza", 0.0)
+	luz.color = Color(0.55, 1.0, 0.8)
+	if sprite_estava_animando:
+		sprite.play()
+	area = medir_area()
+
+func atualizar_visibilidade_prisao() -> void:
+	if is_instance_valid(prisao):
+		prisao.visible = visible
 
 func esconder() -> void:
 	escondido = true

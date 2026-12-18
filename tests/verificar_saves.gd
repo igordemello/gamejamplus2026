@@ -28,6 +28,12 @@ func _initialize() -> void:
 	endless.save("user://endless.cfg")
 	gm.carregar_saves()
 	checar(gm.slot_ativo == 1 and gm.fases_vencidas == [FESTA] and gm.recorde_endless == 450, "importa a campanha e o Endless antigos para o slot 1")
+	var saves_antigos = ConfigFile.new()
+	saves_antigos.set_value("saves", "ativo", 1)
+	saves_antigos.set_value("saves", "slots", {1: {"nome": "Slot 1", "fases_vencidas": [FESTA], "recorde": 450}})
+	saves_antigos.save(gm.ARQUIVO_SAVES)
+	gm.carregar_saves()
+	checar(gm.fases_vencidas == [FESTA] and gm.recorde_endless == 450 and gm.ranks_campanha.is_empty() and gm.recordes_endless.is_empty(), "carrega o formato anterior dos slots sem perder o progresso")
 
 	gm.intro_hub = false
 	var hub = load("res://scene/hub.tscn").instantiate()
@@ -44,9 +50,12 @@ func _initialize() -> void:
 	lista.get_child(1).pressed.emit()
 	tela.get_node("%usar").pressed.emit()
 	checar(gm.slot_ativo == 2 and gm.fases_vencidas.is_empty() and gm.recorde_endless == 0, "cria e ativa o slot 2 com progresso independente")
-	gm.vencer_fase(HOSPITAL)
-	gm.salvar_recorde_endless(900)
-	gm.salvar_recorde_endless(700)
+	gm.vencer_fase(HOSPITAL, "B")
+	gm.vencer_fase(HOSPITAL, "A")
+	gm.vencer_fase(HOSPITAL, "B")
+	gm.salvar_recorde_endless(HOSPITAL, 900)
+	gm.salvar_recorde_endless(HOSPITAL, 700)
+	gm.salvar_recorde_endless(FESTA, 300)
 	var esc = InputEventKey.new()
 	esc.keycode = KEY_ESCAPE
 	esc.pressed = true
@@ -60,10 +69,12 @@ func _initialize() -> void:
 	tela.get_node("%confirmar").pressed.emit()
 	gm.carregar_saves()
 	checar(gm.slot_ativo == 2 and gm.slots[2].nome == "Assombração" and gm.fases_vencidas == [HOSPITAL] and gm.recorde_endless == 900, "persiste slot ativo, nome, campanha e melhor recorde")
+	checar(gm.ranks_campanha.get(HOSPITAL) == "A" and gm.recorde_da_fase(HOSPITAL) == 900 and gm.recorde_da_fase(FESTA) == 300, "persiste o melhor rank e o recorde de cada propriedade")
 
 	lista.get_child(0).pressed.emit()
 	tela.get_node("%usar").pressed.emit()
 	checar(gm.slot_ativo == 1 and gm.fases_vencidas == [FESTA] and gm.recorde_endless == 450, "trocar de slot recupera os dados originais")
+	checar(gm.ranks_campanha.is_empty() and gm.recorde_da_fase(FESTA) == 0 and gm.recorde_da_fase(HOSPITAL) == 0, "progresso antigo permanece concluído e o recorde geral não é atribuído a uma fase desconhecida")
 	var selecao = hub.get_node("ui/selecao_fases")
 	selecao.atualizar_travas()
 	checar(not selecao.get_node("lista/fase_hospital").disabled, "a seleção de fases consulta o slot em uso")
@@ -104,6 +115,61 @@ func _initialize() -> void:
 	var pausa_fase = hospital.get_node("pausa")
 	pausa_fase.pausar()
 	checar(not pausa_fase.get_node("%saves").visible, "durante uma fase o gerenciador de saves fica indisponível")
+	checar(not pausa_fase.get_node("%menu").visible, "antes de vencer a primeira fase a pausa não oferece voltar ao hub")
 	pausa_fase.despausar()
+	hospital.queue_free()
+	await process_frame
+
+	# fluxo real da campanha, da vitória da Festa até o novo diálogo no hub
+	var festa = load(FESTA).instantiate()
+	root.add_child(festa)
+	current_scene = festa
+	festa.tutorial.terminar()
+	festa.objetivo_comodos = true
+	var vitoria = await esvaziar_fase(festa)
+	checar(gm.fases_vencidas == [FESTA] and gm.ranks_campanha.get(FESTA) == "B", "vitória da Festa grava o rank no slot ativo")
+	checar(vitoria.get_node("%menu").visible and vitoria.get_node("%proxima_fase").visible, "primeira vitória oferece a volta ao hub e a próxima fase")
+	vitoria.get_node("%menu").pressed.emit()
+	await process_frame
+	await process_frame
+	checar(current_scene.scene_file_path == "res://scene/hub.tscn" and not current_scene.selecao.visible and current_scene.fantasmas().all(func(f): return f.prisao == null), "primeira vitória retorna ao hub com todos livres")
+	current_scene.selecao.abrir()
+	checar(not current_scene.selecao.get_node("lista/fase_hospital").disabled and current_scene.selecao.get_node("modos/endless").disabled, "no hub após a primeira vitória o Hospital está disponível e a Infinitude ainda trancada")
+	current_scene.selecao.jogar(HOSPITAL)
+	var limite = Time.get_ticks_msec() + 30000
+	while (not is_instance_valid(current_scene) or current_scene.scene_file_path != HOSPITAL or root.has_node("carregando")) and Time.get_ticks_msec() < limite:
+		await process_frame
+	checar(is_instance_valid(current_scene) and current_scene.scene_file_path == HOSPITAL and not paused, "o Hospital carrega pela seleção do hub")
+	if is_instance_valid(current_scene) and current_scene.scene_file_path == HOSPITAL:
+		current_scene.get_node("pausa").pausar()
+		checar(current_scene.get_node("pausa").get_node("%menu").visible, "após a primeira vitória também pode voltar ao hub pela pausa")
+		current_scene.get_node("pausa").despausar()
+		vitoria = await esvaziar_fase(current_scene)
+		checar(not gm.campanha_concluida() and vitoria.get_node("%menu").visible and not vitoria.get_node("%proxima_fase").visible, "perder o Hospital oferece tentar de novo ou voltar ao hub")
+		vitoria.get_node("%jogar_de_novo").pressed.emit()
+		await process_frame
+		await process_frame
+		current_scene.objetivo_comodos = true
+		current_scene.objetivo_policial = true
+		vitoria = await esvaziar_fase(current_scene)
+		checar(gm.campanha_concluida() and gm.ranks_campanha.get(HOSPITAL) == "A", "a segunda vitória conclui a campanha e salva o rank do Hospital")
+		checar(vitoria.get_node("%menu").visible and vitoria.get_node("%menu").text == "Voltar ao hub", "segunda vitória libera o retorno ao hub")
+		vitoria.get_node("%menu").pressed.emit()
+		await process_frame
+		await process_frame
+		checar(current_scene.scene_file_path == "res://scene/hub.tscn" and current_scene.fantasmas().filter(func(f): return f.prisao != null).size() == 8 and not current_scene.selecao.visible, "retorno abre a sala pós-campanha com oito presos e a seleção fechada")
 	print("%d falhas" % falhas.size())
 	quit(1 if not falhas.is_empty() else 0)
+
+func esvaziar_fase(fase):
+	for npc in get_nodes_in_group("npc"):
+		npc.queue_free()
+	var vitoria = fase.get_node("vitoria")
+	for i in 180:
+		if vitoria.visible:
+			break
+		await process_frame
+	if vitoria.animando:
+		vitoria.tween_fim.custom_step(60.0)
+	await process_frame
+	return vitoria

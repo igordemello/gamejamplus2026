@@ -15,7 +15,11 @@ var sem_inimigos: bool = false
 # modo escolhido na seleção de fases, e o time do último endless (nomes das cartas), que volta marcado no Jogar de novo
 var endless: bool = false
 var time_endless: Array = []
-# o slot ativo guarda as fases vencidas da campanha e o recorde do endless
+# ordem das propriedades da campanha
+const FASES_CAMPANHA = ["res://scene/fases/casa/casa.tscn", "res://scene/fases/hospital/hospital.tscn"]
+const ORDEM_RANKS = ["C", "B", "A", "S"]
+signal slot_alterado
+# o slot ativo guarda as vitórias, ranks e recordes por propriedade
 const ARQUIVO_SAVES = "user://saves.cfg"
 const QUANTIDADE_SLOTS = 3
 const TAMANHO_NOME_SLOT = 24
@@ -23,11 +27,12 @@ var slots: Dictionary = {}
 var slot_ativo: int = 1
 var saves_bloqueados: bool = false
 var fases_vencidas: Array = []
+var ranks_campanha: Dictionary = {}
+var recordes_endless: Dictionary = {}
+# melhor recorde geral, inclusive o dos saves antigos sem identificação de mapa
 var recorde_endless: int = 0
 # pra testar: ligue pelo Remote e toda fase do menu fica liberada
 var liberar_fases: bool = false
-# o hub abre direto na seleção de fases (a tela de vitória liga antes de voltar pro hub)
-var abrir_selecao_fases: bool = false
 # o hub começa colado no pentagrama com o Jogar só quando o jogo abre; voltando de uma fase, já abre afastado
 var intro_hub: bool = true
 
@@ -48,7 +53,7 @@ func _ready() -> void:
 	carregar_saves()
 
 func novo_slot(numero: int) -> Dictionary:
-	return {"nome": "Slot %d" % numero, "fases_vencidas": [], "recorde": 0}
+	return {"nome": "Slot %d" % numero, "fases_vencidas": [], "ranks": {}, "recordes": {}, "recorde": 0}
 
 func carregar_saves() -> void:
 	saves_bloqueados = false
@@ -58,6 +63,12 @@ func carregar_saves() -> void:
 			var dados = arquivo.get_value("saves", "slots", {})
 			var ativo = arquivo.get_value("saves", "ativo", 1)
 			if saves_validos(dados, ativo):
+				# slots de versões anteriores não tinham rank nem recorde por mapa
+				for slot in dados.values():
+					if not slot.has("ranks"):
+						slot.ranks = {}
+					if not slot.has("recordes"):
+						slot.recordes = {}
 				slots = dados
 				slot_ativo = ativo
 				aplicar_slot()
@@ -92,6 +103,8 @@ func saves_validos(dados, ativo) -> bool:
 		var slot = dados[numero]
 		if not slot is Dictionary or not slot.get("nome") is String or not slot.get("fases_vencidas") is Array or not slot.get("recorde") is int:
 			return false
+		if not slot.get("ranks", {}) is Dictionary or not slot.get("recordes", {}) is Dictionary:
+			return false
 	return true
 
 func salvar_slots(novos: Dictionary, ativo: int) -> bool:
@@ -115,8 +128,12 @@ func salvar_slots(novos: Dictionary, ativo: int) -> bool:
 func aplicar_slot() -> void:
 	var dados: Dictionary = slots[slot_ativo]
 	fases_vencidas = dados.fases_vencidas.duplicate()
+	ranks_campanha = dados.ranks.duplicate()
+	recordes_endless = dados.recordes.duplicate()
 	recorde_endless = dados.recorde
 	time_endless = []
+	endless = false
+	slot_alterado.emit()
 
 func criar_slot(numero: int) -> bool:
 	if numero < 1 or numero > QUANTIDADE_SLOTS or slots.has(numero):
@@ -165,24 +182,44 @@ func excluir_slot(numero: int) -> bool:
 		aplicar_slot()
 	return true
 
-# a casa chama quando a partida da campanha acaba com vitória
-func vencer_fase(cena: String) -> void:
-	if fases_vencidas.has(cena):
-		return
-	var novos = slots.duplicate(true)
-	var vencidas = fases_vencidas.duplicate()
-	vencidas.append(cena)
-	novos[slot_ativo].fases_vencidas = vencidas
-	if salvar_slots(novos, slot_ativo):
-		fases_vencidas = vencidas.duplicate()
+func proxima_fase_pendente() -> String:
+	for cena in FASES_CAMPANHA:
+		if not fases_vencidas.has(cena):
+			return cena
+	return ""
 
-func salvar_recorde_endless(pontos: int) -> void:
-	if pontos <= recorde_endless:
+func campanha_concluida() -> bool:
+	return proxima_fase_pendente().is_empty()
+
+func primeira_fase_concluida() -> bool:
+	return fases_vencidas.has(FASES_CAMPANHA[0])
+
+# a tela de vitória chama no fim de uma fase da campanha; refazer conserva o melhor rank
+func vencer_fase(cena: String, rank: String) -> void:
+	var vencida = fases_vencidas.has(cena)
+	var anterior = ranks_campanha.get(cena, "")
+	if vencida and ORDEM_RANKS.find(rank) <= ORDEM_RANKS.find(anterior):
 		return
 	var novos = slots.duplicate(true)
-	novos[slot_ativo].recorde = pontos
+	if not vencida:
+		novos[slot_ativo].fases_vencidas.append(cena)
+	novos[slot_ativo].ranks[cena] = rank
 	if salvar_slots(novos, slot_ativo):
-		recorde_endless = pontos
+		fases_vencidas = novos[slot_ativo].fases_vencidas.duplicate()
+		ranks_campanha = novos[slot_ativo].ranks.duplicate()
+
+func recorde_da_fase(cena: String) -> int:
+	return recordes_endless.get(cena, 0)
+
+func salvar_recorde_endless(cena: String, pontos: int) -> void:
+	if pontos <= recorde_da_fase(cena):
+		return
+	var novos = slots.duplicate(true)
+	novos[slot_ativo].recordes[cena] = pontos
+	novos[slot_ativo].recorde = maxi(recorde_endless, pontos)
+	if salvar_slots(novos, slot_ativo):
+		recordes_endless = novos[slot_ativo].recordes.duplicate()
+		recorde_endless = novos[slot_ativo].recorde
 
 # a casa chama quando começa (também no Jogar de novo)
 func comecar_partida() -> void:

@@ -176,6 +176,8 @@ offset_bottom = 965.0
 mouse_filter = 2
 metadata/_edit_lock_ = true
 
+[node name="prisoes" type="Node2D" parent="." unique_id=1937567327]
+
 [node name="paredes_por_baixo" type="Node2D" parent="." unique_id=1700433445]
 
 [node name="paredes_laterais" type="Sprite2D" parent="paredes_por_baixo" unique_id=52136852]

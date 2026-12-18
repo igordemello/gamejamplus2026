@@ -110,12 +110,20 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "Jogar de novo"
 
+[node name="proxima_fase" type="Button" parent="caixa"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Próxima fase"
+
 [node name="menu" type="Button" parent="caixa" unique_id=500527780]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
-text = "Seleção de fase"
+text = "Voltar ao hub"
 
 [node name="rotulo" type="Label" parent="." unique_id=1504272093]
 theme_override_font_sizes/font_size = 40

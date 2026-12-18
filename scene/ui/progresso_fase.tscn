@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progresso"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.05, 0.04, 0.06, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.86, 0.84, 0.76, 0.8)
+
+[node name="progresso" type="PanelContainer"]
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -266.0
+offset_top = 22.0
+offset_right = -36.0
+offset_bottom = 134.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_progresso")
+
+[node name="linhas" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="titulo" type="Label" parent="linhas"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.86, 0.84, 0.76, 1)
+theme_override_font_sizes/font_size = 29
+text = "✓ Concluído"
+horizontal_alignment = 1
+
+[node name="valor" type="Label" parent="linhas"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 47
+text = "Rank S"
+horizontal_alignment = 1

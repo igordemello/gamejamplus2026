@@ -130,9 +130,9 @@ func fim() -> void:
 	house.acabou = true
 	house.ui.letreiro("A FESTA LOTOU!", get_viewport().get_visible_rect().size * Vector2(0.42, 0.3))
 	var antes = recorde()
-	GameManager.salvar_recorde_endless(pontos)
+	GameManager.salvar_recorde_endless(house.scene_file_path, pontos)
 	await get_tree().create_timer(1.5, false).timeout
 	house.get_node("vitoria").mostrar_endless(pontos, onda, contagem.fuga, GameManager.mortes, tempo_jogo, pontos > antes, maxi(antes, pontos))
 
 func recorde() -> int:
-	return GameManager.recorde_endless
+	return GameManager.recorde_da_fase(house.scene_file_path)

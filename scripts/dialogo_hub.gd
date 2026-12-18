@@ -57,7 +57,13 @@ func _ready() -> void:
 func sortear_falas(personagem: String, do_meio: bool) -> PackedStringArray:
 	var dados = dialogos.get(personagem, {})
 	if dados is Dictionary:
-		var lista = dados.get("dialogos_meio" if do_meio else "dialogos", [])
+		var chave = "dialogos_meio" if do_meio else "dialogos"
+		if GameManager.campanha_concluida():
+			if dados.has("dialogos_preso"):
+				chave = "dialogos_preso"
+			elif dados.has("dialogos_pos_campanha"):
+				chave = "dialogos_pos_campanha"
+		var lista = dados.get(chave, [])
 		if lista is Array and not lista.is_empty():
 			var escolhida = lista.pick_random()
 			if escolhida is Array and not escolhida.is_empty() and escolhida.all(func(texto_fala): return texto_fala is String):

@@ -8,6 +8,7 @@ extends Node2D
 enum Etapa { Puxando, Preso, Fim }
 
 const COR = Color(1, 0.3, 0.25)
+const COR_CORRENTE = Color(0.75, 0.77, 0.85)
 const RAIO = 56.0
 # até onde o desenho vai (o anel do impacto), pra calcular a parede uma vez só
 const RAIO_MAXIMO = RAIO * 1.25 + 170.0
@@ -21,6 +22,8 @@ var cor: Color = COR
 # de onde a corrente sai voando até o alvo (a mão do policial); INF = do círculo, puxando o convidado
 var origem: Vector2 = Vector2.INF
 var duracao: float = 30.0
+# no hub a prisão já começa formada e permanece sem cronômetro nem interrupções
+var permanente: bool = false
 var etapa: int = Etapa.Puxando
 var tempo: float = 0.0
 var tempo_etapa: float = 0.0
@@ -42,6 +45,10 @@ var luz: PointLight2D
 func _ready() -> void:
 	material = preload("res://assets/sem_luz.tres")
 	global_position = Vector2.ZERO
+	if permanente:
+		etapa = Etapa.Preso
+		alcance = 1.0
+		tremor = 0.0
 	acima = Node2D.new()
 	acima.material = material
 	acima.z_index = 2
@@ -50,7 +57,7 @@ func _ready() -> void:
 	luz = PointLight2D.new()
 	luz.texture = preload("res://assets/luz.tres")
 	luz.color = cor
-	luz.texture_scale = 2.2
+	luz.texture_scale = 1.0 if permanente else 2.2
 	luz.position = lugar
 	add_child(luz)
 
@@ -61,13 +68,14 @@ func _process(delta: float) -> void:
 	alcance = minf(alcance + real * 7.0, 1.0)
 	tremor = move_toward(tremor, 0.0, 2.5 * real)
 	impacto = move_toward(impacto, 0.0, 2.2 * real)
-	match etapa:
-		Etapa.Puxando:
-			processar_puxando(real)
-		Etapa.Preso:
-			processar_preso(real, delta)
-		Etapa.Fim:
-			processar_fim(real)
+	if not permanente:
+		match etapa:
+			Etapa.Puxando:
+				processar_puxando(real)
+			Etapa.Preso:
+				processar_preso(real, delta)
+			Etapa.Fim:
+				processar_fim(real)
 	luz.energy = (0.9 + 0.5 * sin(tempo * 7.0) + impacto * 3.0) * (clampf(1.0 - tempo_etapa / 0.5, 0.0, 1.0) if etapa == Etapa.Fim else 1.0)
 	queue_redraw()
 	acima.queue_redraw()
@@ -82,6 +90,8 @@ func acabou_atracao() -> bool:
 
 # meio do desenho, onde as correntes prendem
 func corpo() -> Vector2:
+	if permanente:
+		return alvo.meio()
 	if alvo is Npc:
 		return alvo.global_position + Vector2(0, -55)
 	var sprite: AnimatedSprite2D = alvo.get_node("AnimatedSprite2D")
@@ -208,6 +218,16 @@ func soltar_poeira() -> void:
 func alfa_geral() -> float:
 	return clampf(1.0 - tempo_etapa / 0.35, 0.0, 1.0) if etapa == Etapa.Fim else 1.0
 
+# no hub os círculos ficam no chão livre da sala, sem precisar da malha da casa
+func contorno_marca(raio: float, de: float = 0.0, ate: float = TAU) -> PackedVector2Array:
+	if not permanente:
+		return GameManager.house.contorno_livre(lugar, RAIO_MAXIMO, 0.5, de, ate, raio)
+	var pontos = PackedVector2Array()
+	for i in range(House.DIRECOES_VISTA + 1):
+		var angulo = lerpf(de, ate, float(i) / House.DIRECOES_VISTA)
+		pontos.append(lugar + Vector2.from_angle(angulo) * Vector2(1.0, 0.5) * raio)
+	return pontos
+
 # o círculo no chão: anel do tempo, runas girando e o impacto abrindo
 func _draw() -> void:
 	var alfa = alfa_geral()
@@ -215,7 +235,7 @@ func _draw() -> void:
 		return
 	var falta = 1.0
 	var pisca = 1.0
-	if etapa == Etapa.Preso and is_instance_valid(alvo):
+	if not permanente and etapa == Etapa.Preso and is_instance_valid(alvo):
 		falta = alvo.tempo_preso / duracao
 		if alvo.tempo_preso <= ALERTA:
 			pisca = 0.4 + 0.6 * absf(sin(tempo * (6.0 + (ALERTA - alvo.tempo_preso) * 2.0)))
@@ -224,21 +244,21 @@ func _draw() -> void:
 	var raio = RAIO * (lerpf(0.55, 1.0, minf(tempo * 3.0, 1.0)) if etapa == Etapa.Puxando else 1.0 + impacto * 0.25)
 	# tudo cortado na parede (o contorno é uma elipse no chão, achatada pela metade)
 	var house = GameManager.house
-	var contorno = house.contorno_livre(lugar, RAIO_MAXIMO, 0.5, 0.0, TAU, raio)
+	var contorno = contorno_marca(raio)
 	House.pintar_contorno(self, lugar, contorno, Color(cor, (0.14 + impacto * 0.4) * pulso * alfa))
 	draw_polyline(contorno, Color(cor, 0.3 * alfa), 2.0, true)
-	draw_polyline(house.contorno_livre(lugar, RAIO_MAXIMO, 0.5, -PI / 2.0, -PI / 2.0 + TAU * falta, raio), Color(cor, pulso * pisca * alfa), 6.0, true)
+	draw_polyline(contorno_marca(raio, -PI / 2.0, -PI / 2.0 + TAU * falta), Color(cor, pulso * pisca * alfa), 6.0, true)
 	# runas: tracinhos girando, mais rápido na puxada (só os que não caem na parede)
 	var giro = tempo * (2.5 if etapa == Etapa.Puxando else 0.8)
-	var livre = house.livres(lugar, RAIO_MAXIMO, 0.5)
+	var livre = house.livres(lugar, RAIO_MAXIMO, 0.5) if not permanente else PackedFloat32Array()
 	for i in 8:
 		var angulo = giro + TAU * i / 8.0
 		var direcao = Vector2.from_angle(angulo) * Vector2(1.0, 0.5)
-		if livre[House.indice_vista(angulo)] >= raio + 20.0:
+		if permanente or livre[House.indice_vista(angulo)] >= raio + 20.0:
 			draw_line(lugar + direcao * (raio + 8.0), lugar + direcao * (raio + 20.0), Color(cor, 0.8 * pisca * alfa), 4.0)
 	# anéis do impacto
 	if impacto > 0.0:
-		draw_polyline(house.contorno_livre(lugar, RAIO_MAXIMO, 0.5, 0.0, TAU, raio + (1.0 - impacto) * 170.0), Color(Color.WHITE, impacto * 0.8), 3.0 + 8.0 * impacto, true)
+		draw_polyline(contorno_marca(raio + (1.0 - impacto) * 170.0), Color(Color.WHITE, impacto * 0.8), 3.0 + 8.0 * impacto, true)
 
 func desenhar_correntes() -> void:
 	var alfa = alfa_geral()
@@ -250,13 +270,13 @@ func desenhar_correntes() -> void:
 		elif etapa == Etapa.Preso:
 			# quatro correntes da beira do círculo até o corpo (a beira para na parede)
 			var house = GameManager.house
-			var livre = house.livres(lugar, RAIO_MAXIMO, 0.5)
+			var livre = house.livres(lugar, RAIO_MAXIMO, 0.5) if not permanente else PackedFloat32Array()
 			for i in 4:
 				var angulo = PI / 4.0 + TAU * i / 4.0
-				var r = minf(RAIO, livre[House.indice_vista(angulo)])
+				var r = RAIO if permanente else minf(RAIO, livre[House.indice_vista(angulo)])
 				var ponta = lugar + Vector2(cos(angulo), sin(angulo) * 0.5) * r
 				desenhar_corrente(acima, ponta, meio + Vector2(cos(angulo) * 14.0, sin(angulo) * 26.0), Color(cor, alfa), tempo + i, tremor)
-			if alvo.tempo_preso > 0.0:
+			if not permanente and alvo.tempo_preso > 0.0:
 				var escala = 1.0 + impacto * 0.6
 				# embaixo dele; encostado numa parede embaixo, em cima da cabeça
 				var onde = lugar + Vector2(0, 40)
