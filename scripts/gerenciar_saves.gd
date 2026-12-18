@@ -57,8 +57,8 @@ func atualizar() -> void:
 			var titulo = "Slot %d" % numero
 			if dados.nome != titulo:
 				titulo += " - " + dados.nome
-			botao.text = "%s%s\nFases vencidas: %d   |   Recorde Infinitude: %d" % [
-				titulo, ativo, dados.fases_vencidas.size(), dados.recorde]
+			botao.text = "%s%s\nFases vencidas: %d   |   Recorde Infinitude: %s" % [
+				titulo, ativo, dados.fases_vencidas.size(), GameManager.numero(dados.recorde)]
 		botao.set_pressed_no_signal(numero == selecionado)
 		botao.disabled = %confirmacao.visible
 	var existe = GameManager.slots.has(selecionado)

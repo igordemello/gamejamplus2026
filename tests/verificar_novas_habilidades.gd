@@ -1,6 +1,7 @@
 extends SceneTree
 
-# mordida do morcego, berro da criança, cutucada do diabrete, levitação do cavaleiro, palhaço e assassinada
+# mordida do morcego, berro da criança, cutucada do diabrete, levitação do cavaleiro, palhaço, assassinada
+# e a caveira (só a cabeçada liberada, alcances, volta mais lenta e o teleporte pelos pontos dos cômodos)
 var falhas: int = 0
 var house
 
@@ -227,6 +228,7 @@ func _initialize() -> void:
 	await esperar(2)
 	checar(estava_suspenso and b.suspenso_por == null and b.altura_suspensao == 0.0 and b.escala_cabeca_suspensa == 1.0 and b.desenho_suspenso == null, "ao remover a Assassinada, a vítima sai da suspensão com a cabeça normal")
 
+<<<<<<< Updated upstream
 	# ---------- criança: choro e retorno ao idle
 	for npc in get_nodes_in_group("npc"):
 		npc.atordoar(10.0)
@@ -256,6 +258,57 @@ func _initialize() -> void:
 		await process_frame
 		inclinou = inclinou or absf(crianca.sprite.rotation) > 0.01
 	checar(crianca.global_position.distance_to(meio) > 10.0 and inclinou and crianca.sprite.animation == &"parada" and not crianca.sprite.flip_h, "passeia levitando, inclina e vira o corpo")
+=======
+	# ---------- caveira
+	var modelo_caveira = load("res://scene/caveira.tscn").instantiate()
+	var liberadas_caveira = modelo_caveira.acoes.filter(func(x): return x.preco <= 0).map(func(x): return x.metodo)
+	checar(liberadas_caveira == [&"cabecada"] and modelo_caveira.acoes.size() == 3, "caveira: só a cabeçada vem liberada %s" % [liberadas_caveira])
+	checar(is_equal_approx(modelo_caveira.raio_risada, 242.0) and is_equal_approx(modelo_caveira.raio_mordida, 176.0) and is_equal_approx(modelo_caveira.velocidade_volta, modelo_caveira.velocidade * 0.8), "risada 242 e mordida 176 (+10%), volta da cabeçada 20% mais lenta")
+	modelo_caveira.free()
+	var comodos_com_ponto = get_nodes_in_group("caveira").map(func(p): return house.comodo_em(p.global_position))
+	var todos_comodos = house.regionsHouse.map(func(r): return String(r.name))
+	comodos_com_ponto.sort()
+	todos_comodos.sort()
+	checar(comodos_com_ponto == todos_comodos, "um ponto de teleporte da caveira em cada cômodo %s" % [comodos_com_ponto])
+	var carta_caveira = house.ui.get_node("painel_fantasmas/lista/card_caveira")
+	checar(carta_caveira.pontos_spawn == &"caveira" and get_nodes_in_group("caveira").all(func(p): return area_jogo.pode_soltar_em(carta_caveira, p.global_position)), "a carta da caveira cai em qualquer ponto dela, não só na lareira")
+	checar(not area_jogo.pode_soltar_em(carta_caveira, house.ponto_fuga.global_position) and carta_caveira.requisito().contains("cada cômodo"), "fora dos pontos não cai, e o requisito explica")
+	var lareira = house.get_node("level/pontos_caveira/caveira_sala")
+	var caveira = await colocar("res://scene/caveira.tscn", lareira.global_position)
+	lareira.ocupante = caveira
+	var teleporte = caveira.acao_teleporte
+	checar(teleporte != null and caveira.acoes[-1] == teleporte and teleporte.mira and is_equal_approx(teleporte.recarga, 45.0), "caveira ganha o Teleportar (com mira, recarga 45)")
+	var destino = house.get_node("level/pontos_caveira/caveira_cozinha")
+	checar(caveira.mira_valida(teleporte, destino.global_position + Vector2(20, 10)) and not caveira.mira_valida(teleporte, lareira.global_position) and not caveira.mira_valida(teleporte, house.ponto_fuga.global_position), "a mira só vale perto de um ponto livre")
+	caveira.executar_mira(teleporte, destino.global_position + Vector2(20, 10))
+	await esperar(30)
+	checar(caveira.global_position.is_equal_approx(destino.global_position) and destino.ocupante == caveira and lareira.livre(), "teleportou pro ponto da cozinha e liberou o da sala")
+	checar(caveira.recarga_restante.get(teleporte, 0.0) > 40.0, "gastou a recarga de 45 s")
+	caveira.executar_mira(teleporte, lareira.global_position)
+	await esperar(30)
+	checar(caveira.global_position.is_equal_approx(destino.global_position), "em recarga não teleporta de novo")
+	for npc in get_nodes_in_group("npc"):
+		npc.atordoar(30.0)
+	var alvo_cabecada = get_nodes_in_group("npc")[0]
+	alvo_cabecada.global_position = house.ponto_na_casa(destino.global_position + Vector2(-110, 40))
+	caveira.executar(caveira.acoes[2])
+	var voltando = false
+	for i in 600:
+		await process_frame
+		if caveira.voltando:
+			voltando = true
+			break
+	checar(voltando and caveira.casa.is_equal_approx(destino.global_position), "a cabeçada volta pro ponto do teleporte")
+	var antes_volta = caveira.global_position
+	await esperar(10)
+	var passo_volta = caveira.global_position.distance_to(antes_volta) / 10.0
+	checar(passo_volta <= caveira.velocidade_volta / 60.0 + 0.5, "voltando anda a %.1f px por quadro (velocidade_volta)" % passo_volta)
+	for i in 600:
+		await process_frame
+		if not caveira.voltando:
+			break
+	checar(not caveira.voltando and caveira.global_position.distance_to(destino.global_position) < 3.0, "chegou de volta no ponto")
+>>>>>>> Stashed changes
 
 	print("FALHAS: %d" % falhas)
 	quit(falhas)

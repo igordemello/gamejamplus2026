@@ -90,9 +90,9 @@ func mostrar_endless(pontos: int, ondas: int, fugiram: int, mortes: int, tempo: 
 	%menu.show()
 	%menu.text = "Voltar ao hub"
 	rotulo.text = "Pontos"
-	letra.text = str(pontos)
+	letra.text = GameManager.numero(pontos)
 	letra.add_theme_font_size_override("font_size", tamanho_pontos)
-	comentario.text = "Novo recorde!" if novo_recorde else "Recorde: %d" % recorde
+	comentario.text = "Novo recorde!" if novo_recorde else "Recorde: %s" % GameManager.numero(recorde)
 	animar(fugiram, mortes, tempo)
 
 # os números entram um a um e o carimbo cai no fim

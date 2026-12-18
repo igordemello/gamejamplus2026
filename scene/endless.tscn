@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/endless.gd" id="1_endless"]
 [ext_resource type="PackedScene" uid="uid://bvro6fjibueab" path="res://scene/npc.tscn" id="2_npc"]
 [ext_resource type="PackedScene" path="res://scene/montar_time.tscn" id="3_montar"]
+[ext_resource type="PackedScene" path="res://scene/guia_endless.tscn" id="4_guia"]
 
 [node name="endless" type="Node"]
 process_mode = 3
@@ -12,6 +13,16 @@ cena_npc = ExtResource("2_npc")
 [node name="placar" type="CanvasLayer" parent="."]
 layer = 2
 visible = false
+
+[node name="clarao" type="ColorRect" parent="placar"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.82, 0.35, 0)
 
 [node name="painel" type="PanelContainer" parent="placar"]
 custom_minimum_size = Vector2(380, 0)
@@ -50,6 +61,14 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 64
 text = "0"
 
+[node name="multiplicador" type="Label" parent="placar/painel/margem/coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Multiplicador de moedas e pontos: cresce a cada onda e a cada morte."
+mouse_filter = 1
+theme_override_font_sizes/font_size = 32
+text = "Multiplicador x1.00"
+
 [node name="onda" type="Label" parent="placar/painel/margem/coluna"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -68,4 +87,42 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "Onda 2 (+5) em 5:00"
 
+[node name="combo" type="VBoxContainer" parent="placar"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 24.0
+offset_right = 260.0
+offset_bottom = 164.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="combo_texto" type="Label" parent="placar/combo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 72
+text = "COMBO x2"
+horizontal_alignment = 1
+
+[node name="combo_mult" type="Label" parent="placar/combo"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.8)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "moedas e pontos x1.15"
+horizontal_alignment = 1
+
+[node name="barra" type="Control" parent="placar/combo"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 12)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
 [node name="montar_time" parent="." instance=ExtResource("3_montar")]
+
+[node name="guia" parent="." instance=ExtResource("4_guia")]

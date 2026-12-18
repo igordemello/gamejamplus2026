@@ -44,6 +44,8 @@ const CONTRA = {
 }
 
 @export var custo: int = 5
+# a carta cobra em moedas de morte em vez de moedas de susto (hoje nenhum fantasma: até os de tier 3 custam susto)
+@export var paga_com_morte: bool = false
 # raridade: o jogo só tem tier 1 a 3 (a carta tem um fundo pra cada)
 @export_range(1, 3) var tier: int = 1
 @export var tipo: Tipo = Tipo.Aparicao
@@ -70,6 +72,10 @@ var possuido: Npc
 # quem não alcança o próprio alvo sozinho precisa disso, senão fica dependendo de quem passa por perto
 @export var pode_mover: bool = false
 @export var recarga_mover: float = 30.0
+# ganha a ação "Teleportar": some e aparece num ponto livre desse grupo (Marker2D com ponto_spawn.gd; a caveira
+# tem um por cômodo, grupo "caveira"). é o ponto fixo do cavaleiro com o Mover do diabrete
+@export var pontos_teleporte: StringName = &""
+@export var recarga_teleporte: float = 45.0
 # sem ação pra fazer, anda devagar por perto em vez de ficar parado
 @export var passeia: bool = false
 @export var velocidade_passeio: float = 45.0
@@ -96,8 +102,11 @@ var tempo_luz: float = randf() * TAU
 var no_hover: bool = false
 # o mouse está no ícone dele na lista de fantasmas
 var destacado: bool = false
-# criada ao entrar na casa, não na cena: assim não aparece na carta, que lista as ações próprias dele
+# criadas ao entrar na casa, não na cena: assim não aparecem na carta, que lista as ações próprias dele
 var acao_mover: Acao
+var acao_teleporte: Acao
+# sumindo pra reaparecer em outro lugar (Mover, Teleportar): conta como ocupado
+var sumindo: bool = false
 var destino_passeio: Vector2 = Vector2.INF
 var espera_passeio: float = randf_range(1.0, 3.0)
 var tempo_passeio: float = 0.0
@@ -127,6 +136,17 @@ func _enter_tree() -> void:
 		acao_mover.icone = icone_mover()
 		acoes = acoes.duplicate()
 		acoes.append(acao_mover)
+	if pontos_teleporte != &"" and acao_teleporte == null:
+		acao_teleporte = Acao.new()
+		acao_teleporte.nome = "Teleportar"
+		acao_teleporte.descricao = "Some numa labareda e aparece num dos pontos marcados (um em cada cômodo)."
+		acao_teleporte.recarga = recarga_teleporte
+		acao_teleporte.metodo = &"teleportar"
+		acao_teleporte.mira = true
+		acao_teleporte.dica_mira = "Clique num ponto livre"
+		acao_teleporte.icone = icone_teleporte()
+		acoes = acoes.duplicate()
+		acoes.append(acao_teleporte)
 	if luz == null:
 		var sprite: AnimatedSprite2D = $AnimatedSprite2D
 		luz = PointLight2D.new()
@@ -187,12 +207,23 @@ func liberada(acao: Acao) -> bool:
 static func chave_de(cena: String, acao: Acao) -> String:
 	return cena + ":" + acao.metodo
 
+# o preço pra liberar a ação, em moedas de morte: o da ação na campanha; no endless vem inflado e
+# cresce a cada habilidade liberada na partida (endless.preco_habilidade)
+func preco(acao: Acao) -> int:
+	var house = GameManager.house
+	if acao.preco > 0 and is_instance_valid(house) and house.endless:
+		return house.endless.preco_habilidade(acao.preco)
+	return acao.preco
+
 # o menu de ações chama quando a ação encheu (já conferiu as moedas de morte)
 func comprar(acao: Acao) -> void:
-	GameManager.moedas_morte -= acao.preco
+	var pago = preco(acao)
+	GameManager.moedas_morte -= pago
 	# as moedas saem do saldo e voam até ele
-	GameManager.house.ui.gastar_moedas(true, acao.preco, luz.get_global_transform_with_canvas().origin)
+	GameManager.house.ui.gastar_moedas(true, pago, luz.get_global_transform_with_canvas().origin)
 	GameManager.house.liberadas[chave_de(scene_file_path, acao)] = true
+	if GameManager.house.endless:
+		GameManager.house.endless.liberou_habilidade(pago, global_position + luz.position * scale)
 	pulinho()
 	onomatopeia("LIBERADO!", Color(0.86, 0.84, 0.76))
 	GameManager.house.camera.tremer(6.0)
@@ -316,17 +347,47 @@ func sentir_grupo(npcs: Array, centro: Vector2 = Vector2.INF) -> void:
 	if som:
 		som.pitch_scale = 1.0 + 0.18 * nivel
 
-# ação com mira: dá pra escolher esse lugar? mover vale pela mesma regra de colocar a carta
+# ação com mira: dá pra escolher esse lugar? mover vale pela mesma regra de colocar a carta;
+# teleportar, só perto de um ponto livre do grupo dele
 func mira_valida(acao: Acao, onde: Vector2) -> bool:
-	return acao == acao_mover and GameManager.house.ui.get_node("area_jogo").pode_soltar_em(self, onde)
+	var area_jogo = GameManager.house.ui.get_node("area_jogo")
+	if acao == acao_teleporte and acao != null:
+		return area_jogo.ponto_livre_perto(pontos_teleporte, onde) != null
+	return acao == acao_mover and area_jogo.pode_soltar_em(self, onde)
 
 # some numa fumaça e aparece lá; o caminho é na hora, então não vale no meio de outra ação
 func mover_para(onde: Vector2) -> bool:
 	if ocupado_agora():
 		return false
+	sumir_e_aparecer(onde, "VUUSH!", Color(0.7, 1, 0.9))
+	return true
+
+# some numa labareda e aparece no ponto livre mais perto de onde clicou. o ponto de onde saiu
+# (o da invocação ou o do último teleporte) fica livre, e o novo fica com ele
+func teleportar(onde: Vector2) -> bool:
+	if ocupado_agora():
+		return false
+	var ponto = GameManager.house.ui.get_node("area_jogo").ponto_livre_perto(pontos_teleporte, onde)
+	if ponto == null:
+		return false
+	for grupo in [pontos_spawn, pontos_teleporte]:
+		if grupo == &"":
+			continue
+		for outro in get_tree().get_nodes_in_group(grupo):
+			if outro.get("ocupante") == self:
+				outro.ocupante = null
+	ponto.ocupante = self
+	piscar(1, 0.06)
+	sumir_e_aparecer(ponto.global_position, "FWOOSH!", Color(0.85, 0.5, 1))
+	GameManager.house.pos.chutar(3.0)
+	return true
+
+# encolhe e some numa fumaça, e aparece lá com o pulinho do aparecer()
+func sumir_e_aparecer(onde: Vector2, texto: String, cor: Color) -> void:
 	destino_passeio = Vector2.INF
 	caminho = PackedVector2Array()
-	onomatopeia("VUUSH!", Color(0.7, 1, 0.9))
+	sumindo = true
+	onomatopeia(texto, cor)
 	GameManager.som.tocar("vush")
 	var fumaca = FUMACA.instantiate()
 	fumaca.position = get_parent().to_local(global_position)
@@ -336,8 +397,8 @@ func mover_para(onde: Vector2) -> bool:
 	some.parallel().tween_property(self, "modulate:a", 0.0, 0.12)
 	some.tween_callback(func():
 		global_position = onde
+		sumindo = false
 		aparecer())
-	return true
 
 static var textura_mover: ImageTexture
 
@@ -361,6 +422,29 @@ static func icone_mover() -> ImageTexture:
 		"......##......",
 		], {"#": Color(0.86, 0.84, 0.76)})
 	return textura_mover
+
+static var textura_teleporte: ImageTexture
+
+# portal em espiral com faíscas, em pixel (como o Mover, não tem arte própria)
+static func icone_teleporte() -> ImageTexture:
+	if textura_teleporte == null:
+		textura_teleporte = icone_pixel([
+		"*............*",
+		"....######....",
+		"..##......##..",
+		".#...####...#.",
+		".#..#....#..#.",
+		"#..#..##..#..#",
+		"#..#.#oo#.#..#",
+		"#..#.#oo..#..#",
+		"#..#..#...#..#",
+		".#..#....#..#.",
+		".#...####...#.",
+		"..##.......#..",
+		"....#######...",
+		"*............*",
+		], {"#": Color(0.86, 0.84, 0.76), "o": Color(0.85, 0.5, 1), "*": Color(0.85, 0.5, 1)})
+	return textura_teleporte
 
 # ícone a partir de linhas de texto: cada letra de `cores` vira um pixel daquela cor (4x)
 static func icone_pixel(desenho: Array, cores: Dictionary) -> ImageTexture:
@@ -477,7 +561,7 @@ func esperar_inimigo() -> void:
 	esperando = 0.2
 
 func ocupado_agora() -> bool:
-	return (has_method("ocupado") and call("ocupado")) or (has_method("ocupada") and call("ocupada"))
+	return sumindo or (has_method("ocupado") and call("ocupado")) or (has_method("ocupada") and call("ocupada"))
 
 # um ponto da malha ali perto, no mesmo cômodo, sem parede nem cômodo proibido. INF se não achar
 func sortear_passeio() -> Vector2:

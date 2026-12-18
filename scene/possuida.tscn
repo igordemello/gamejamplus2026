@@ -231,7 +231,7 @@ preco = 1
 
 [node name="Pessoa Possuída" type="Node2D"]
 script = ExtResource("1_script")
-custo = 2
+custo = 12
 tier = 3
 mortes_para_liberar = 2
 tipo = 1

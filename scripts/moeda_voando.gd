@@ -21,6 +21,14 @@ var lado_chegada: float = 40.0
 # rastro e faíscas
 var cor: Color = Color.WHITE
 var ao_chegar: Callable
+# o endless exagera: anel maior, mais faíscas, rastro mais comprido e um halo na cor em volta da moeda
+var escala_estouro: float = 1.0
+var n_faiscas: int = 10
+var tam_rastro: int = 8
+var brilho: float = 0.0
+# força do anel e das faíscas na chegada: no endless só a última moeda de uma leva estoura forte
+# (chegando em sequência, os anéis grossos se somavam num disco em cima do ícone do saldo)
+var anel: float = 1.0
 
 const DURACAO_PULO = 0.32
 const DURACAO_ESTOURO = 0.4
@@ -62,15 +70,15 @@ func _process(delta: float) -> void:
 		lado_agora = lerpf(lado_pulo, lado_chegada, p)
 		giro += real * 18.0
 		rastro.append(pos)
-		if rastro.size() > 8:
+		if rastro.size() > tam_rastro:
 			rastro.remove_at(0)
 	elif not chegou:
 		chegou = true
 		pos = ate
 		rastro.clear()
-		for i in 10:
-			var direcao = Vector2.from_angle(TAU * i / 10.0 + randf() * 0.5)
-			faiscas.append({"pos": ate + direcao * 8.0, "vel": direcao * randf_range(160.0, 320.0)})
+		for i in n_faiscas:
+			var direcao = Vector2.from_angle(TAU * i / float(n_faiscas) + randf() * 0.5)
+			faiscas.append({"pos": ate + direcao * 8.0, "vel": direcao * randf_range(160.0, 320.0) * sqrt(escala_estouro)})
 		if ao_chegar.is_valid():
 			ao_chegar.call()
 	else:
@@ -88,13 +96,18 @@ func _draw() -> void:
 	if chegou:
 		# anel abrindo e faíscas quadradas
 		var k = clampf((u - DURACAO_PULO - duracao_voo) / DURACAO_ESTOURO, 0.0, 1.0)
-		draw_arc(ate, 10.0 + 34.0 * k, 0.0, TAU, 32, Color(cor, 1.0 - k), 4.0 * (1.0 - k) + 1.0, true)
+		# com brilho (endless) o anel fica mais grosso
+		draw_arc(ate, (10.0 + 34.0 * k) * escala_estouro, 0.0, TAU, 32, Color(cor, (1.0 - k) * anel), (4.0 * (1.0 - k) + 1.0) * (1.0 + brilho * anel), true)
 		for f in faiscas:
-			draw_rect(Rect2(f.pos - Vector2(3, 3), Vector2(6, 6)), Color(cor, 1.0 - k))
+			draw_rect(Rect2(f.pos - Vector2(3, 3), Vector2(6, 6)), Color(cor, (1.0 - k) * maxf(anel, 0.5)))
 		return
+	# rastro e halo somem chegando: as moedas convergem no mesmo ponto e se somavam numa bola em cima do saldo
+	var longe = clampf(pos.distance_to(ate) / 140.0, 0.0, 1.0) if brilho > 0.0 else 1.0
 	for i in rastro.size():
 		var k = (i + 1.0) / rastro.size()
-		draw_circle(rastro[i], lado_agora * 0.22 * k, Color(cor, 0.5 * k), true, -1.0, true)
+		draw_circle(rastro[i], lado_agora * 0.22 * k, Color(cor, 0.5 * k * longe), true, -1.0, true)
+	if brilho > 0.0:
+		draw_circle(pos, lado_agora * 0.75, Color(cor, 0.22 * brilho * longe), true, -1.0, true)
 	# girando: a largura vai e volta e de lado ela escurece (parece de verdade)
 	var face = absf(cos(giro))
 	draw_set_transform(pos, 0.0, Vector2(maxf(face, 0.12), 1.0))

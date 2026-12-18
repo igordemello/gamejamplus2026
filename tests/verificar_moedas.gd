@@ -61,7 +61,7 @@ func _initialize() -> void:
 	await esperar(90)
 	checar(ui.saldo_morte.valor.text == "1" and ui.saldo_morte.voando == 0, "a moeda de morte chegou no saldo")
 
-	# ---------- baralho por tier e tier 3 pago com moeda de morte
+	# ---------- baralho por tier; o tier 3 também custa moeda de susto (caveira 10, palhaço 11, possuída 12)
 	var lista = ui.get_node("painel_fantasmas/lista")
 	var tiers = lista.get_children().map(func(c): return c.tier)
 	var ordem = tiers.duplicate()
@@ -69,19 +69,26 @@ func _initialize() -> void:
 	checar(tiers == ordem, "baralho em ordem de tier %s" % [tiers])
 	var caveira = lista.get_node("card_caveira")
 	var morcego = lista.get_node("card_morcego")
-	checar(caveira.paga_morte and not morcego.paga_morte and caveira.get_node("icone_custo").texture != morcego.get_node("icone_custo").texture, "tier 3 mostra a moeda de morte no custo")
+	checar(not caveira.paga_morte and caveira.get_node("icone_custo").texture == morcego.get_node("icone_custo").texture, "tier 3 mostra a moeda de susto no custo")
+	checar(caveira.custo == 10 and lista.get_node("card_palhaco").custo == 11 and lista.get_node("card_possuida").custo == 12, "caveira 10, palhaço 11, possuída 12 sustos")
 	checar(lista.get_node("card_possuida").mortes_para_liberar == 2, "a possuída libera com 2 mortes")
 	gm.mortes = 2
-	gm.moedas_morte = caveira.custo - 1
-	gm.sustos = 99
+	gm.moedas_morte = 50
+	gm.sustos = caveira.custo - 1
 	await esperar(2)
-	checar(caveira.disabled and not morcego.disabled, "sem moeda de morte o tier 3 não compra (com moeda de susto sobrando)")
-	gm.moedas_morte = caveira.custo
+	checar(caveira.disabled and not morcego.disabled, "sem moeda de susto o tier 3 não compra (com moeda de morte sobrando)")
+	gm.sustos = caveira.custo + 5
 	await esperar(2)
-	checar(not caveira.disabled, "com moeda de morte compra")
+	checar(not caveira.disabled, "com moeda de susto compra")
 	caveira.comprou()
 	await esperar(2)
-	checar(gm.moedas_morte == 0 and gm.sustos == 99 and ui.saldo_morte.vermelho > 0.0, "cobrou em moeda de morte e o saldo pisca vermelho")
+	checar(gm.sustos == 5 and gm.moedas_morte == 50 and ui.saldo_susto.vermelho > 0.0, "cobrou em moeda de susto e o saldo pisca vermelho")
+	# uma carta que pague com morte (Fantasma.paga_com_morte) cobra a outra moeda
+	caveira.paga_morte = true
+	caveira.comprou()
+	await esperar(2)
+	checar(gm.moedas_morte == 50 - caveira.custo and gm.sustos == 5 and ui.saldo_morte.vermelho > 0.0, "paga_com_morte cobra em moeda de morte")
+	caveira.paga_morte = false
 	ui.sem_moedas(false)
 	checar(ui.saldo_susto.tremida == 1.0, "faltou moeda: o saldo treme")
 

@@ -919,10 +919,38 @@ script = ExtResource("ponto_spawn")
 position = Vector2(980, 1060)
 script = ExtResource("ponto_spawn")
 
-[node name="pontos_lareira" type="Node2D" parent="." unique_id=1974162800]
+[node name="pontos_caveira" type="Node2D" parent="." unique_id=83232475]
 
-[node name="esqueleto" type="Marker2D" parent="pontos_lareira" unique_id=1289699624 groups=["lareira"]]
-position = Vector2(1988, 775)
+[node name="caveira_refeitorio" type="Marker2D" parent="pontos_caveira" unique_id=1699419139 groups=["caveira"]]
+position = Vector2(890, 493)
+script = ExtResource("ponto_spawn")
+
+[node name="caveira_banheiro" type="Marker2D" parent="pontos_caveira" unique_id=627893659 groups=["caveira"]]
+position = Vector2(1234, 429)
+script = ExtResource("ponto_spawn")
+
+[node name="caveira_ressonancia" type="Marker2D" parent="pontos_caveira" unique_id=1969782704 groups=["caveira"]]
+position = Vector2(1479, 461)
+script = ExtResource("ponto_spawn")
+
+[node name="caveira_quarto" type="Marker2D" parent="pontos_caveira" unique_id=969178942 groups=["caveira"]]
+position = Vector2(738, 786)
+script = ExtResource("ponto_spawn")
+
+[node name="caveira_corredor" type="Marker2D" parent="pontos_caveira" unique_id=1423802963 groups=["caveira"]]
+position = Vector2(1000, 718)
+script = ExtResource("ponto_spawn")
+
+[node name="caveira_corredor2" type="Marker2D" parent="pontos_caveira" unique_id=1014162096 groups=["caveira"]]
+position = Vector2(1451, 798)
+script = ExtResource("ponto_spawn")
+
+[node name="caveira_recepcao" type="Marker2D" parent="pontos_caveira" unique_id=1486919308 groups=["caveira"]]
+position = Vector2(930, 1279)
+script = ExtResource("ponto_spawn")
+
+[node name="caveira_quarto2" type="Marker2D" parent="pontos_caveira" groups=["caveira"]]
+position = Vector2(1964, 929)
 script = ExtResource("ponto_spawn")
 
 [node name="ponto_fuga" type="Marker2D" parent="." unique_id=1695988013]

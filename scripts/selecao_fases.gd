@@ -100,7 +100,7 @@ func atualizar_travas() -> void:
 			var valor: Label = progresso.get_node("linhas/valor")
 			if infinitude:
 				titulo.text = "Recorde"
-				valor.text = str(GameManager.recorde_da_fase(cena))
+				valor.text = GameManager.numero(GameManager.recorde_da_fase(cena))
 				valor.modulate = Color.WHITE
 			else:
 				var rank = GameManager.ranks_campanha.get(cena, "")

@@ -130,6 +130,16 @@ func _process(delta: float) -> void:
 func clique_livre() -> bool:
 	return not mirando and not ui.get_node("menu_acoes").visible and not tutorial.bloqueia_mapa()
 
+# moedas de um susto que subiu nível ou de um infarto (de: posição de tela de onde elas pulam).
+# na campanha vale o que veio; no endless o endless infla (multiplicador, combo, crítico) e faz a festa
+func ganhar_moedas(de: Vector2, sustos: int, mortes: int = 0) -> void:
+	if endless:
+		endless.ganhar_moedas(de, sustos, mortes)
+		return
+	GameManager.sustos += sustos
+	GameManager.moedas_morte += mortes
+	ui.ganhar_moedas(de, sustos, mortes)
+
 # no endless, susto que subiu nível, fuga e infarto valem pontos
 func pontuar(motivo: String) -> void:
 	if endless:

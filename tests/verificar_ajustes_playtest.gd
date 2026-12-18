@@ -138,7 +138,7 @@ func _initialize() -> void:
 	primeiro.add_to_group("npc")
 
 	var fogo = house.get_node("level/ysort/moveis/lareira/fogo_lareira")
-	var ponto_caveira = house.get_node("level/pontos_lareira/lareira1")
+	var ponto_caveira = house.get_node("level/pontos_caveira/caveira_sala")
 	checar(fogo.global_position.is_equal_approx(Vector2(881, 94)) and fogo.get_parent().global_position.y < ponto_caveira.global_position.y, "o fogo mantém a posição e ordena atrás da caveira")
 	print("FALHAS: %d" % falhas)
 	house.queue_free()

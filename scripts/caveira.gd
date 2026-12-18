@@ -1,9 +1,9 @@
 extends Fantasma
 
-@export var raio_risada: float = 220.0
+@export var raio_risada: float = 242.0
 @export var medo_risada: int = 24
 
-@export var raio_mordida: float = 160.0
+@export var raio_mordida: float = 176.0
 @export var medo_mordida: int = 38
 @export var max_mordidos: int = 2
 @export var tempo_fugindo: float = 4.0
@@ -12,6 +12,8 @@ extends Fantasma
 @export var escala_dentes: float = 2.0
 
 @export var velocidade: float = 260.0
+# voltando da cabeçada pra casa vai mais devagar (20% a menos que a ida)
+@export var velocidade_volta: float = 208.0
 @export var alcance_cabecada: float = 30.0
 @export var tempo_max_perseguindo: float = 6.0
 @export var medo_cabecada: int = 66
@@ -32,7 +34,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if voltando:
-		andar_pelo_caminho(casa, velocidade * delta)
+		andar_pelo_caminho(casa, velocidade_volta * delta)
 		if global_position.distance_to(casa) <= 2.0:
 			global_position = casa
 			voltando = false
@@ -135,6 +137,14 @@ func mostrar_dentes(npc: Node2D) -> void:
 
 func voltar_pra_casa() -> void:
 	voltando = true
+
+# a casa dela vira o ponto novo: a próxima cabeçada volta pra lá (a casa é marcada quando ela começa)
+func teleportar(onde: Vector2) -> bool:
+	if not super(onde):
+		return false
+	voltando = false
+	casa = Vector2.ZERO
+	return true
 
 func _on_animacao_acabou() -> void:
 	if sprite.animation == &"cabecada" and is_instance_valid(alvo):

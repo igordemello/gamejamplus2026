@@ -264,6 +264,7 @@ resumo = "Ri e assusta todo mundo num círculo em volta"
 propriedade_medo = &"medo_risada"
 recarga = 10.0
 metodo = &"risada_maligna"
+preco = 1
 em_grupo = true
 
 [sub_resource type="Resource" id="Resource_mordida"]
@@ -290,10 +291,11 @@ metodo = &"cabecada"
 
 [node name="Caveira" type="Node2D"]
 script = ExtResource("1_script")
-custo = 1
+custo = 10
 tier = 3
 mortes_para_liberar = 2
-pontos_spawn = &"lareira"
+pontos_spawn = &"caveira"
+pontos_teleporte = &"caveira"
 acoes = Array[ExtResource("2_acao")]([SubResource("Resource_risada"), SubResource("Resource_mordida"), SubResource("Resource_cabecada")])
 raio_clique = 50.0
 

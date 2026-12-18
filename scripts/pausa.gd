@@ -29,7 +29,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func pausar() -> void:
 	get_tree().paused = true
-	%como_jogar.visible = not no_hub and GameManager.house.tem_tutorial
+	# na campanha só a fase com tutorial; no endless o "Como jogar" é o guia da Infinitude
+	%como_jogar.visible = not no_hub and (GameManager.house.tem_tutorial or GameManager.house.endless != null)
 	%menu.visible = not no_hub and GameManager.primeira_fase_concluida()
 	%creditos.visible = no_hub
 	%saves.visible = no_hub
@@ -45,7 +46,10 @@ func despausar() -> void:
 
 func _on_como_jogar() -> void:
 	despausar()
-	GameManager.house.tutorial.comecar(GameManager.house)
+	if GameManager.house.endless:
+		GameManager.house.endless.abrir_guia()
+	else:
+		GameManager.house.tutorial.comecar(GameManager.house)
 
 func _on_configuracoes() -> void:
 	botoes.hide()

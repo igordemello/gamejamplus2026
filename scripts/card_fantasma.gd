@@ -8,9 +8,21 @@ const MOEDA_MORTE = preload("res://assets/UI/moeda_morte.png")
 @export var fonte_resumo_apertada: int = 19
 @export var fonte_medo_apertada: int = 40
 
+# o preço de agora: na campanha é o custo do fantasma; no endless ele vem inflado (endless.custo_carta)
+# e cresce a cada compra
 var custo: int = 0
-# quantas vezes ainda dá pra comprar (começa no "usos" do fantasma)
+var custo_base: int = 0
+var comprados: int = 0
+# quantas vezes ainda dá pra comprar (começa no "usos" do fantasma; no endless não tem limite)
 var restantes: int = 0
+# a renda que a carta mostra (só no endless; -1 = ainda não mostrou)
+var renda_mostrada: int = -1
+var tween_renda: Tween
+const SEM_LIMITE = 999999
+# o tamanho da letra e o espaço do custo na cena, e a largura do número mostrado (a moeda anda junto)
+var fonte_custo: int = 0
+var area_custo: Vector2
+var largura_custo: float = 0.0
 var comodo_spawn: String = ""
 var comodos_proibidos: Array[String] = []
 var pontos_spawn: StringName = &""
@@ -23,7 +35,7 @@ var mortes_para_liberar: int = 0
 var estava_travada: bool = false
 var tipo: int = 0
 var tier: int = 1
-# os de tier 3 custam moedas de morte; os outros, de susto
+# Fantasma.paga_com_morte: custa moedas de morte em vez de susto (a moeda do custo troca sozinha)
 var paga_morte: bool = false
 # o desenho do fantasma, pros pontos fixos mostrarem onde ele vai ficar
 var silhueta: Texture2D
@@ -57,8 +69,9 @@ var trancadas: Dictionary = {}
 
 func _ready() -> void:
 	var fantasma: Fantasma = cena.instantiate()
-	custo = fantasma.custo
-	restantes = fantasma.usos
+	custo_base = fantasma.custo
+	custo = custo_agora()
+	restantes = SEM_LIMITE if no_endless() else fantasma.usos
 	comodo_spawn = fantasma.comodo_spawn
 	comodos_proibidos = fantasma.comodos_proibidos
 	pontos_spawn = fantasma.pontos_spawn
@@ -68,7 +81,7 @@ func _ready() -> void:
 	mortes_para_liberar = fantasma.mortes_para_liberar
 	tipo = fantasma.tipo
 	tier = fantasma.tier
-	paga_morte = tier >= 3
+	paga_morte = fantasma.paga_com_morte
 	if paga_morte:
 		$icone_custo.texture = MOEDA_MORTE
 	# o fundo da raridade: um nó por tier, cada um com o seu shader
@@ -83,7 +96,8 @@ func _ready() -> void:
 
 	# o que cada texto pode ocupar, antes de mexer na fonte
 	var area_nome = $nome.size
-	var area_custo = $custo.size
+	area_custo = $custo.size
+	fonte_custo = $custo.get_theme_font_size("font_size")
 	var area_requisito = $rodape2.size
 
 	$arte.texture = icone
@@ -97,10 +111,11 @@ func _ready() -> void:
 	# a moeda fica onde está no editor, que é do lado do "0" da cena; o número é alinhado
 	# à direita, então com 2 dígitos ele anda pra esquerda o tanto que o número cresceu
 	var largura_zero = $custo.get_minimum_size().x
-	$custo.text = str(custo)
+	$custo.text = GameManager.numero(custo)
 	caber($custo, area_custo, 40)
+	largura_custo = $custo.get_minimum_size().x
 	var icone_custo: Control = $icone_custo
-	icone_custo.position.x -= $custo.get_minimum_size().x - largura_zero
+	icone_custo.position.x -= largura_custo - largura_zero
 	# pivô no pé pra balançar e esticar, compensando pro desenho não sair do lugar
 	var pivo = Vector2(icone_custo.size.x / 2.0, icone_custo.size.y)
 	icone_escala = icone_custo.scale
@@ -108,6 +123,7 @@ func _ready() -> void:
 	icone_custo.pivot_offset = pivo
 	icone_base = icone_custo.position
 	atualizar_restantes()
+	atualizar_renda()
 	# seção de requisitos embaixo; sem requisito ela não aparece
 	var texto = requisito()
 	$rodape1.visible = texto != ""
@@ -192,7 +208,7 @@ func requisito() -> String:
 	if fora_de_casa:
 		return "Só pode ser colocado do lado de fora"
 	if pontos_spawn != &"":
-		return "Só pode ser colocado " + {&"lareira": "na lareira", &"armadura": "nas armaduras"}.get(pontos_spawn, "em " + pontos_spawn)
+		return "Só pode ser colocado " + {&"lareira": "na lareira", &"armadura": "nas armaduras", &"caveira": "num ponto marcado de cada cômodo"}.get(pontos_spawn, "em " + pontos_spawn)
 	if not comodos_proibidos.is_empty():
 		return "Não pode ser colocado " + ", ".join(comodos_proibidos.map(no_comodo))
 	return ""
@@ -246,6 +262,7 @@ func _process(_delta: float) -> void:
 	# sem sustos ou sem usos a carta escurece (a travada já tem o escuro por cima);
 	# transparente não, senão aparecem as outras cartas do leque por trás
 	modulate = Color(0.45, 0.45, 0.45) if disabled and not trancada else Color.WHITE
+	atualizar_renda()
 	# a etiqueta sai pra fora da carta, onde o escuro da trava não chega: fica por cima dele e escurece sozinha
 	var escuro = 1.0 - $trava/escuro.modulate.a
 	$etiqueta.modulate = Color(escuro, escuro, escuro) if trancada else Color.WHITE
@@ -320,22 +337,83 @@ func liberou() -> void:
 func saldo() -> int:
 	return GameManager.moedas_morte if paga_morte else GameManager.sustos
 
+# o nó do endless da casa, ou null na campanha (e no hub, onde a casa já foi embora)
+func no_endless() -> Node:
+	if not GameManager.endless or not is_instance_valid(GameManager.house):
+		return null
+	return GameManager.house.get_node_or_null("endless")
+
+func custo_agora() -> int:
+	var endless = no_endless()
+	return endless.custo_carta(custo_base, comprados) if endless else custo_base
+
+# o número do custo, com a moeda do lado andando o tanto que ele mudou de largura.
+# inflou (endless, depois de comprar): o preço novo pula e fica vermelho um instante
+func mostrar_custo(inflou: bool = false) -> void:
+	$custo.add_theme_font_size_override("font_size", fonte_custo)
+	$custo.text = GameManager.numero(custo)
+	caber($custo, area_custo, 40)
+	var largura = $custo.get_minimum_size().x
+	icone_base.x -= largura - largura_custo
+	largura_custo = largura
+	if not inflou:
+		return
+	var custo_label: Label = $custo
+	var escuro = custo_label.get_theme_color("font_color")
+	custo_label.pivot_offset = custo_label.size / 2.0
+	custo_label.scale = Vector2.ONE * 1.6
+	var tween = create_tween().set_ignore_time_scale()
+	tween.tween_property(custo_label, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_method(func(k): custo_label.add_theme_color_override("font_color", Color(0.75, 0.1, 0.08).lerp(escuro, k)), 0.0, 1.0, 0.8)
+	pulo_icone = 1.0
+
 func comprou() -> void:
+	var pago = custo
 	if paga_morte:
-		GameManager.moedas_morte -= custo
+		GameManager.moedas_morte -= pago
 	else:
-		GameManager.sustos -= custo
+		GameManager.sustos -= pago
 	# as moedas saem do saldo e voam até onde a carta caiu
-	GameManager.house.ui.gastar_moedas(paga_morte, custo, get_viewport().get_mouse_position())
+	GameManager.house.ui.gastar_moedas(paga_morte, pago, get_viewport().get_mouse_position())
 	restantes -= 1
+	comprados += 1
+	# no endless o próximo sai mais caro: o gasto pula do chão e o preço da carta incha
+	if no_endless():
+		Onomatopeia.soltar("-" + GameManager.numero(pago), GameManager.house.get_global_mouse_position() + Vector2(0, -70), Color(1, 0.4, 0.35), 3.5)
+		custo = custo_agora()
+		mostrar_custo(true)
 	atualizar_restantes()
 	# volta pra mão com um tranco e pisca
 	vel_escala += 1.2
 	vel_giro += randf_range(-2.0, 2.0)
 	piscar()
 
+# no endless cada fantasma na casa rende moedas sozinho: a carta mostra quanto, e o número cresce
+# junto com o multiplicador (pulando, pra ver que subiu)
+func atualizar_renda() -> void:
+	var endless = no_endless()
+	if endless == null:
+		$renda.hide()
+		return
+	var valor = endless.renda_de(tier)
+	if valor == renda_mostrada:
+		return
+	var subiu = renda_mostrada >= 0 and valor > renda_mostrada
+	renda_mostrada = valor
+	$renda.text = "renda +%s a cada %ds" % [GameManager.numero(valor), roundi(endless.intervalo_renda)]
+	$renda.show()
+	if subiu:
+		if tween_renda:
+			tween_renda.kill()
+		$renda.scale = Vector2(1.35, 1.35)
+		tween_renda = create_tween().set_ignore_time_scale()
+		tween_renda.tween_property($renda, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
 func atualizar_restantes() -> void:
-	$restam.text = "%s %d" % ["resta" if restantes == 1 else "restam", restantes]
+	if restantes >= SEM_LIMITE - comprados:
+		$restam.text = "sem limite" if comprados == 0 else "comprou %d" % comprados
+	else:
+		$restam.text = "%s %d" % ["resta" if restantes == 1 else "restam", restantes]
 
 func _get_drag_data(_at_position: Vector2) -> Variant:
 	if disabled:

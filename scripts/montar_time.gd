@@ -4,6 +4,8 @@ extends CanvasLayer
 # e avisa no sinal pronto, com os nomes das cartas escolhidas
 
 signal pronto(nomes: Array)
+# o "Como funciona?" no canto: o endless abre o guia
+signal ajuda
 
 const CartaTime = preload("res://scripts/carta_time.gd")
 const PAPEL = Color(0.86, 0.84, 0.76)
@@ -31,12 +33,13 @@ var saindo: bool = false
 
 func _ready() -> void:
 	%comecar.pressed.connect(comecar)
+	%como_funciona.pressed.connect(ajuda.emit)
 	%time.draw.connect(desenhar_time)
 	$atras.draw.connect(desenhar_particulas.bind($atras, true))
 	$frente.draw.connect(desenhar_frente)
 
 func abrir(cartas: Array, ja_escolhidas: Array, recorde: int) -> void:
-	%subtitulo.text = "Escolha %d fantasmas: só eles vão estar na loja.   Recorde: %d" % [tamanho_time, recorde]
+	%subtitulo.text = "Escolha %d fantasmas: só eles vão estar na loja.   Recorde: %s" % [tamanho_time, GameManager.numero(recorde)]
 	pulo_espaco.resize(tamanho_time)
 	pulo_espaco.fill(0.0)
 	for i in cartas.size():
@@ -57,7 +60,7 @@ func abrir(cartas: Array, ja_escolhidas: Array, recorde: int) -> void:
 	# o título cai quicando e o resto aparece depois
 	$titulo.position.y = -120.0
 	create_tween().tween_property($titulo, "position:y", 25.0, 0.7).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	for no in [%subtitulo, %time, %comecar]:
+	for no in [%subtitulo, %time, %comecar, %como_funciona]:
 		no.modulate.a = 0.0
 		create_tween().tween_property(no, "modulate:a", 1.0, 0.4).set_delay(0.5)
 
@@ -115,7 +118,7 @@ func comecar() -> void:
 	for i in vagas.size():
 		vagas[i].sair(i * 0.03)
 	var tween = create_tween().set_parallel()
-	for no in [$fundo, $titulo, %subtitulo, %time, %comecar]:
+	for no in [$fundo, $titulo, %subtitulo, %time, %comecar, %como_funciona]:
 		tween.tween_property(no, "modulate:a", 0.0, 0.5).set_delay(0.3)
 	tween.chain().tween_callback(acabar)
 

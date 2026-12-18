@@ -59,9 +59,9 @@ func _initialize() -> void:
 	checar(house.comodo_em(level.get_node("ysort/vasos/vaso_quarto").position).begins_with("quarto"), "o vaso do tutorial está no quarto")
 
 	# 5) tudo que precisa de chão está na malha, e dá pra sair de todo lugar até o ponto de fuga
-	var pontos = get_nodes_in_group("ponto_festa") + get_nodes_in_group("armadura") + get_nodes_in_group("lareira") + get_nodes_in_group("npc") + [house.ponto_fuga]
+	var pontos = get_nodes_in_group("ponto_festa") + get_nodes_in_group("armadura") + get_nodes_in_group("caveira") + get_nodes_in_group("npc") + [house.ponto_fuga]
 	var fora = pontos.filter(func(p): return house.ponto_na_casa(p.global_position).distance_to(p.global_position) > 3.0)
-	checar(fora.is_empty(), "pontos da festa, armaduras, esqueleto, convidados e fuga na malha %s" % str(fora.map(func(p): return p.name)))
+	checar(fora.is_empty(), "pontos da festa, armaduras, da caveira, convidados e fuga na malha %s" % str(fora.map(func(p): return p.name)))
 	var sem_saida = pontos.filter(func(p):
 		var caminho = NavigationServer2D.map_get_path(mapa, p.global_position, house.ponto_fuga.global_position, true, 1)
 		return caminho.is_empty() or caminho[-1].distance_to(house.ponto_fuga.global_position) > 5.0)

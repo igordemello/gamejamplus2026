@@ -1,0 +1,141 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/guia_endless.gd" id="1_guia"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_papel"]
+bg_color = Color(0.86, 0.84, 0.76, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_trilho"]
+bg_color = Color(0.35, 0.33, 0.29, 0.28)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progresso"]
+bg_color = Color(0.18, 0.16, 0.13, 1)
+
+[node name="guia_endless" type="CanvasLayer"]
+process_mode = 3
+layer = 6
+visible = false
+script = ExtResource("1_guia")
+
+[node name="fundo" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.01, 0.04, 0.78)
+
+[node name="painel" type="PanelContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -580.0
+offset_top = -270.0
+offset_right = 580.0
+offset_bottom = 270.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_papel")
+
+[node name="margem" type="MarginContainer" parent="painel"]
+layout_mode = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 26
+
+[node name="coluna" type="VBoxContainer" parent="painel/margem"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="cabecalho" type="HBoxContainer" parent="painel/margem/coluna"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="contagem" type="Label" parent="painel/margem/coluna/cabecalho"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36, 0.34, 0.3, 1)
+theme_override_font_sizes/font_size = 22
+text = "Infinitude 1/6"
+
+[node name="progresso" type="ProgressBar" parent="painel/margem/coluna/cabecalho"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_trilho")
+theme_override_styles/fill = SubResource("StyleBoxFlat_progresso")
+max_value = 6.0
+step = 0.01
+value = 1.0
+show_percentage = false
+
+[node name="titulo" type="Label" parent="painel/margem/coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.08, 0.08, 0.08, 1)
+theme_override_font_sizes/font_size = 46
+text = "A festa não acaba"
+
+[node name="texto" type="Label" parent="painel/margem/coluna"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1080, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.08, 0.08, 0.08, 1)
+theme_override_font_sizes/font_size = 30
+text = "Texto da página"
+autowrap_mode = 3
+
+[node name="separador" type="ColorRect" parent="painel/margem/coluna"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.35, 0.33, 0.29, 0.35)
+
+[node name="campanha" type="Label" parent="painel/margem/coluna"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1080, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36, 0.3, 0.2, 1)
+theme_override_font_sizes/font_size = 25
+text = "Na campanha: ..."
+autowrap_mode = 3
+
+[node name="botoes" type="HBoxContainer" parent="painel/margem/coluna"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="pular" type="Button" parent="painel/margem/coluna/botoes"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36, 0.34, 0.3, 1)
+theme_override_colors/font_hover_color = Color(0.08, 0.08, 0.08, 1)
+theme_override_colors/font_pressed_color = Color(0.08, 0.08, 0.08, 1)
+theme_override_font_sizes/font_size = 22
+flat = true
+text = "Pular guia"
+
+[node name="espaco" type="Control" parent="painel/margem/coluna/botoes"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="voltar" type="Button" parent="painel/margem/coluna/botoes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Voltar"
+
+[node name="proximo" type="Button" parent="painel/margem/coluna/botoes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Próximo"

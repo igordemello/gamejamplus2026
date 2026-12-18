@@ -14,7 +14,10 @@ class Saldo:
 	var valor: Label
 	var icone: TextureRect
 	var mostrado: int = 0
+	# quanto vale o que ainda está voando (cada moeda leva um pedaço do ganho)
 	var voando: int = 0
+	# o número na tela: no endless ele corre até o valor (contador de jogo incremental); na campanha pula direto
+	var exibido: float = 0.0
 	var tween: Tween
 	# tranco do ícone quando ganha ou gasta, tremida do "não tem" e o vermelho de quando gasta ou falta (1 a 0)
 	var soco: float = 0.0
@@ -89,8 +92,7 @@ func _ready() -> void:
 	mostrar_objetivos(1.0)
 	for modelo in [modelo_letreiro, modelo_retrato, foco]:
 		modelo.hide()
-	for s in [saldo_susto, saldo_morte]:
-		s.mostrado = s.atual()
+	sincronizar_saldos()
 	sustos_antes = GameManager.total_sustos
 	mortes_antes = GameManager.mortes
 	# tilintar de moeda (duas notas subindo) e o de gastar (descendo); sem arquivo ainda, ver LISTA_SFX.md
@@ -252,14 +254,24 @@ func pular(lbl: Label, tween: Tween, tamanho: float) -> Tween:
 # gastou, encolhem e piscam vermelho. a moeda parada dá uma girada de vez em quando (fase, pra não girarem juntas)
 func animar_saldo(s: Saldo, real: float, fase: float) -> void:
 	var atual = s.atual() - s.voando
+	var endless = no_endless()
 	if atual != s.mostrado:
 		var ganhou = atual > s.mostrado
-		s.tween = pular(s.valor, s.tween, 1.45 if ganhou else 0.7)
+		# no endless o pulo cresce com o tanto que entrou de uma vez
+		var tamanho = (1.35 + minf(0.05 * log(float(atual - s.mostrado) + 1.0), 0.45) if endless else 1.45) if ganhou else 0.7
+		s.tween = pular(s.valor, s.tween, tamanho)
 		s.soco = 1.0
 		if not ganhou:
 			s.vermelho = 1.0
 		s.mostrado = atual
-	s.valor.text = str(atual)
+	# no endless o número corre até o saldo: rápido longe e devagar chegando
+	if endless:
+		s.exibido += (atual - s.exibido) * (1.0 - exp(-real * 9.0))
+		if absf(atual - s.exibido) < 1.0:
+			s.exibido = atual
+	else:
+		s.exibido = atual
+	s.valor.text = GameManager.numero(roundf(s.exibido))
 	s.soco = maxf(s.soco - real * 2.5, 0.0)
 	s.tremida = maxf(s.tremida - real * 2.5, 0.0)
 	s.vermelho = maxf(s.vermelho - real * 2.0, 0.0)
@@ -278,32 +290,97 @@ func animar_saldo(s: Saldo, real: float, fase: float) -> void:
 func saldo(morte: bool) -> Saldo:
 	return saldo_morte if morte else saldo_susto
 
+func no_endless() -> bool:
+	return get_parent().endless != null
+
+# o número mostrado vai direto pro saldo de agora, sem animar (começo da partida)
+func sincronizar_saldos() -> void:
+	for s in [saldo_susto, saldo_morte]:
+		s.mostrado = s.atual() - s.voando
+		s.exibido = s.mostrado
+
+# quantas moedas aparecem voando: na campanha uma por moeda; com forca (endless) o ganho é grande e cada
+# moeda leva um pedaço, e quanto maior o número (e a forca) mais moedas saem
+func moedas_pra(total: int, forca: float) -> int:
+	if forca <= 0.0 or total <= 0:
+		return maxi(total, 0)
+	return mini(total, clampi(3 + int(log(float(total)) / log(10.0)) * 3 + int(forca * 2.0), 1, 24))
+
 # moedas que pulam de onde (posição de tela, a cabeça do npc) girando e voam uma atrás da outra até o saldo;
-# o número só soma quando cada uma chega. a de morte sai primeiro, maior e mais alta
-func ganhar_moedas(de: Vector2, sustos: int, mortes: int = 0) -> void:
+# o número só soma quando cada uma chega. a de morte sai primeiro, maior e mais alta.
+# forca > 0 (endless) vira um chafariz: mais moedas, mais altas e espalhadas, com halo e estouro maior; cor troca o rastro
+# da de susto; maximo > 0 limita quantas aparecem (a renda dos fantasmas pinga uma ou duas)
+func ganhar_moedas(de: Vector2, sustos: int, mortes: int = 0, forca: float = 0.0, cor = null, maximo: int = 0) -> void:
 	var n = 0
+	var quantas = {true: moedas_pra(mortes, forca), false: moedas_pra(sustos, forca)}
+	if maximo > 0:
+		for morte in quantas:
+			quantas[morte] = mini(quantas[morte], maximo)
+	var varias = quantas[true] + quantas[false] > 1
 	for morte in [true, false]:
-		for i in (mortes if morte else sustos):
-			var s = saldo(morte)
-			s.voando += 1
-			var moeda = soltar_moeda(morte, de, s.icone.get_global_rect().get_center(), n * 0.09)
+		var total = mortes if morte else sustos
+		var s = saldo(morte)
+		for i in quantas[morte]:
+			# a primeira leva o resto da divisão
+			var valor = total / quantas[morte] + (total % quantas[morte] if i == 0 else 0)
+			s.voando += valor
+			var moeda = soltar_moeda(morte, de, s.icone.get_global_rect().get_center(), n * (0.09 if forca <= 0.0 else 0.04))
 			moeda.alvo = s.icone
-			moeda.pulo = randf_range(110.0, 150.0) if morte else randf_range(70.0, 110.0)
-			moeda.lado = randf_range(-50.0, 50.0) * minf(sustos + mortes - 1, 1)
-			moeda.lado_pulo = 64.0 if morte else 44.0
-			moeda.ao_chegar = chegou_moeda.bind(s)
+			moeda.pulo = (randf_range(110.0, 150.0) if morte else randf_range(70.0, 110.0)) * (1.0 + 0.3 * minf(forca, 4.0)) * (randf_range(0.7, 1.3) if forca > 0.0 else 1.0)
+			var espalha = 50.0 + 45.0 * minf(forca, 4.0)
+			moeda.lado = randf_range(-espalha, espalha) * (1.0 if varias else 0.0)
+			moeda.lado_pulo = (64.0 if morte else 44.0) * (1.0 + 0.12 * minf(forca, 4.0))
+			if forca > 0.0:
+				moeda.escala_estouro = 1.0 + 0.25 * minf(forca, 4.0)
+				moeda.n_faiscas = 10 + int(3.0 * minf(forca, 4.0))
+				moeda.tam_rastro = 8 + int(3.0 * minf(forca, 4.0))
+				moeda.brilho = minf(0.5 + 0.25 * forca, 1.5)
+				# só a última da leva estoura forte; as outras chegam com um anel fino
+				if i < quantas[morte] - 1:
+					moeda.anel = 0.3
+					moeda.n_faiscas = 4
+				if cor is Color and not morte:
+					moeda.cor = cor
+			moeda.ao_chegar = chegou_moeda.bind(s, valor)
 			n += 1
 
-func chegou_moeda(s: Saldo) -> void:
-	s.voando -= 1
+func chegou_moeda(s: Saldo, valor: int = 1) -> void:
+	s.voando -= valor
 	var agora = Time.get_ticks_msec()
-	combo_moedas = mini(combo_moedas + 1, 10) if agora - ultima_moeda < 400 else 0
+	# no endless a escada de tons vai mais alto (chegam muitas seguidas)
+	var teto = 18 if no_endless() else 10
+	combo_moedas = mini(combo_moedas + 1, teto) if agora - ultima_moeda < 400 else 0
 	ultima_moeda = agora
-	tocar_moeda(som_ganhar, -14.0, (0.7 if s.morte else 1.0) * (1.0 + 0.06 * combo_moedas))
+	tocar_moeda(som_ganhar, -14.0, (0.7 if s.morte else 1.0) * (1.0 + (0.045 if no_endless() else 0.06) * combo_moedas))
 
-# pagou: o número já caiu, e as moedas saem pulando do saldo até onde foram gastas (a carta solta, o fantasma)
+# só pra festa (marco de moedas no endless): moedas sem valor caindo de cima da tela até o saldo
+func chuva_moedas(quantas: int, morte: bool = false, cor = null) -> void:
+	var s = saldo(morte)
+	var tela = get_viewport().get_visible_rect().size
+	for i in quantas:
+		var de = Vector2(randf_range(tela.x * 0.2, tela.x * 0.8), randf_range(tela.y * 0.25, tela.y * 0.6))
+		var moeda = soltar_moeda(morte, de, s.icone.get_global_rect().get_center(), i * 0.035)
+		moeda.alvo = s.icone
+		moeda.pulo = randf_range(60.0, 180.0)
+		moeda.lado = randf_range(-80.0, 80.0)
+		moeda.lado_pulo = randf_range(40.0, 70.0)
+		moeda.escala_estouro = 1.6
+		moeda.n_faiscas = 14
+		moeda.tam_rastro = 12
+		moeda.brilho = 1.0
+		if i < quantas - 1:
+			moeda.anel = 0.3
+			moeda.n_faiscas = 4
+		if cor is Color:
+			moeda.cor = cor
+		moeda.ao_chegar = chegou_moeda.bind(s, 0)
+
+# pagou: o número já caiu, e as moedas saem pulando do saldo até onde foram gastas (a carta solta, o fantasma).
+# no endless o preço é grande: sai um punhado proporcional, não uma por moeda
 func gastar_moedas(morte: bool, quantas: int, ate: Vector2) -> void:
 	var s = saldo(morte)
+	if no_endless():
+		quantas = moedas_pra(quantas, 1.0)
 	for i in quantas:
 		var moeda = soltar_moeda(morte, s.icone.get_global_rect().get_center(), ate, i * 0.07)
 		moeda.pulo = 40.0

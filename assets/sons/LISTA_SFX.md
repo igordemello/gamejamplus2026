@@ -2,6 +2,8 @@
 
 Os nomes de arquivo são só sugestão: com eles é só ligar no `scripts/som.gd`.
 
+Os sons sintetizados no código (placeholder feito por IA, sem arquivo) estão separados em `SONS_GERADOS.md`, com o que cada um é, onde toca e como trocar.
+
 ## Fantasmas
 
 Quase todas as ações já têm som: 23 das 25 tocam algo (9 das novas com som emprestado; o Cantar da possuída está mudo) (tabela `SONS` em `scripts/som.gd`). Se no jogo parece que não tem, é o volume: elas estão baixas de propósito, e morcego, cavaleiro, latido, arranhão e risada ficam entre -15 e -18 dB.
@@ -43,6 +45,7 @@ Quase todas as ações já têm som: 23 das 25 tocam algo (9 das novas com som e
 - [ ] Pessoa Possuída, Cantar: cantoria desafinada e assustadora, em loop, uns 12 s (`possuida cantando.mp3`) e uma respiração ofegante pro descanso (`possuida ofegante.mp3`). Hoje a corrida e o descanso ficam mudos
 - [ ] Palhaço, Se Repartir ao Meio: corpo rasgando ao meio, "craaack" molhado (`palhaco rachando.mp3`), uma bocarra engolindo, "glup" grave (`palhaco engolindo.mp3`), mastigada abafada em loop enquanto a pessoa está dentro (`palhaco mastigando.mp3`) e um cuspe, "ptui" (`palhaco cuspindo.mp3`). Hoje é a mordida da caveira grave, o nhac da geleia grave e o estouro do balão ao fechar; a mastigada e o cuspe ficam mudos
 - [ ] Cavaleiro, Levitação: armadura chacoalhando e subindo (`cavaleiro levitando.mp3`) e as peças caindo de volta no lugar, "clank" metálico (`cavaleiro clank.mp3`). Hoje é a espada mais grave e o POW da caveira mais grave
+- [ ] Caveira, Teleportar: labareda roxa sumindo e reaparecendo, um "fwoosh" de fogo com chocalho de ossos (`caveira teleporte.mp3`). Hoje é o `vush invocação.mp3` (o mesmo do Mover)
 - [ ] Assassinada, Gritar: grito de fantasma (`assassinada grito.mp3`). Enforcar: fios tensos e sufocamento (`assassinada enforcar.mp3`), seguido da queda (`assassinada queda.mp3`). Hoje usa os sons emprestados da tabela.
 
 ### Bom ter: um som de aparecer pra cada fantasma
@@ -142,4 +145,5 @@ Hoje são gerados no código (`gerar_som`, placeholder) ou emprestados. Com o ar
 - [ ] Hub, conversa com os fantasmas (`scripts/dialogo_hub.gd`): a carta entrando usa o `carta pegar.mp3` e passar a fala usa o `hover generico de ui.mp3`. Faltam as vozes: um bipe ou murmúrio curto por letra, um timbre por fantasma (`voz <fantasma>.mp3`), hoje as falas aparecem mudas
 - [ ] Ímã: corrente puxando, corrente travando e corrente arrebentando (hoje usa VUUSH, BUU, a espada, o POW da caveira e a quebra do diabrete)
 - [ ] Interruptor: estalo de interruptor e zumbido elétrico de lâmpada (hoje são gerados no código, placeholder)
+- [ ] Infinitude, economia (`scripts/endless.gd`): o crítico, um "ka-ching" de caixa registradora brilhante (`endless critico.mp3`); o marco de moedas (250, 1K, 2,5K...), uma fanfarrinha curta com moedas caindo (`endless marco.mp3`); e o bônus de fim de combo, uma varrida subindo com moedas (`endless combo.mp3`). Hoje os três são gerados no código, placeholder. Também a chuva de moedas do marco e as moedas da renda usam o tilintar gerado do saldo
 - [ ] Interruptor pifando (segurou 6 s): estouro elétrico com chiado, "pzzt-pof" (`interruptor pifou.mp3`). Hoje é o estalo gerado bem grave. E o clique sem efeito no pifado, um "tec" seco (`interruptor morto.mp3`), hoje também o estalo gerado mais grave

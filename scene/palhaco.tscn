@@ -108,7 +108,7 @@ animations = [{
 
 [node name="Palhaço" type="Node2D" unique_id=425184676]
 script = ExtResource("1_script")
-custo = 2
+custo = 11
 tier = 3
 tipo = 1
 comodo_spawn = "quarto"

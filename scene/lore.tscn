@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://qb38oyv1yqku"]
 
 [ext_resource type="Script" uid="uid://c08arjd5yfnsi" path="res://scripts/lore.gd" id="1_lore"]
-[ext_resource type="PackedScene" path="res://scene/ui/lore_linha.tscn" id="2_linha"]
+[ext_resource type="PackedScene" uid="uid://cncie507w34vo" path="res://scene/ui/lore_linha.tscn" id="2_linha"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_liberado"]
 content_margin_left = 14.0
@@ -129,26 +129,14 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="linha1" parent="painel/margem/coluna/arvore" instance=ExtResource("2_linha")]
+[node name="linha1" parent="painel/margem/coluna/arvore" unique_id=1158849486 instance=ExtResource("2_linha")]
 layout_mode = 2
 
-[node name="categoria" parent="painel/margem/coluna/arvore/linha1/espaco/caixa/conteudo" index="0"]
-text = "Fraqueza"
-
-[node name="linha2" parent="painel/margem/coluna/arvore" instance=ExtResource("2_linha")]
+[node name="linha2" parent="painel/margem/coluna/arvore" unique_id=139669934 instance=ExtResource("2_linha")]
 layout_mode = 2
 
-[node name="categoria" parent="painel/margem/coluna/arvore/linha2/espaco/caixa/conteudo" index="0"]
-text = "Eficaz"
-
-[node name="linha3" parent="painel/margem/coluna/arvore" instance=ExtResource("2_linha")]
+[node name="linha3" parent="painel/margem/coluna/arvore" unique_id=1567960044 instance=ExtResource("2_linha")]
 layout_mode = 2
 
-[node name="categoria" parent="painel/margem/coluna/arvore/linha3/espaco/caixa/conteudo" index="0"]
-text = "Neutro"
-
-[node name="linha4" parent="painel/margem/coluna/arvore" instance=ExtResource("2_linha")]
+[node name="linha4" parent="painel/margem/coluna/arvore" unique_id=1523612029 instance=ExtResource("2_linha")]
 layout_mode = 2
-
-[node name="categoria" parent="painel/margem/coluna/arvore/linha4/espaco/caixa/conteudo" index="0"]
-text = "Não eficaz"

@@ -113,7 +113,7 @@ func _input(event: InputEvent) -> void:
 			usar(acao)
 		else:
 			segurando = acao
-			if GameManager.moedas_morte < acao.preco:
+			if GameManager.moedas_morte < fantasma.preco(acao):
 				tocar("hover_ui", 0.5)
 				GameManager.house.ui.sem_moedas(true)
 		return
@@ -184,11 +184,11 @@ func _process(delta: float) -> void:
 		if acao.em_grupo:
 			descricao.text += "\nMais gente, mais medo!"
 		if not fantasma.liberada(acao):
-			var falta = acao.preco - GameManager.moedas_morte
+			var falta = fantasma.preco(acao) - GameManager.moedas_morte
 			if falta <= 0:
 				descricao.text += "\nSegure o clique pra liberar!"
 			else:
-				descricao.text += "\nFalta%s %d moeda%s de morte" % ["m" if falta > 1 else "", falta, "s" if falta > 1 else ""]
+				descricao.text += "\nFalta%s %s moeda%s de morte" % ["m" if falta > 1 else "", GameManager.numero(falta), "s" if falta > 1 else ""]
 		# com ação trancada em cima dos ícones, o preço precisa de espaço
 		var folga = 48 if sentido < 0 and fantasma.acoes.any(func(a): return not fantasma.liberada(a)) else 0
 		var borda = (distancia_icones + raio_icone + 14 + folga) * sentido
@@ -205,7 +205,7 @@ func _process(delta: float) -> void:
 # segurando o clique numa ação trancada: com moedas de morte, enche de baixo pra cima e libera; sem, treme e não deixa
 func segurar_trancada(i: int, real: float) -> void:
 	var acao = fantasma.acoes[i]
-	if GameManager.moedas_morte < acao.preco:
+	if GameManager.moedas_morte < fantasma.preco(acao):
 		carga[i] = 0.0
 		# a tremida repete enquanto segurar (o "não" toca no clique)
 		if tremor[i] <= 0.0:
@@ -307,7 +307,7 @@ func _draw() -> void:
 func desenhar_trancada(i: int, c: Vector2, r: float, fonte: Font) -> void:
 	var acao = fantasma.acoes[i]
 	var k = carga[i]
-	var pode = GameManager.moedas_morte >= acao.preco
+	var pode = GameManager.moedas_morte >= fantasma.preco(acao)
 	c += Vector2(randf_range(-1, 1), randf_range(-1, 1)) * k * 4.0 + Vector2(sin(tempo * 60.0) * tremor[i] * 7.0, 0.0)
 	r *= 1.0 + 0.15 * k
 
@@ -330,7 +330,7 @@ func desenhar_trancada(i: int, c: Vector2, r: float, fonte: Font) -> void:
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	draw_arc(c, r, 0, TAU, 48, Color(1, 1, 1, 0.25 + 0.75 * k), 2.0 + 2.0 * k, true)
 
-	var texto = str(acao.preco)
+	var texto = GameManager.numero(fantasma.preco(acao))
 	var largura = fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho_fonte).x
 	# a moeda tem 64 px: em 32 fica em pixel inteiro
 	var icone = 32.0

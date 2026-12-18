@@ -986,10 +986,30 @@ script = ExtResource("43_ponto")
 position = Vector2(1649, 620)
 script = ExtResource("43_ponto")
 
-[node name="pontos_lareira" type="Node2D" parent="." unique_id=2008083306]
+[node name="pontos_caveira" type="Node2D" parent="." unique_id=837410756]
 
-[node name="lareira1" type="Marker2D" parent="pontos_lareira" unique_id=279216836 groups=["lareira"]]
-position = Vector2(883, 143)
+[node name="caveira_quarto" type="Marker2D" parent="pontos_caveira" unique_id=40939221 groups=["caveira"]]
+position = Vector2(384, 463)
+script = ExtResource("43_ponto")
+
+[node name="caveira_escritorio" type="Marker2D" parent="pontos_caveira" unique_id=1833673640 groups=["caveira"]]
+position = Vector2(1448, 471)
+script = ExtResource("43_ponto")
+
+[node name="caveira_quarto2" type="Marker2D" parent="pontos_caveira" unique_id=1247447790 groups=["caveira"]]
+position = Vector2(712, 999)
+script = ExtResource("43_ponto")
+
+[node name="caveira_cozinha" type="Marker2D" parent="pontos_caveira" unique_id=585008807 groups=["caveira"]]
+position = Vector2(1199, 967)
+script = ExtResource("43_ponto")
+
+[node name="caveira_banheiro" type="Marker2D" parent="pontos_caveira" unique_id=608983593 groups=["caveira"]]
+position = Vector2(1639, 493)
+script = ExtResource("43_ponto")
+
+[node name="caveira_sala" type="Marker2D" parent="pontos_caveira" groups=["caveira"]]
+position = Vector2(1000, 231)
 script = ExtResource("43_ponto")
 
 [node name="area_vaso_corredor" type="Polygon2D" parent="." unique_id=1730245599]

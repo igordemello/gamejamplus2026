@@ -31,6 +31,8 @@ var ranks_campanha: Dictionary = {}
 var recordes_endless: Dictionary = {}
 # melhor recorde geral, inclusive o dos saves antigos sem identificação de mapa
 var recorde_endless: int = 0
+# o guia da Infinitude já foi visto neste slot (só abre sozinho na primeira partida)
+var guia_endless_visto: bool = false
 # pra testar: ligue pelo Remote e toda fase do menu fica liberada
 var liberar_fases: bool = false
 # o hub começa colado no pentagrama com o Jogar só quando o jogo abre; voltando de uma fase, já abre afastado
@@ -131,6 +133,7 @@ func aplicar_slot() -> void:
 	ranks_campanha = dados.ranks.duplicate()
 	recordes_endless = dados.recordes.duplicate()
 	recorde_endless = dados.recorde
+	guia_endless_visto = dados.get("guia_endless", false)
 	time_endless = []
 	endless = false
 	slot_alterado.emit()
@@ -208,6 +211,15 @@ func vencer_fase(cena: String, rank: String) -> void:
 		fases_vencidas = novos[slot_ativo].fases_vencidas.duplicate()
 		ranks_campanha = novos[slot_ativo].ranks.duplicate()
 
+# fechou o guia da Infinitude: não abre mais sozinho neste slot
+func marcar_guia_endless() -> void:
+	if guia_endless_visto:
+		return
+	guia_endless_visto = true
+	var novos = slots.duplicate(true)
+	novos[slot_ativo].guia_endless = true
+	salvar_slots(novos, slot_ativo)
+
 func recorde_da_fase(cena: String) -> int:
 	return recordes_endless.get(cena, 0)
 
@@ -227,6 +239,30 @@ func comecar_partida() -> void:
 	moedas_morte = 0
 	total_sustos = 0
 	mortes = 0
+
+# número pra mostrar na tela: até 999 como é; depois 1.23K, 45.6M, 789B... (o endless infla tudo).
+# corta em vez de arredondar, senão 999.999 virava "1000K"
+const SUFIXOS = ["K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No"]
+func numero(n: float) -> String:
+	if absf(n) < 1000.0:
+		return str(int(n))
+	var k = -1
+	while absf(n) >= 1000.0 and k < SUFIXOS.size() - 1:
+		n /= 1000.0
+		k += 1
+	if absf(n) < 10.0:
+		return "%.2f%s" % [floorf(n * 100.0) / 100.0, SUFIXOS[k]]
+	if absf(n) < 100.0:
+		return "%.1f%s" % [floorf(n * 10.0) / 10.0, SUFIXOS[k]]
+	return "%d%s" % [int(n), SUFIXOS[k]]
+
+# multiplicador pra mostrar: x1.50, x12.3, x456, x7.89K
+func multiplicador(m: float) -> String:
+	if m < 10.0:
+		return "x%.2f" % (floorf(m * 100.0) / 100.0)
+	if m < 100.0:
+		return "x%.1f" % (floorf(m * 10.0) / 10.0)
+	return "x" + numero(m)
 
 # a câmera lenta entra e sai deslizando (em tempo real, e termina mesmo se pausar no meio)
 func mudar_tempo(alvo: float, duracao: float) -> void:
