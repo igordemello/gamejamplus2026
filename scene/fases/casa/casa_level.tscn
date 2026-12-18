@@ -239,6 +239,30 @@ centered = false
 offset = Vector2(0, -1088)
 metadata/_edit_lock_ = true
 
+[node name="interruptor_quarto" type="Node2D" parent="paredes_por_baixo/paredes" unique_id=2135525362 node_paths=PackedStringArray("comodo", "camada_efeitos")]
+position = Vector2(49, -928)
+script = ExtResource("81_interruptor")
+comodo = NodePath("../../../comodos/quarto")
+camada_efeitos = NodePath("../../../efeitos_interruptores")
+
+[node name="interruptor_sala" type="Node2D" parent="paredes_por_baixo/paredes" unique_id=423946139 node_paths=PackedStringArray("comodo", "camada_efeitos")]
+position = Vector2(416, -1047)
+script = ExtResource("81_interruptor")
+comodo = NodePath("../../../comodos/sala")
+camada_efeitos = NodePath("../../../efeitos_interruptores")
+
+[node name="interruptor_escritorio" type="Node2D" parent="paredes_por_baixo/paredes" unique_id=947876999 node_paths=PackedStringArray("comodo", "camada_efeitos")]
+position = Vector2(998, -977)
+script = ExtResource("81_interruptor")
+comodo = NodePath("../../../comodos/escritorio")
+camada_efeitos = NodePath("../../../efeitos_interruptores")
+
+[node name="interruptor_banheiro" type="Node2D" parent="paredes_por_baixo/paredes" unique_id=174755253 node_paths=PackedStringArray("comodo", "camada_efeitos")]
+position = Vector2(1387, -807)
+script = ExtResource("81_interruptor")
+comodo = NodePath("../../../comodos/banheiro")
+camada_efeitos = NodePath("../../../efeitos_interruptores")
+
 [node name="layoutcasa" type="Sprite2D" parent="paredes_por_baixo" unique_id=267741825 groups=["parede"]]
 texture_filter = 1
 position = Vector2(224, 1031)
@@ -283,6 +307,18 @@ texture = ExtResource("13_qsbh4")
 centered = false
 offset = Vector2(0, -91)
 metadata/_edit_lock_ = true
+
+[node name="interruptor_quarto2" type="Node2D" parent="ysort/paredes/parede_baixo_esquerda" unique_id=1497871144 node_paths=PackedStringArray("comodo", "camada_efeitos")]
+position = Vector2(411, -37)
+script = ExtResource("81_interruptor")
+comodo = NodePath("../../../../comodos/quarto2")
+camada_efeitos = NodePath("../../../../efeitos_interruptores")
+
+[node name="interruptor_cozinha" type="Node2D" parent="ysort/paredes/parede_baixo_esquerda" unique_id=203694312 node_paths=PackedStringArray("comodo", "camada_efeitos")]
+position = Vector2(929, -40)
+script = ExtResource("81_interruptor")
+comodo = NodePath("../../../../comodos/cozinha")
+camada_efeitos = NodePath("../../../../efeitos_interruptores")
 
 [node name="parede_meio_direita" type="Sprite2D" parent="ysort/paredes" unique_id=754183506 groups=["parede"]]
 texture_filter = 1
@@ -624,37 +660,7 @@ position = Vector2(640, 1170)
 [node name="lapide6" parent="ysort/lapides" unique_id=568834696 instance=ExtResource("67_lapide")]
 position = Vector2(1500, 1120)
 
-[node name="interruptores" type="Node2D" parent="." unique_id=795425564]
-
-[node name="interruptor_quarto" type="Node2D" parent="interruptores" unique_id=2135525362 node_paths=PackedStringArray("comodo")]
-position = Vector2(273, 167)
-script = ExtResource("81_interruptor")
-comodo = NodePath("../../comodos/quarto")
-
-[node name="interruptor_sala" type="Node2D" parent="interruptores" unique_id=423946139 node_paths=PackedStringArray("comodo")]
-position = Vector2(640, 48)
-script = ExtResource("81_interruptor")
-comodo = NodePath("../../comodos/sala")
-
-[node name="interruptor_escritorio" type="Node2D" parent="interruptores" unique_id=947876999 node_paths=PackedStringArray("comodo")]
-position = Vector2(1222, 118)
-script = ExtResource("81_interruptor")
-comodo = NodePath("../../comodos/escritorio")
-
-[node name="interruptor_quarto2" type="Node2D" parent="interruptores" unique_id=1497871144 node_paths=PackedStringArray("comodo")]
-position = Vector2(652, 745)
-script = ExtResource("81_interruptor")
-comodo = NodePath("../../comodos/quarto2")
-
-[node name="interruptor_cozinha" type="Node2D" parent="interruptores" unique_id=203694312 node_paths=PackedStringArray("comodo")]
-position = Vector2(1170, 742)
-script = ExtResource("81_interruptor")
-comodo = NodePath("../../comodos/cozinha")
-
-[node name="interruptor_banheiro" type="Node2D" parent="interruptores" unique_id=174755253 node_paths=PackedStringArray("comodo")]
-position = Vector2(1611, 288)
-script = ExtResource("81_interruptor")
-comodo = NodePath("../../comodos/banheiro")
+[node name="efeitos_interruptores" type="Node2D" parent="." unique_id=795425564]
 
 [node name="decoracao" type="Node2D" parent="." unique_id=1124829277]
 

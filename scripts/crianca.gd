@@ -14,25 +14,46 @@ const SEM_LUZ = preload("res://assets/sem_luz.tres")
 @export var empurrao_berro: float = 180.0
 @export var duracao_onda: float = 0.45
 
-@onready var lagrimas: AnimatedSprite2D = $lagrimas
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var altura_sprite: float = sprite.position.y
+
+var tempo_balanco: float = randf() * TAU
 
 # o berro: as ondas que saem da boca (por cima de todo mundo) e a tremida dela
 var ondas: Node2D
 var direcao_berro: Vector2 = Vector2.RIGHT
 var tempo_berro: float = 0.0
 
-# as lágrimas só aparecem chorando (na cena elas ficam à mostra pra dar pra editar)
 func _ready() -> void:
-	lagrimas.hide()
+	escala_sprite = sprite.scale
+	sprite.animation_finished.connect(sprite.play.bind("parada"))
+	# A sombra permanece no chão enquanto a criança flutua.
+	var sombra = Node2D.new()
+	sombra.draw.connect(func():
+		sombra.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.35))
+		sombra.draw_circle(Vector2.ZERO, 16.0, Color(0, 0, 0, 0.35)))
+	add_child(sombra)
+	move_child(sombra, 0)
+
 	ondas = Node2D.new()
 	ondas.material = SEM_LUZ
-	ondas.position = Vector2(0, -45)
 	ondas.draw.connect(_desenhar_ondas)
 	add_child(ondas)
 
 func _process(delta: float) -> void:
 	super(delta)
+	# Flutua como a Assassinada, inclinando o corpo durante o passeio.
+	tempo_balanco += delta
+	sprite.position.y = altura_sprite + roundf(sin(tempo_balanco * 2.5) * 3.0)
+	var giro = sin(tempo_balanco * 5.0) * 0.12 if destino_passeio != Vector2.INF else 0.0
+	sprite.rotation = lerpf(sprite.rotation, giro, minf(10.0 * delta, 1.0))
+	if not (tween_pulinho and tween_pulinho.is_running()):
+		var pixels = 0.0
+		if not ocupado() and destino_passeio == Vector2.INF:
+			pixels = roundf((sin(tempo_balanco * 2.0) + 1.0) / 2.0 * 4.0)
+		var altura = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame).get_height()
+		sprite.scale = Vector2(escala_sprite.x, escala_sprite.y + pixels / altura)
+
 	if tempo_berro > 0.0:
 		tempo_berro -= delta
 		sprite.position.x = randi_range(-1, 1) if tempo_berro > 0.0 else 0
@@ -44,7 +65,11 @@ func _process(delta: float) -> void:
 			npc.em_destaque = no_cone(npc, direcao)
 
 func ocupado() -> bool:
-	return lagrimas.visible
+	return sprite.animation == &"chorar" or tempo_berro > 0.0
+
+func virar_para(direcao: Vector2) -> void:
+	if absf(direcao.x) > 0.1:
+		sprite.flip_h = direcao.x > 0.0
 
 func mirando_berro() -> bool:
 	var area_jogo = GameManager.house.ui.get_node("area_jogo")
@@ -74,18 +99,20 @@ func chorar() -> bool:
 		onomatopeia("MUITA GENTE!" if perto.size() > 1 else "NINGUEM AQUI!", Color(0.6, 0.85, 1))
 		return false
 
-	# some por tempo, assim funciona com a animação em loop ou não
-	lagrimas.show()
-	lagrimas.play("chorar")
+	virar_para(global_position.direction_to(perto[0].global_position))
+	# Toca a folha inteira dentro da duração do choro e volta ao idle no fim.
+	var frames = sprite.sprite_frames
+	var velocidade = frames.get_frame_count("chorar") / frames.get_animation_speed("chorar") / maxf(duracao_choro, 0.01)
+	sprite.play("chorar", velocidade)
 	onomatopeia("BUAAA!", Color(0.6, 0.85, 1))
 	GameManager.som.tocar("crianca", duracao_choro, 0.3)
-	get_tree().create_timer(duracao_choro).timeout.connect(lagrimas.hide)
 	perto[0].tomar_susto("choro", medo_choro, self)
 	return true
 
 # berra pra onde o jogador clicou: assusta e empurra quem estiver no cone
 func berrar(onde: Vector2) -> bool:
 	direcao_berro = global_position.direction_to(onde)
+	virar_para(direcao_berro)
 	tempo_berro = duracao_onda
 	onomatopeia("IIIIIIH!", Color(0.6, 0.85, 1))
 	var som = GameManager.som.tocar("crianca", 0.8, 0.2)
@@ -101,12 +128,24 @@ func berrar(onde: Vector2) -> bool:
 		npc.tomar_susto("berro", medo, self)
 	return true
 
+func congelar(sim: bool) -> void:
+	if sim:
+		tempo_berro = 0.0
+		sprite.position.x = 0.0
+		ondas.queue_redraw()
+		sprite.play("parada")
+		sprite.pause()
+	else:
+		sprite.play("parada")
+	super(sim)
+
 # três arcos saindo da boca no sentido do berro, abrindo e sumindo
 func _desenhar_ondas() -> void:
 	if tempo_berro <= 0.0:
 		return
 	var abertura = deg_to_rad(abertura_berro)
 	var angulo = direcao_berro.angle()
+	var boca = sprite.to_global(Vector2(10.0 if sprite.flip_h else -10.0, sprite.offset.y - 18.0))
 	for i in 3:
 		var t = clampf((duracao_onda - tempo_berro) / duracao_onda * 1.4 - i * 0.2, 0.0, 1.0)
 		if t <= 0.0 or t >= 1.0:
@@ -115,5 +154,5 @@ func _desenhar_ondas() -> void:
 		# o mesmo cone do susto: o arco para na parede
 		var pontos = GameManager.house.contorno_livre(global_position, raio_berro, 1.0, angulo - abertura / 2.0, angulo + abertura / 2.0, raio)
 		for j in pontos.size():
-			pontos[j] = ondas.to_local(pontos[j])
+			pontos[j] = ondas.to_local(pontos[j] + (boca - global_position) * (1.0 - t))
 		ondas.draw_polyline(pontos, Color(0.8, 0.92, 1, (1.0 - t) * 0.8), 5.0 - 3.0 * t)

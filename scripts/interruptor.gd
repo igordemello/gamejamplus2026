@@ -12,6 +12,8 @@ const TAMANHO = Vector2(18, 24)
 
 # o cômodo (em level/comodos) que ele apaga
 @export var comodo: NavigationRegion2D
+# camada acima do ysort, onde o escurecimento e o relâmpago cobrem o cômodo inteiro
+@export var camada_efeitos: Node2D
 @export var tipo_susto: String = "luz"
 @export var pontos_susto: int = 15
 # igual ao levitável: a partir desse nível quase não faz efeito
@@ -57,6 +59,7 @@ var pulo_timer: float = 0.0
 var segundo_mostrado: int = 0
 # onde o degradê é desenhado: o cômodo com folga, pra parede ficar no meio do sumiço
 var area: Rect2
+var efeito_comodo: Node2D
 var estalo: AudioStreamPlayer
 var zumbido: AudioStreamPlayer
 
@@ -65,6 +68,12 @@ func _ready() -> void:
 	# o quadradinho e o pisca-pisca não pegam a cor da noite
 	material = preload("res://assets/sem_luz.tres")
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	efeito_comodo = Node2D.new()
+	efeito_comodo.name = name
+	efeito_comodo.material = material
+	efeito_comodo.texture_filter = texture_filter
+	efeito_comodo.draw.connect(desenhar_comodo)
+	camada_efeitos.add_child(efeito_comodo)
 	if som_clique == null:
 		som_clique = gerar_som(0.06, func(t): return (randf() * 2.0 - 1.0) * exp(-t * 300.0) * 0.7 + sin(t * TAU * 1800.0) * exp(-t * 180.0) * 0.5)
 		# 100 Hz de lâmpada falhando, com chiado; 0,2 s fecha 20 ondas, então o loop não estala
@@ -92,6 +101,10 @@ func _ready() -> void:
 		sombra.fill = GradientTexture2D.FILL_SQUARE
 		sombra.fill_from = Vector2(0.5, 0.5)
 		sombra.fill_to = Vector2(1.0, 0.5)
+
+func _exit_tree() -> void:
+	if is_instance_valid(efeito_comodo):
+		efeito_comodo.queue_free()
 
 func _process(delta: float) -> void:
 	var real = minf(delta / maxf(Engine.time_scale, 0.01), 0.05)
@@ -153,6 +166,7 @@ func _process(delta: float) -> void:
 		f[1] -= 0.8 * real
 	fumaca = fumaca.filter(func(f): return f[1] > 0.0)
 	queue_redraw()
+	efeito_comodo.queue_redraw()
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -260,15 +274,16 @@ func soltar_faisca(forca: float) -> void:
 func soltar_fumaca() -> void:
 	fumaca.append([Vector2(randf_range(-5.0, 5.0), randf_range(-10.0, 0.0)), 1.0])
 
-func _draw() -> void:
+func desenhar_comodo() -> void:
 	# o cômodo apagado, por cima de quem está lá (os medidores ficam acima, então brilham no escuro).
 	# o relâmpago acende tudo de uma vez: some o escuro e passa um branco rápido
-	var onde = Rect2(to_local(area.position), area.size)
+	var onde = Rect2(efeito_comodo.to_local(area.position), area.size)
 	if escuro > 0.01:
-		draw_texture_rect(sombra, onde, false, Color(0.02, 0.0, 0.06, escuro * (1.0 - clarao) * 0.85))
+		efeito_comodo.draw_texture_rect(sombra, onde, false, Color(0.02, 0.0, 0.06, escuro * (1.0 - clarao) * 0.85))
 	if clarao > 0.01:
-		draw_texture_rect(sombra, onde, false, Color(1, 1, 1, clarao * clarao * 0.35))
+		efeito_comodo.draw_texture_rect(sombra, onde, false, Color(1, 1, 1, clarao * clarao * 0.35))
 
+func _draw() -> void:
 	for f in faiscas:
 		draw_line(f[0], f[0] - f[1] * 0.04, Color(1, 0.95, 0.6, f[2]), 2.0)
 

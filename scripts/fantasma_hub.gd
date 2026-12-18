@@ -9,11 +9,11 @@ const FUMACA = preload("res://scene/fumaca.tscn")
 const CONTORNO = preload("res://assets/contorno.tres")
 const MARCA = preload("res://scripts/marca_atracao.gd")
 
-# voa (morcego, diabrete, palhaço, assassinada): balança no ar
+# voa (morcego, diabrete, palhaço, assassinada, criança): balança no ar
 @export var voa: bool = false
 # pode ser sorteado pro meio do pentagrama (cavaleiro e caveira não)
 @export var pode_ir_pro_meio: bool = true
-# sombra no chão e respiração dos NPCs (possuída, zumbi, assassinada)
+# sombra no chão e respiração dos NPCs (possuída, zumbi, assassinada, criança)
 @export var como_gente: bool = false
 # no fim do diálogo abre a seleção de fases (a caveira)
 @export var abre_fases: bool = false

@@ -136,12 +136,14 @@ func rodar() -> void:
 	var interruptores = get_nodes_in_group("interruptor")
 	var comodos = interruptores.map(func(i): return i.comodo.name)
 	checar(interruptores.size() == house.regionsHouse.size() and comodos.all(func(c): return comodos.count(c) == 1), "um interruptor em cada cômodo %s" % [comodos])
+	checar(interruptores.all(func(i): return i.get_parent().is_in_group("parede") and not i.get_parent().y_sort_enabled), "interruptores desenhados junto das respectivas paredes")
 	var fora = house.y_sort.get_node("convidados/psicopata")
 	fora.global_position = Vector2(1250, 900)
 	var medo_de = func(n): return n.barra_susto + n.nivel_medo * 100
 	var antes_dentro = medo_de.call(perto[0])
 	var antes_fora = medo_de.call(fora)
-	var interruptor = house.get_node("level/interruptores/interruptor_quarto2")
+	var interruptor = interruptores.filter(func(i): return i.comodo.name == "quarto2")[0]
+	checar(interruptor.efeito_comodo.get_parent() == level.get_node("efeitos_interruptores") and not house.y_sort.is_ancestor_of(interruptor.efeito_comodo), "o efeito do cômodo fica acima do ysort")
 	interruptor.ligar()
 	var apagou = false
 	for i in 70:

@@ -54,6 +54,9 @@ func _initialize() -> void:
 
 	# ---------- criança
 	var crianca = await colocar("res://scene/crianca.tscn", house.ponto_na_casa(a.global_position + Vector2(-500, 0)))
+	var frames_crianca = crianca.sprite.sprite_frames
+	checar(frames_crianca.get_frame_count("parada") == 5 and frames_crianca.get_frame_count("chorar") == 10 and crianca.sprite.is_playing(), "a Criança usa as folhas novas de idle e choro")
+	checar(crianca.get_child(0).get_class() == "Node2D" and crianca.get_child(0).position == Vector2.ZERO and crianca.sprite.position.y < 0.0, "a Criança flutua com sombra no chão")
 	var berro = crianca.acoes[1]
 	checar(berro.mira and berro.em_grupo, "berro tem mira e conta grupo")
 	crianca.executar(berro)
@@ -65,6 +68,7 @@ func _initialize() -> void:
 	a.global_position = crianca.global_position + Vector2(150, 10)
 	b.global_position = crianca.global_position + Vector2(-150, 0)
 	crianca.executar_mira(berro, crianca.global_position + Vector2(100, 0))
+	checar(crianca.sprite.flip_h, "a Criança vira para o lado do berro")
 	checar(a.sanidade < san_a, "quem está no cone leva o berro")
 	checar(b.sanidade == san_b, "quem está atrás não")
 	checar(crianca.recarga_restante.get(berro, 0.0) > 0.0, "o berro gasta a recarga")
@@ -222,6 +226,36 @@ func _initialize() -> void:
 	assassinada.queue_free()
 	await esperar(2)
 	checar(estava_suspenso and b.suspenso_por == null and b.altura_suspensao == 0.0 and b.escala_cabeca_suspensa == 1.0 and b.desenho_suspenso == null, "ao remover a Assassinada, a vítima sai da suspensão com a cabeça normal")
+
+	# ---------- criança: choro e retorno ao idle
+	for npc in get_nodes_in_group("npc"):
+		npc.atordoar(10.0)
+		npc.global_position = house.ponto_na_casa(meio + Vector2(0, 900))
+	crianca = await colocar("res://scene/crianca.tscn", meio)
+	crianca.passeia = false
+	checar(not crianca.chorar(), "Chorar precisa de um residente no cômodo")
+	b.global_position = meio + Vector2(40, 10)
+	san_b = b.sanidade
+	crianca.executar(crianca.acoes[0])
+	checar(crianca.sprite.animation == &"chorar" and crianca.ocupado() and b.sanidade < san_b, "Chorar toca a animação e assusta o residente")
+	await esperar(45)
+	checar(crianca.sprite.animation == &"chorar" and crianca.sprite.frame >= 3, "a animação de choro avança pelos quadros")
+	await esperar(60)
+	checar(crianca.sprite.animation == &"parada" and crianca.sprite.is_playing() and not crianca.ocupado(), "depois do choro volta ao idle")
+	var respirou = false
+	var flutuou = false
+	for i in 120:
+		await process_frame
+		respirou = respirou or crianca.sprite.scale.y > crianca.escala_sprite.y
+		flutuou = flutuou or crianca.sprite.position.y != crianca.altura_sprite
+	checar(respirou and flutuou, "parada, a Criança respira e flutua")
+	crianca.passeia = true
+	crianca.destino_passeio = house.ponto_na_casa(meio + Vector2(-100, 0))
+	var inclinou = false
+	for i in 45:
+		await process_frame
+		inclinou = inclinou or absf(crianca.sprite.rotation) > 0.01
+	checar(crianca.global_position.distance_to(meio) > 10.0 and inclinou and crianca.sprite.animation == &"parada" and not crianca.sprite.flip_h, "passeia levitando, inclina e vira o corpo")
 
 	print("FALHAS: %d" % falhas)
 	quit(falhas)

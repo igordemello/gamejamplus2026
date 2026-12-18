@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://smibflxwsbi4" path="res://scene/crianca.tscn" id="40_crianca"]
 [ext_resource type="PackedScene" path="res://scene/cavaleiro.tscn" id="41_cavaleiro"]
 [ext_resource type="PackedScene" path="res://scene/cao.tscn" id="42_cao"]
-[ext_resource type="Texture2D" uid="uid://8tjqsgm1j18h" path="res://assets/criança medonha/criança.png" id="44_crianca_tex"]
+[ext_resource type="Texture2D" uid="uid://cqhnldbu3bkl2" path="res://assets/crianca nova/criança.png" id="44_crianca_tex"]
 [ext_resource type="Texture2D" uid="uid://dx3pcar65i4b6" path="res://assets/cavaleiro/Estatua_parada.png" id="45_estatua_tex"]
 [ext_resource type="Texture2D" uid="uid://7sjxdtjin4d7" path="res://assets/NOVOs_cachorro_possuido/lobo_andando128x128.png" id="46_cao_tex"]
 [ext_resource type="PackedScene" path="res://scene/diabrete.tscn" id="50_diabrete"]
@@ -35,7 +35,7 @@ region = Rect2(148, 10, 40, 40)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_icone_crianca"]
 atlas = ExtResource("44_crianca_tex")
-region = Rect2(34, 396, 300, 300)
+region = Rect2(8, 7, 48, 85)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_icone_cavaleiro"]
 atlas = ExtResource("45_estatua_tex")

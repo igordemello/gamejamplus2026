@@ -264,15 +264,12 @@ como_gente = false
 abre_fases = false
 
 [node name="crianca" parent="ysort/fantasmas" unique_id=1633669153 instance=ExtResource("f2_crianca")]
-position = Vector2(670, 874)
+position = Vector2(670, 920)
 script = ExtResource("9_fantasma")
-voa = false
+voa = true
 pode_ir_pro_meio = true
-como_gente = false
+como_gente = true
 abre_fases = false
-
-[node name="lagrimas" parent="ysort/fantasmas/crianca" index="1" unique_id=1204665808]
-visible = false
 
 [node name="diabrete" parent="ysort/fantasmas" unique_id=1859016323 instance=ExtResource("f3_diabrete")]
 position = Vector2(961, 686)
@@ -464,5 +461,4 @@ color = Color(0, 0, 0, 1)
 [node name="pausa" parent="." unique_id=751837189 instance=ExtResource("12_pausa")]
 no_hub = true
 
-[editable path="ysort/fantasmas/crianca"]
 [editable path="ysort/fantasmas/zumbi"]
