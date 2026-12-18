@@ -6,7 +6,6 @@ extends Node
 
 # pontos por motivo, vezes o número da onda
 const PONTOS = {"susto": 10, "fuga": 100, "morte": 300}
-const ARQUIVO_RECORDE = "user://endless.cfg"
 
 @export var cena_npc: PackedScene
 @export var intervalo_onda: float = 300.0
@@ -131,14 +130,9 @@ func fim() -> void:
 	house.acabou = true
 	house.ui.letreiro("A FESTA LOTOU!", get_viewport().get_visible_rect().size * Vector2(0.42, 0.3))
 	var antes = recorde()
-	if pontos > antes:
-		var arquivo = ConfigFile.new()
-		arquivo.set_value("endless", "recorde", pontos)
-		arquivo.save(ARQUIVO_RECORDE)
+	GameManager.salvar_recorde_endless(pontos)
 	await get_tree().create_timer(1.5, false).timeout
 	house.get_node("vitoria").mostrar_endless(pontos, onda, contagem.fuga, GameManager.mortes, tempo_jogo, pontos > antes, maxi(antes, pontos))
 
 func recorde() -> int:
-	var arquivo = ConfigFile.new()
-	arquivo.load(ARQUIVO_RECORDE)
-	return arquivo.get_value("endless", "recorde", 0)
+	return GameManager.recorde_endless

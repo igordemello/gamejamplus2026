@@ -95,10 +95,17 @@ func _initialize() -> void:
 	# conversa: a câmera chega no fantasma, a carta dele aparece do outro lado e as falas passam letra por letra
 	var dialogo = hub.get_node("ui/dialogo")
 	var selecao = hub.get_node("ui/selecao_fases")
+	var dados_dialogos = JSON.parse_string(FileAccess.get_file_as_string("res://assets/dialogos.json"))
+	for fantasma in fantasmas:
+		var dados = dados_dialogos[String(fantasma.name)]
+		checar(dados.dialogos.has(Array(dialogo.sortear_falas(String(fantasma.name), false))), "diálogo normal do JSON: %s" % fantasma.name)
+		if fantasma.pode_ir_pro_meio:
+			checar(dados.dialogos_meio.has(Array(dialogo.sortear_falas(String(fantasma.name), true))), "diálogo do meio do JSON: %s" % fantasma.name)
+	checar(dialogo.sortear_falas("inexistente", false) == PackedStringArray([""]), "personagem sem diálogo tem a fala vazia")
+	checar(dialogo.sortear_falas("caveira", true) == PackedStringArray([""]), "lista vazia tem a fala vazia")
 	var falante = hub.do_meio
-	falante.dialogos_meio.assign([PackedStringArray(["Primeira fala", "Segunda"])])
 	hub.conversar(falante)
-	await esperar(60)
+	await esperar(maxi(60, ceili(dialogo.texto.text.length() / dialogo.velocidade_texto * 60.0) + 2))
 	var carta = dialogo.carta
 	var tela = hub.get_viewport_rect().size
 	var na_tela = (falante.meio() - camera.get_screen_center_position()) * camera.zoom + tela / 2.0
@@ -106,16 +113,17 @@ func _initialize() -> void:
 	checar(carta != null and carta.cena.resource_path == falante.scene_file_path and (na_tela.x < tela.x / 2.0) == (dialogo.lugar_carta.position.x > tela.x / 2.0), "a carta dele aparece na outra metade da tela (%s)" % dialogo.nome.text)
 	var cadeados = carta.trancadas.values().filter(func(l): return l.get_node("cadeado").visible)
 	checar(not carta.get_node("trava").visible and cadeados.is_empty() and not carta.is_processing(), "a carta vem sem trava e sem cadeado nas habilidades")
-	checar(falante.destacado and dialogo.texto.text == "Primeira fala" and dialogo.seta.visible, "o do meio do pentagrama fala o diálogo do meio, com contorno")
+	checar(falante.destacado and dados_dialogos[String(falante.name)].dialogos_meio.has(Array(dialogo.falas)) and dialogo.texto.text == dialogo.falas[0] and dialogo.seta.visible, "o do meio do pentagrama fala o diálogo do meio, com contorno")
 	var passa = InputEventAction.new()
 	passa.action = "ui_accept"
 	passa.pressed = true
-	root.push_input(passa, true)
-	await esperar(5)
-	checar(dialogo.texto.text == "Segunda" and dialogo.texto.visible_characters < 6 and not dialogo.seta.visible, "espaço passa a fala e ela vem letra por letra")
-	root.push_input(passa, true)
-	await process_frame
-	checar(dialogo.texto.visible_characters == dialogo.texto.text.length() and dialogo.aberto, "no meio da fala, mostra ela inteira")
+	for i in range(1, dialogo.falas.size()):
+		root.push_input(passa, true)
+		await esperar(5)
+		checar(dialogo.texto.text == dialogo.falas[i] and dialogo.texto.visible_characters < dialogo.texto.text.length() and not dialogo.seta.visible, "espaço passa a fala e ela vem letra por letra")
+		root.push_input(passa, true)
+		await esperar(2)
+		checar(dialogo.texto.visible_characters == dialogo.texto.text.length() and dialogo.aberto, "no meio da fala, mostra ela inteira")
 	root.push_input(passa, true)
 	await esperar(60)
 	checar(not dialogo.visible and not camera.focando and not selecao.visible, "a última fala fecha a conversa e a câmera volta, sem abrir a seleção")
@@ -132,8 +140,16 @@ func _initialize() -> void:
 	checar(not dialogo.visible and not selecao.visible and not pausa.visible and not paused, "Esc no meio da conversa fecha ela, sem seleção nem pausa")
 	hub.conversar(caveira)
 	await esperar(30)
-	checar(dialogo.texto.text == "..." and dialogo.nome.text == "Caveira", "sem texto escrito a fala é \"...\" (%s)" % dialogo.nome.text)
-	root.push_input(passa, true)
+	checar(dados_dialogos.caveira.dialogos.has(Array(dialogo.falas)) and dialogo.nome.text == "Caveira", "a caveira fala o diálogo normal do JSON")
+	for i in dialogo.falas.size():
+		checar(dialogo.texto.text == dialogo.falas[i] and not selecao.visible, "fala %d da caveira antes de abrir a seleção" % (i + 1))
+		if dialogo.letras < dialogo.texto.text.length():
+			checar(dialogo.texto.visible_characters < dialogo.texto.text.length(), "a fala vem letra por letra")
+			root.push_input(passa, true)
+			await esperar(2)
+			checar(dialogo.texto.visible_characters == dialogo.texto.text.length() and dialogo.aberto, "no meio da fala, mostra ela inteira")
+		root.push_input(passa, true)
+		await esperar(5)
 	await esperar(30)
 	checar(not dialogo.visible and selecao.visible, "a conversa da caveira abre a seleção de fases")
 	root.push_input(esc, true)

@@ -15,9 +15,15 @@ var sem_inimigos: bool = false
 # modo escolhido na seleção de fases, e o time do último endless (nomes das cartas), que volta marcado no Jogar de novo
 var endless: bool = false
 var time_endless: Array = []
-# fases da campanha vencidas (esvaziou e cumpriu pelo menos um objetivo): cada uma destranca a próxima do menu
-const ARQUIVO_PROGRESSO = "user://progresso.cfg"
+# o slot ativo guarda as fases vencidas da campanha e o recorde do endless
+const ARQUIVO_SAVES = "user://saves.cfg"
+const QUANTIDADE_SLOTS = 3
+const TAMANHO_NOME_SLOT = 24
+var slots: Dictionary = {}
+var slot_ativo: int = 1
+var saves_bloqueados: bool = false
 var fases_vencidas: Array = []
+var recorde_endless: int = 0
 # pra testar: ligue pelo Remote e toda fase do menu fica liberada
 var liberar_fases: bool = false
 # o hub abre direto na seleção de fases (a tela de vitória liga antes de voltar pro hub)
@@ -39,18 +45,144 @@ func _ready() -> void:
 		if node is Sprite2D and node.get_script() == null and node.is_in_group("levitavel"):
 			node.set_script(load("res://scripts/objeto_levitavel.gd")))
 	Config.carregar()
+	carregar_saves()
+
+func novo_slot(numero: int) -> Dictionary:
+	return {"nome": "Slot %d" % numero, "fases_vencidas": [], "recorde": 0}
+
+func carregar_saves() -> void:
+	saves_bloqueados = false
+	var arquivo = ConfigFile.new()
+	if FileAccess.file_exists(ARQUIVO_SAVES):
+		if arquivo.load(ARQUIVO_SAVES) == OK:
+			var dados = arquivo.get_value("saves", "slots", {})
+			var ativo = arquivo.get_value("saves", "ativo", 1)
+			if saves_validos(dados, ativo):
+				slots = dados
+				slot_ativo = ativo
+				aplicar_slot()
+				return
+		# não sobrescreve um arquivo existente que não conseguiu ler
+		saves_bloqueados = true
+		push_error("Não foi possível carregar os saves.")
+		slots = {1: novo_slot(1)}
+		slot_ativo = 1
+		aplicar_slot()
+		return
+
+	# primeira vez: importa os arquivos das versões sem slots
 	var progresso = ConfigFile.new()
-	if progresso.load(ARQUIVO_PROGRESSO) == OK:
-		fases_vencidas = progresso.get_value("progresso", "fases_vencidas", [])
+	var endless_antigo = ConfigFile.new()
+	progresso.load("user://progresso.cfg")
+	endless_antigo.load("user://endless.cfg")
+	var primeiro = novo_slot(1)
+	primeiro.fases_vencidas = progresso.get_value("progresso", "fases_vencidas", [])
+	primeiro.recorde = endless_antigo.get_value("endless", "recorde", 0)
+	slots = {1: primeiro}
+	slot_ativo = 1
+	aplicar_slot()
+	salvar_slots(slots, 1)
+
+func saves_validos(dados, ativo) -> bool:
+	if not dados is Dictionary or not ativo is int or not dados.has(ativo):
+		return false
+	for numero in dados:
+		if not numero is int or numero < 1 or numero > QUANTIDADE_SLOTS:
+			return false
+		var slot = dados[numero]
+		if not slot is Dictionary or not slot.get("nome") is String or not slot.get("fases_vencidas") is Array or not slot.get("recorde") is int:
+			return false
+	return true
+
+func salvar_slots(novos: Dictionary, ativo: int) -> bool:
+	if saves_bloqueados:
+		return false
+	var arquivo = ConfigFile.new()
+	arquivo.set_value("saves", "slots", novos)
+	arquivo.set_value("saves", "ativo", ativo)
+	# grava em outro arquivo antes de substituir o save anterior
+	var temporario = ARQUIVO_SAVES + ".tmp"
+	var erro = arquivo.save(temporario)
+	if erro == OK:
+		erro = DirAccess.rename_absolute(temporario, ARQUIVO_SAVES)
+	if erro != OK:
+		push_error("Não foi possível gravar os saves: %s" % error_string(erro))
+		return false
+	slots = novos
+	slot_ativo = ativo
+	return true
+
+func aplicar_slot() -> void:
+	var dados: Dictionary = slots[slot_ativo]
+	fases_vencidas = dados.fases_vencidas.duplicate()
+	recorde_endless = dados.recorde
+	time_endless = []
+
+func criar_slot(numero: int) -> bool:
+	if numero < 1 or numero > QUANTIDADE_SLOTS or slots.has(numero):
+		return false
+	var novos = slots.duplicate(true)
+	novos[numero] = novo_slot(numero)
+	if not salvar_slots(novos, numero):
+		return false
+	aplicar_slot()
+	return true
+
+func carregar_slot(numero: int) -> bool:
+	if not slots.has(numero):
+		return false
+	if numero == slot_ativo:
+		return true
+	if not salvar_slots(slots, numero):
+		return false
+	aplicar_slot()
+	return true
+
+func renomear_slot(numero: int, nome: String) -> bool:
+	nome = nome.strip_edges()
+	if not slots.has(numero) or nome.is_empty() or nome.length() > TAMANHO_NOME_SLOT:
+		return false
+	var novos = slots.duplicate(true)
+	novos[numero].nome = nome
+	return salvar_slots(novos, slot_ativo)
+
+func excluir_slot(numero: int) -> bool:
+	if not slots.has(numero):
+		return false
+	var novos = slots.duplicate(true)
+	novos.erase(numero)
+	var ativo = slot_ativo
+	var apagou_ativo = numero == ativo
+	if apagou_ativo:
+		if novos.is_empty():
+			# sempre há um slot ativo para o autosave
+			novos[numero] = novo_slot(numero)
+		else:
+			ativo = novos.keys().min()
+	if not salvar_slots(novos, ativo):
+		return false
+	if apagou_ativo:
+		aplicar_slot()
+	return true
 
 # a casa chama quando a partida da campanha acaba com vitória
 func vencer_fase(cena: String) -> void:
 	if fases_vencidas.has(cena):
 		return
-	fases_vencidas.append(cena)
-	var progresso = ConfigFile.new()
-	progresso.set_value("progresso", "fases_vencidas", fases_vencidas)
-	progresso.save(ARQUIVO_PROGRESSO)
+	var novos = slots.duplicate(true)
+	var vencidas = fases_vencidas.duplicate()
+	vencidas.append(cena)
+	novos[slot_ativo].fases_vencidas = vencidas
+	if salvar_slots(novos, slot_ativo):
+		fases_vencidas = vencidas.duplicate()
+
+func salvar_recorde_endless(pontos: int) -> void:
+	if pontos <= recorde_endless:
+		return
+	var novos = slots.duplicate(true)
+	novos[slot_ativo].recorde = pontos
+	if salvar_slots(novos, slot_ativo):
+		recorde_endless = pontos
 
 # a casa chama quando começa (também no Jogar de novo)
 func comecar_partida() -> void:

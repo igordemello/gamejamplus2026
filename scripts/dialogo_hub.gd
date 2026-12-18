@@ -10,6 +10,7 @@ signal fechou(fantasma: Node2D, ate_o_fim: bool)
 # as cartas vêm do baralho das fases, com a arte e os números de lá
 const BARALHO = preload("res://scene/ui/baralho.tscn")
 const PAPEL = Color(0.86, 0.84, 0.76)
+const ARQUIVO_DIALOGOS = "res://assets/dialogos.json"
 
 # letras por segundo
 @export var velocidade_texto: float = 40.0
@@ -27,6 +28,7 @@ const PAPEL = Color(0.86, 0.84, 0.76)
 var aberto: bool = false
 var fantasma: Node2D
 var carta: Control
+var dialogos: Dictionary = {}
 var falas: PackedStringArray
 var fala: int = 0
 var letras: float = 0.0
@@ -44,14 +46,28 @@ func _ready() -> void:
 	topo_caixa = caixa.offset_top
 	base_caixa = caixa.offset_bottom
 	seta.draw.connect(desenhar_seta)
+	var dados = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DIALOGOS))
+	if dados is Dictionary:
+		dialogos = dados
+	else:
+		push_warning("Não foi possível carregar os diálogos de " + ARQUIVO_DIALOGOS)
+
+# o nome do nó identifica o personagem (inclusive os dois cavaleiros).
+# cada alternativa do JSON tem uma lista de falas, uma por caixa.
+func sortear_falas(personagem: String, do_meio: bool) -> PackedStringArray:
+	var dados = dialogos.get(personagem, {})
+	if dados is Dictionary:
+		var lista = dados.get("dialogos_meio" if do_meio else "dialogos", [])
+		if lista is Array and not lista.is_empty():
+			var escolhida = lista.pick_random()
+			if escolhida is Array and not escolhida.is_empty() and escolhida.all(func(texto_fala): return texto_fala is String):
+				return PackedStringArray(escolhida)
+	return PackedStringArray([""])
 
 func abrir(alvo: Node2D, do_meio: bool, lado_fantasma: float) -> void:
 	fantasma = alvo
 	lado = lado_fantasma
-	var lista: Array[PackedStringArray] = alvo.dialogos_meio if do_meio else alvo.dialogos
-	falas = lista.pick_random() if not lista.is_empty() else PackedStringArray()
-	if falas.is_empty():
-		falas = PackedStringArray([""])
+	falas = sortear_falas(String(alvo.name), do_meio)
 
 	if carta:
 		carta.queue_free()

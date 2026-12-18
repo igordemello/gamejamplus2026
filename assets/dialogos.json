@@ -1,0 +1,137 @@
+{
+    "morcego": {
+        "dialogos": [
+            [
+                "Puff!! Puff!!!",
+                "O que foi? Tu acha que eu sei falar? EU SOU UM MORCEGO P@#R@!"
+            ]
+        ],
+        "dialogos_meio": [
+            [
+                "Otários, tão achando que se me sacrificarem pra essa merda de ritual que ninguém explicou o motivo vão virar o batman"
+            ]
+        ]
+    },
+    "cavaleiro": {
+        "dialogos": [
+            [
+                "Não sei, pergunta pro cara que ta me imitando na direita"
+            ]
+        ],
+        "dialogos_meio": []
+    },
+    "cavaleiro2": {
+        "dialogos": [
+            [
+                "Não sei, pergunta pro cara que ta me imitando na esquerda"
+            ]
+        ],
+        "dialogos_meio": []
+    },
+    "crianca": {
+        "dialogos": [
+            [
+                "Eu só queria uma bala, você tem?",
+                "Não? Tem.... certeza...?",
+                "Bons sonhos então...."
+            ]
+        ],
+        "dialogos_meio": [
+            [
+                "EU SOU SÓ UMA CRIANÇA CARA",
+                "Vocês nunca vão se esquecer de mim...."
+            ]
+        ]
+    },
+    "diabrete": {
+        "dialogos": [
+            [
+                "Que tédio, querem meu garfo emprestado pra poder acabar logo com isso não?"
+            ]
+        ],
+        "dialogos_meio": [
+            [
+                "EU VOU CUTUCAR TODOS VOCÊS SE NÃO PARAREM COM ESSA BRINCADEIRA SEM GRAÇA AGORA"
+            ]
+        ]
+    },
+    "geleia": {
+        "dialogos": [
+            [
+                "Ela entendeu tudo errado, eu queria mostrar minha habilidade de lambida, não era nada libidinoso"
+            ]
+        ],
+        "dialogos_meio": [
+            [
+                "Geleia no ceú, lambida na terra. ESTOU PRONTO PARA IR!!"
+            ]
+        ]
+    },
+    "zumbi": {
+        "dialogos": [
+            [
+                "Esse cérebro parece tão rosinha, que delícia",
+                "Ah, é o meu"
+            ]
+        ],
+        "dialogos_meio": [
+            [
+                "Eu já estou morto mesmo, não sei que insistência é essa em sacrificar quem ja foi sacrificado.... Enfim o capitalismo"
+            ]
+        ]
+    },
+    "cao": {
+        "dialogos": [
+            [
+                "Sim, eu sei falar, não só latir. Mas você quer um latidinho?",
+                "Au Au Au",
+                "Gostou?"
+            ]
+        ],
+        "dialogos_meio": [
+            [
+                "Tão perdendo tempo, um cachorro é inútil pro seu objetivo Caveira"
+            ]
+        ]
+    },
+    "caveira": {
+        "dialogos": [
+            [
+                "Ahh, até que enfim veio falar com a pessoa certa",
+                "Estava me perguntando por mais quanto tempo você iria falar com a plebe",
+                "Falta você cumprir sua parte no acordo para o ritual, tire esses humanos de merda das minhas propriedades para que possamos cumprir o ritual."
+            ]
+        ],
+        "dialogos_meio": []
+    },
+    "palhaco": {
+        "dialogos": [
+            [
+                "O que é o que é ta me girando agora, tem aura e quer me sacrificar?",
+                "Nah, você descobre sozinho"
+            ]
+        ],
+        "dialogos_meio": [
+            [
+                "Eles definitivamente não sabem o que está passando na mente do palhaço pra me colocar aqui. Boa sorte!"
+            ]
+        ]
+    },
+    "possuida": {
+        "dialogos": [
+            [
+                "Eu existo, eu realmente tenho uma história",
+                "Podemos sentar pra conversar e eu te conto um pouco sobre tudo que eu passei",
+                "Piada, é isso daí que eu falo para os otários que eu domino, bobinho"
+            ]
+        ],
+        "dialogos_meio": [
+            [
+                "Será que sou eu mesmo que estou sendo sacrificado?",
+                "Ou estou apenas manipulando alguém e você não percebeu?",
+                "E se for algum parente seu senhor caveira? E você apenas não é capaz de enxergar.",
+                "Receio que vá se arrepender disso."
+            ]
+        ]
+    }
+}

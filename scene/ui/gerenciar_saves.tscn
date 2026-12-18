@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gerenciar_saves.gd" id="1_saves"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_slots"]
+
+[node name="gerenciar_saves" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_saves")
+
+[node name="painel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -430.0
+offset_top = -345.0
+offset_right = 430.0
+offset_bottom = 345.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"PainelOpaco"
+
+[node name="margem" type="MarginContainer" parent="painel"]
+layout_mode = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 24
+
+[node name="itens" type="VBoxContainer" parent="painel/margem"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="titulo" type="Label" parent="painel/margem/itens"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+text = "Saves"
+horizontal_alignment = 1
+
+[node name="subtitulo" type="Label" parent="painel/margem/itens"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Seu progresso é salvo automaticamente no slot em uso."
+horizontal_alignment = 1
+
+[node name="lista" type="VBoxContainer" parent="painel/margem/itens"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="slot1" type="Button" parent="painel/margem/itens/lista"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+toggle_mode = true
+button_group = SubResource("ButtonGroup_slots")
+text = "Slot 1  •  Em uso
+Fases vencidas: 0   |   Recorde Endless: 0"
+alignment = 0
+text_overrun_behavior = 2
+
+[node name="slot2" type="Button" parent="painel/margem/itens/lista"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+toggle_mode = true
+button_group = SubResource("ButtonGroup_slots")
+text = "Slot 2 - Vazio"
+alignment = 0
+text_overrun_behavior = 2
+
+[node name="slot3" type="Button" parent="painel/margem/itens/lista"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+toggle_mode = true
+button_group = SubResource("ButtonGroup_slots")
+text = "Slot 3 - Vazio"
+alignment = 0
+text_overrun_behavior = 2
+
+[node name="acoes" type="HBoxContainer" parent="painel/margem/itens"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="usar" type="Button" parent="painel/margem/itens/acoes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+text = "Carregar"
+
+[node name="renomear" type="Button" parent="painel/margem/itens/acoes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+text = "Renomear"
+
+[node name="excluir" type="Button" parent="painel/margem/itens/acoes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+text = "Excluir"
+
+[node name="confirmacao" type="VBoxContainer" parent="painel/margem/itens"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="pergunta" type="Label" parent="painel/margem/itens/confirmacao"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Excluir o slot?"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="nome" type="LineEdit" parent="painel/margem/itens/confirmacao"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+placeholder_text = "Nome do slot"
+max_length = 24
+
+[node name="botoes" type="HBoxContainer" parent="painel/margem/itens/confirmacao"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="cancelar" type="Button" parent="painel/margem/itens/confirmacao/botoes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+text = "Cancelar"
+
+[node name="confirmar" type="Button" parent="painel/margem/itens/confirmacao/botoes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+text = "Confirmar"
+
+[node name="mensagem" type="Label" parent="painel/margem/itens"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="voltar" type="Button" parent="painel/margem/itens"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Voltar"

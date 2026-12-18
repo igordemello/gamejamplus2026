@@ -1,17 +1,20 @@
 extends CanvasLayer
 
-# no hub ela não tem "Como jogar" nem "Voltar ao hub": tem os créditos (a seleção de fases é a conversa com a caveira)
+# no hub ela não tem "Como jogar" nem "Voltar ao hub": tem saves e créditos
 @export var no_hub: bool = false
 
 @onready var botoes: VBoxContainer = %botoes
 @onready var config: Config = %config
+@onready var gerenciar_saves = %gerenciar_saves
 
 func _ready() -> void:
 	hide()
 	config.voltar.connect(botoes.show)
+	gerenciar_saves.voltar.connect(botoes.show)
 	%continuar.pressed.connect(despausar)
 	%como_jogar.pressed.connect(_on_como_jogar)
 	%configuracoes.pressed.connect(_on_configuracoes)
+	%saves.pressed.connect(_on_saves)
 	%menu.pressed.connect(_on_menu)
 	%creditos.pressed.connect(_on_creditos)
 	%sair.pressed.connect(get_tree().quit)
@@ -29,12 +32,15 @@ func pausar() -> void:
 	%como_jogar.visible = not no_hub and GameManager.house.tem_tutorial
 	%menu.visible = not no_hub
 	%creditos.visible = no_hub
+	%saves.visible = no_hub
 	botoes.show()
 	config.hide()
+	gerenciar_saves.hide()
 	show()
 
 func despausar() -> void:
 	get_tree().paused = false
+	gerenciar_saves.hide()
 	hide()
 
 func _on_como_jogar() -> void:
@@ -44,6 +50,11 @@ func _on_como_jogar() -> void:
 func _on_configuracoes() -> void:
 	botoes.hide()
 	config.show()
+
+func _on_saves() -> void:
+	if no_hub:
+		botoes.hide()
+		gerenciar_saves.abrir()
 
 func _on_menu() -> void:
 	despausar()

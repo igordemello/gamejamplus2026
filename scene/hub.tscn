@@ -242,8 +242,6 @@ script = ExtResource("9_fantasma")
 voa = true
 pode_ir_pro_meio = true
 como_gente = false
-dialogos = Array[PackedStringArray]([PackedStringArray("Puff!! Puff!!!", "O que foi? Tu acha que eu sei falar? EU SOU UM MORCEGO P@#R@!")])
-dialogos_meio = Array[PackedStringArray]([PackedStringArray("Otários, tão achando que se me sacrificarem pra essa merda de ritual que ninguém explicou o motivo vão virar o batman")])
 abre_fases = false
 
 [node name="cavaleiro" parent="ysort/fantasmas" unique_id=2109898036 instance=ExtResource("f1_cavaleiro")]
@@ -252,8 +250,6 @@ script = ExtResource("9_fantasma")
 voa = false
 pode_ir_pro_meio = false
 como_gente = false
-dialogos = Array[PackedStringArray]([PackedStringArray("Não sei, pergunta pro cara que ta me imitando na direita")])
-dialogos_meio = null
 abre_fases = false
 
 [node name="cavaleiro2" parent="ysort/fantasmas" unique_id=1336008344 instance=ExtResource("f1_cavaleiro")]
@@ -262,8 +258,6 @@ script = ExtResource("9_fantasma")
 voa = false
 pode_ir_pro_meio = false
 como_gente = false
-dialogos = Array[PackedStringArray]([PackedStringArray("Não sei, pergunta pro cara que ta me imitando na esquerda")])
-dialogos_meio = null
 abre_fases = false
 
 [node name="crianca" parent="ysort/fantasmas" unique_id=1633669153 instance=ExtResource("f2_crianca")]
@@ -272,8 +266,6 @@ script = ExtResource("9_fantasma")
 voa = false
 pode_ir_pro_meio = true
 como_gente = false
-dialogos = Array[PackedStringArray]([PackedStringArray("Eu só queria uma bala, você tem?", "Não? Tem.... certeza...?", "Bons sonhos então....")])
-dialogos_meio = Array[PackedStringArray]([PackedStringArray("EU SOU SÓ UMA CRIANÇA")])
 abre_fases = false
 
 [node name="lagrimas" parent="ysort/fantasmas/crianca" index="1" unique_id=1204665808]
@@ -285,8 +277,6 @@ script = ExtResource("9_fantasma")
 voa = true
 pode_ir_pro_meio = true
 como_gente = false
-dialogos = Array[PackedStringArray]([PackedStringArray("Que tédio, querem meu garfo emprestado pra poder acabar logo com isso não?")])
-dialogos_meio = Array[PackedStringArray]([PackedStringArray("EU VOU CUTUCAR TODOS VOCÊS SE NÃO PARAREM COM ESSA BRINCADEIRA SEM GRAÇA AGORA")])
 abre_fases = false
 
 [node name="geleia" parent="ysort/fantasmas" unique_id=2128658580 instance=ExtResource("f4_geleia")]
@@ -295,8 +285,6 @@ script = ExtResource("9_fantasma")
 voa = false
 pode_ir_pro_meio = true
 como_gente = false
-dialogos = Array[PackedStringArray]([PackedStringArray("Ela entendeu tudo errado, eu queria mostrar minha skill de lambida, não era nada libidinoso")])
-dialogos_meio = Array[PackedStringArray]([PackedStringArray("Geleia no ceú, lambida na terra. ESTOU PRONTO PARA IR!!")])
 abre_fases = false
 
 [node name="zumbi" parent="ysort/fantasmas" unique_id=1359661480 instance=ExtResource("f5_zumbi")]
@@ -305,8 +293,6 @@ script = ExtResource("9_fantasma")
 voa = false
 pode_ir_pro_meio = true
 como_gente = true
-dialogos = Array[PackedStringArray]([PackedStringArray("Esse cérebro parece tão rosinha, que delícia", "Ah, é o meu")])
-dialogos_meio = Array[PackedStringArray]([PackedStringArray("Eu já estou morto mesmo, não sei que insistência é essa em sacrificar quem ja foi sacrificado.... Enfim o capitalismo")])
 abre_fases = false
 
 [node name="AnimatedSprite2D" parent="ysort/fantasmas/zumbi" index="0" unique_id=1521644950]
@@ -318,8 +304,6 @@ script = ExtResource("9_fantasma")
 voa = false
 pode_ir_pro_meio = true
 como_gente = false
-dialogos = Array[PackedStringArray]([PackedStringArray("Sim, eu sei falar, não só latir. Mas você quer um latidinho?", "Au Au Au, DogLovers")])
-dialogos_meio = Array[PackedStringArray]([PackedStringArray("Tão perdendo o tempo, um cachorro é inútil pro seu objetivo")])
 abre_fases = false
 
 [node name="caveira" parent="ysort/fantasmas" unique_id=130740025 instance=ExtResource("f7_caveira")]
@@ -328,8 +312,6 @@ script = ExtResource("9_fantasma")
 voa = false
 pode_ir_pro_meio = false
 como_gente = false
-dialogos = Array[PackedStringArray]([PackedStringArray("Ahh, até que enfim veio falar com a pessoa certa", "Estava me perguntando quanto tempo você iria falar com a plebe", "Falta você cumprir sua parte no acordo para o ritual, tire esses humanos de merda dos meus locais para que possamos cumprir o ritual.")])
-dialogos_meio = null
 abre_fases = true
 
 [node name="palhaco" parent="ysort/fantasmas" unique_id=423496139 instance=ExtResource("f8_palhaco")]
@@ -338,8 +320,6 @@ script = ExtResource("9_fantasma")
 voa = true
 pode_ir_pro_meio = true
 como_gente = false
-dialogos = Array[PackedStringArray]([PackedStringArray("O que é o que é ta me girando agora, tem aura e quer me sacrificar?", "Nah, você descobre sozinho")])
-dialogos_meio = Array[PackedStringArray]([PackedStringArray("Eles definitivamente não sabem o que está passando na mente do palhaço pra me colocar aqui. Boa sorte!")])
 abre_fases = false
 
 [node name="possuida" parent="ysort/fantasmas" unique_id=1301043847 instance=ExtResource("f9_possuida")]
@@ -348,8 +328,6 @@ script = ExtResource("9_fantasma")
 voa = false
 pode_ir_pro_meio = true
 como_gente = true
-dialogos = Array[PackedStringArray]([PackedStringArray("Eu existo, eu realmente tenho uma história", "Podemos sentar pra conversar e eu te conto um pouco sobre tudo que eu passei", "Piada, é isso daí que eu falo para os otários que eu domino, bobinho")])
-dialogos_meio = Array[PackedStringArray]([PackedStringArray("Será que sou eu mesmo que estou sendo sacrificado?", "Ou estou apenas manipulando alguém e você não percebeu?", "E se for algum parente seu senhor caveira? E você apenas não é capaz de enxergar.", "Receio que vá se arrepender disso.")])
 abre_fases = false
 
 [node name="noite" type="CanvasModulate" parent="." unique_id=1080406632]

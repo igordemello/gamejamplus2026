@@ -14,10 +14,6 @@ const CONTORNO = preload("res://assets/contorno.tres")
 @export var pode_ir_pro_meio: bool = true
 # fica no chão como gente (possuída, zumbi): a sombra nos pés e a respiração dos NPCs
 @export var como_gente: bool = false
-# o que ele fala quando clicam nele: cada diálogo é uma lista de falas (uma caixa cada).
-# pode ter quantos quiser de cada: sorteia um. os do meio valem quando ele é o sorteado do meio do pentagrama
-@export var dialogos: Array[PackedStringArray] = [PackedStringArray([""])]
-@export var dialogos_meio: Array[PackedStringArray] = [PackedStringArray([""])]
 # no fim do diálogo abre a seleção de fases (a caveira)
 @export var abre_fases: bool = false
 

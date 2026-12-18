@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/pausa.gd" id="1_pausa"]
 [ext_resource type="PackedScene" path="res://scene/config.tscn" id="2_config"]
+[ext_resource type="PackedScene" path="res://scene/ui/gerenciar_saves.tscn" id="3_saves"]
 
 [node name="pausa" type="CanvasLayer"]
 process_mode = 3
@@ -60,6 +61,14 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "Configurações"
 
+[node name="saves" type="Button" parent="botoes"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Saves"
+
 [node name="menu" type="Button" parent="botoes"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 60)
@@ -83,5 +92,9 @@ theme_override_font_sizes/font_size = 28
 text = "Sair do jogo"
 
 [node name="config" parent="." instance=ExtResource("2_config")]
+unique_name_in_owner = true
+visible = false
+
+[node name="gerenciar_saves" parent="." instance=ExtResource("3_saves")]
 unique_name_in_owner = true
 visible = false
