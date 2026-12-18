@@ -20,7 +20,7 @@
 [ext_resource type="Texture2D" uid="uid://bbe0lwqf16es4" path="res://assets/aseprite/Casa/ysort/pia.png" id="19_ps4i3"]
 [ext_resource type="Texture2D" uid="uid://bpxtp7apyw5on" path="res://assets/aseprite/Casa/ysort/privada.png" id="20_06vkn"]
 [ext_resource type="Texture2D" uid="uid://c6b66dp2il0m5" path="res://assets/aseprite/Casa/ysort/estante.png" id="23_rb7qi"]
-[ext_resource type="Texture2D" uid="uid://bhdjvi5di3i5p" path="res://assets/aseprite/Casa/ysort/cama_quarto_roxo.png" id="24_eku66"]
+[ext_resource type="Texture2D" uid="uid://8n4kgsolpw76" path="res://assets/aseprite/Casa/ysort/cama_quarto_roxo.png" id="24_eku66"]
 [ext_resource type="SpriteFrames" uid="uid://by3mtajcqbmgp" path="res://assets/npc/atleta.tres" id="32_cheer"]
 [ext_resource type="SpriteFrames" uid="uid://dgx33l351u2" path="res://assets/npc/hippie.tres" id="33_hippie"]
 [ext_resource type="SpriteFrames" uid="uid://bqkofi0uvl1ic" path="res://assets/npc/psicopata.tres" id="34_psicopata"]
@@ -128,6 +128,11 @@ outlines = Array[PackedVector2Array]([PackedVector2Array(496, 775, 800, 775, 800
 vertices = PackedVector2Array(1087, 775, 1455, 775, 1455, 1014, 1087, 1014)
 polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
 outlines = Array[PackedVector2Array]([PackedVector2Array(1087, 775, 1455, 775, 1455, 1014, 1087, 1014)])
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_x1ei5"]
+vertices = PackedVector2Array(1675.0625, 345.78906, 1675.9297, 487.6875, 1558.6406, 484.27344, 1553.3828, 343.21875)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(1543, 333, 1685, 336, 1686, 498, 1549, 494)])
 
 [node name="casa_level" type="Node2D" unique_id=307359765]
 
@@ -321,14 +326,14 @@ centered = false
 offset = Vector2(0, -5)
 metadata/acima_da_base = 94
 
-[node name="pia" type="Sprite2D" parent="ysort/moveis" unique_id=1697815559 groups=["movel"]]
+[node name="pia" type="Sprite2D" parent="ysort/moveis" unique_id=1697815559 groups=["movel", "quebravel"]]
 texture_filter = 1
 position = Vector2(1554, 358)
 texture = ExtResource("19_ps4i3")
 centered = false
 offset = Vector2(0, -58)
 
-[node name="privada" type="Sprite2D" parent="ysort/moveis" unique_id=1159096629 groups=["movel"]]
+[node name="privada" type="Sprite2D" parent="ysort/moveis" unique_id=1159096629 groups=["movel", "quebravel"]]
 texture_filter = 1
 position = Vector2(1551, 354)
 texture = ExtResource("20_06vkn")
@@ -349,18 +354,11 @@ offset = Vector2(5, -32)
 
 [node name="estante" type="Sprite2D" parent="ysort/moveis" unique_id=713878309 groups=["movel"]]
 texture_filter = 1
-position = Vector2(1206, 119)
+position = Vector2(1250, 119)
 texture = ExtResource("23_rb7qi")
 centered = false
 offset = Vector2(0, -34)
 metadata/acima_da_base = 54
-
-[node name="cama_quarto_roxo" type="Sprite2D" parent="ysort/moveis" unique_id=366651124 groups=["movel", "quebravel"]]
-texture_filter = 1
-position = Vector2(718, 859)
-texture = ExtResource("24_eku66")
-centered = false
-offset = Vector2(0, -100)
 
 [node name="armario" type="Sprite2D" parent="ysort/moveis" unique_id=1167194819 groups=["movel", "quebravel"]]
 texture_filter = 1
@@ -368,7 +366,7 @@ position = Vector2(512, 798)
 texture = ExtResource("61_n4uk7")
 offset = Vector2(1, -32)
 
-[node name="cama_quarto_roxo_fixa" type="Sprite2D" parent="ysort/moveis" unique_id=322167262 groups=["movel"]]
+[node name="cama_quarto_roxo" type="Sprite2D" parent="ysort/moveis" unique_id=19729737 groups=["movel", "quebravel"]]
 texture_filter = 1
 position = Vector2(718, 859)
 texture = ExtResource("24_eku66")
@@ -472,12 +470,6 @@ position = Vector2(513, 376)
 texture = ExtResource("64_o622m")
 script = ExtResource("5_52fq0")
 
-[node name="vaso_banheiro" type="Sprite2D" parent="ysort/vasos" unique_id=1607851343 groups=["quebravel"]]
-texture_filter = 1
-position = Vector2(1659, 473)
-texture = ExtResource("64_o622m")
-script = ExtResource("5_52fq0")
-
 [node name="vaso_sala" type="Sprite2D" parent="ysort/vasos" unique_id=1207043935 groups=["quebravel"]]
 texture_filter = 1
 position = Vector2(767, 79)
@@ -498,7 +490,7 @@ script = ExtResource("5_52fq0")
 
 [node name="vaso_escritorio" type="Sprite2D" parent="ysort/vasos" unique_id=2119392761 groups=["quebravel"]]
 texture_filter = 1
-position = Vector2(1232, 158)
+position = Vector2(1350, 175)
 texture = ExtResource("64_o622m")
 script = ExtResource("5_52fq0")
 
@@ -642,6 +634,11 @@ comodo = NodePath("../../comodos/quarto2")
 position = Vector2(1170, 742)
 script = ExtResource("81_interruptor")
 comodo = NodePath("../../comodos/cozinha")
+
+[node name="interruptor_banheiro" type="Node2D" parent="interruptores" unique_id=174755253 node_paths=PackedStringArray("comodo")]
+position = Vector2(1611, 288)
+script = ExtResource("81_interruptor")
+comodo = NodePath("../../comodos/banheiro")
 
 [node name="decoracao" type="Node2D" parent="." unique_id=1124829277]
 
@@ -882,6 +879,9 @@ navigation_polygon = SubResource("NavigationPolygon_7numd")
 
 [node name="cozinha" type="NavigationRegion2D" parent="comodos" unique_id=985053179]
 navigation_polygon = SubResource("NavigationPolygon_p1u0y")
+
+[node name="banheiro" type="NavigationRegion2D" parent="comodos" unique_id=1998867803]
+navigation_polygon = SubResource("NavigationPolygon_x1ei5")
 
 [node name="pontos_festa" type="Node2D" parent="." unique_id=1730245511]
 

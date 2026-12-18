@@ -34,6 +34,7 @@ enabled=PackedStringArray("res://addons/fase_aseprite/plugin.cfg")
 
 [global_group]
 
+levitavel="Sprite2D que o jogador segura pra levitar e assustar o cômodo (ganha o script objeto_levitavel.gd sozinho)"
 npc=""
 quebravel="Objetos do cenário que o diabrete pode pegar e quebrar"
 

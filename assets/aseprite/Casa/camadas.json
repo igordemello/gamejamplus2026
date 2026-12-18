@@ -1,4 +1,4 @@
-{"md5": "b4646479ac404524de408425cadc869c", "largura": 1696, "altura": 1194, "camadas": [
+{"md5": "910cd02c36a9ec13d320702ea23730bd", "largura": 1696, "altura": 1194, "camadas": [
 {"grupo": "fundo", "nome": "grama", "x": 0, "y": 0, "w": 1696, "h": 1194},
 {"grupo": "fundo", "nome": "chao", "x": 117, "y": 112, "w": 1483, "h": 1040},
 {"grupo": "fundo", "nome": "tapete", "x": 524, "y": 193, "w": 485, "h": 250},
@@ -15,7 +15,7 @@
 {"grupo": "ysort", "nome": "privada", "x": 1439, "y": 354, "w": 35, "h": 57},
 {"grupo": "ysort", "nome": "pia", "x": 1442, "y": 357, "w": 121, "h": 58},
 {"grupo": "ysort", "nome": "cama_quarto_roxo", "x": 606, "y": 816, "w": 54, "h": 100},
-{"grupo": "ysort", "nome": "estante", "x": 1094, "y": 142, "w": 305, "h": 88},
+{"grupo": "ysort", "nome": "estante", "x": 1138, "y": 142, "w": 218, "h": 88},
 {"grupo": "ysort", "nome": "mesa_escritorio", "x": 1136, "y": 285, "w": 211, "h": 99},
 {"grupo": "ysort", "nome": "lareira", "x": 717, "y": 64, "w": 100, "h": 115}
 ]}

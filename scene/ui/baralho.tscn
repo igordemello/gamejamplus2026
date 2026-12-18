@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" path="res://scene/cao.tscn" id="42_cao"]
 [ext_resource type="Texture2D" uid="uid://8tjqsgm1j18h" path="res://assets/criança medonha/criança.png" id="44_crianca_tex"]
 [ext_resource type="Texture2D" uid="uid://dx3pcar65i4b6" path="res://assets/cavaleiro/Estatua_parada.png" id="45_estatua_tex"]
-[ext_resource type="Texture2D" uid="uid://bjh5h408ujc34" path="res://assets/cao possuido/loboIdle128x128.png" id="46_cao_tex"]
+[ext_resource type="Texture2D" uid="uid://7sjxdtjin4d7" path="res://assets/NOVOs_cachorro_possuido/lobo_andando128x128.png" id="46_cao_tex"]
 [ext_resource type="PackedScene" path="res://scene/diabrete.tscn" id="50_diabrete"]
 [ext_resource type="PackedScene" path="res://scene/caveira.tscn" id="51_caveira"]
 [ext_resource type="Texture2D" uid="uid://dc2aiwxoxv0nv" path="res://assets/diabrete/diabrete_spritesheet.png" id="53_diabrete_tex"]
@@ -41,7 +41,7 @@ region = Rect2(13, 0, 38, 84)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_icone_cao"]
 atlas = ExtResource("46_cao_tex")
-region = Rect2(30, 28, 68, 68)
+region = Rect2(37, 26, 57, 96)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_icone_diabrete"]
 atlas = ExtResource("53_diabrete_tex")

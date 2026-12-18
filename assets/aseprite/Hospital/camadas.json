@@ -1,4 +1,4 @@
-{"md5": "c49f70705208b3043347be264c982d4a", "largura": 2100, "altura": 1600, "camadas": [
+{"md5": "063ad5c869ad32a4de26429fa3b69f27", "largura": 2100, "altura": 1600, "camadas": [
 {"grupo": "fundo", "nome": "asfalto", "x": 0, "y": 0, "w": 2100, "h": 1600},
 {"grupo": "fundo", "nome": "Rua Base", "x": 0, "y": 0, "w": 2100, "h": 1600},
 {"grupo": "fundo", "nome": "Rua", "x": 0, "y": 0, "w": 2100, "h": 1600},
@@ -18,6 +18,7 @@
 {"grupo": "ysort", "nome": "cadeira_mesa1_lado", "x": 405, "y": 307, "w": 48, "h": 94},
 {"grupo": "ysort", "nome": "cadeira_mesa3_lado", "x": 654, "y": 313, "w": 48, "h": 94},
 {"grupo": "ysort", "nome": "mesa_1", "x": 317, "y": 313, "w": 109, "h": 106},
+{"grupo": "ysort", "nome": "maça", "x": 370, "y": 322, "w": 17, "h": 17},
 {"grupo": "ysort", "nome": "mesa_2", "x": 491, "y": 313, "w": 109, "h": 106},
 {"grupo": "ysort", "nome": "mesa_3", "x": 685, "y": 313, "w": 109, "h": 106},
 {"grupo": "ysort", "nome": "ressonancia_mesa", "x": 1547, "y": 317, "w": 52, "h": 119},

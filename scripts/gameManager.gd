@@ -34,6 +34,10 @@ var tween_tempo: Tween
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	add_child(som)
+	# Sprite2D no grupo global "levitavel" vira objeto levitável sozinho, como o "quebravel" do diabrete
+	get_tree().node_added.connect(func(node: Node):
+		if node is Sprite2D and node.get_script() == null and node.is_in_group("levitavel"):
+			node.set_script(load("res://scripts/objeto_levitavel.gd")))
 	Config.carregar()
 	var progresso = ConfigFile.new()
 	if progresso.load(ARQUIVO_PROGRESSO) == OK:

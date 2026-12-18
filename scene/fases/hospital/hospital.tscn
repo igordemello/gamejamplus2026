@@ -3,20 +3,19 @@
 [ext_resource type="Script" uid="uid://c630bbcoty01m" path="res://scripts/house.gd" id="1_vjqwo"]
 [ext_resource type="Script" uid="uid://b4deurdln0fr8" path="res://scripts/camera.gd" id="30_camera"]
 [ext_resource type="PackedScene" path="res://scene/pausa.tscn" id="31_pausa"]
-[ext_resource type="PackedScene" path="res://scene/vitoria.tscn" id="75_vitoria"]
+[ext_resource type="PackedScene" uid="uid://boqb638cufmtx" path="res://scene/vitoria.tscn" id="75_vitoria"]
 [ext_resource type="PackedScene" path="res://scene/tutorial.tscn" id="76_tutorial"]
 [ext_resource type="PackedScene" path="res://scene/cientista.tscn" id="77_cientista"]
 [ext_resource type="PackedScene" path="res://scene/padre.tscn" id="77_padre"]
 [ext_resource type="PackedScene" path="res://scene/policial.tscn" id="77_policial"]
 [ext_resource type="PackedScene" uid="uid://qb38oyv1yqku" path="res://scene/lore.tscn" id="79_lore"]
 [ext_resource type="PackedScene" path="res://scene/endless.tscn" id="82_endless"]
-[ext_resource type="PackedScene" path="res://scene/ui/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" uid="uid://lrcbhpvtqw63" path="res://scene/ui/hud.tscn" id="hud"]
 [ext_resource type="PackedScene" uid="uid://khuiok6bk58m" path="res://scene/fases/hospital/hospital_level.tscn" id="level"]
 [ext_resource type="PackedScene" path="res://scene/pos.tscn" id="pos"]
 
 [node name="hospital" type="Node2D" unique_id=1691356093 node_paths=PackedStringArray("ponto_fuga", "chao", "y_sort")]
 script = ExtResource("1_vjqwo")
-tem_tutorial = false
 ponto_fuga = NodePath("level/ponto_fuga")
 chao = NodePath("level/fundo/chao")
 y_sort = NodePath("level/ysort")
@@ -25,6 +24,7 @@ inimigos = Dictionary[int, PackedScene]({
 4: ExtResource("77_padre"),
 6: ExtResource("77_cientista")
 })
+tem_tutorial = false
 
 [node name="UI_main" parent="." unique_id=1242366645 instance=ExtResource("hud")]
 
