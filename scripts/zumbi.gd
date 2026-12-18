@@ -26,6 +26,7 @@ var perseguindo: bool = false
 # a garra já desceu nessa perseguição: daí em diante a recarga conta
 var golpeou: bool = false
 var tempo_perseguindo: float = 0.0
+var rever_alvo: float = 0.0
 var tempo_andando: float = 0.0
 var voltando: bool = false
 # onde estava quando saiu pra arranhar; volta pra cá depois
@@ -39,6 +40,9 @@ var ultima_posicao: Vector2
 var parado: float = 0.0
 
 func _ready() -> void:
+	# O quadro inicial é de repouso. Uma animação de ataque parada deixava ocupado() sempre verdadeiro.
+	sprite.animation = "andar_" + direcao
+	sprite.stop()
 	sprite.frame_changed.connect(_on_quadro_mudou)
 	sprite.animation_finished.connect(_on_animacao_acabou)
 
@@ -66,26 +70,44 @@ func _physics_process(delta: float) -> void:
 
 func perseguir(delta: float) -> void:
 	tempo_perseguindo += delta
-	if not is_instance_valid(alvo) or not alvo.is_in_group("npc") or tempo_perseguindo > tempo_max_perseguindo:
+	if tempo_perseguindo > tempo_max_perseguindo:
 		perseguindo = false
 		voltando = true
 		return
-	if global_position.distance_to(alvo.global_position) <= distancia_arranhao:
-		# segura a pessoa até a garra descer
+	# A primeira pessoa que entrar no alcance tem prioridade sobre o destino da perseguição.
+	if atacar_quem_alcancou():
+		return
+	rever_alvo -= delta
+	if rever_alvo <= 0.0 or not is_instance_valid(alvo) or not alvo.is_in_group("npc"):
+		alvo = npc_mais_perto()
+		rever_alvo = 0.3
+	if alvo == null:
+		perseguindo = false
+		voltando = true
+		return
+	var lento = not GameManager.house.fora_de_casa(global_position)
+	andar_ate(alvo.global_position, (velocidade if lento else velocidade_fora) * delta)
+	atacar_quem_alcancou()
+
+func atacar_quem_alcancou() -> bool:
+	for npc in npcs_perto(distancia_arranhao):
+		# Estar perto em linha reta não basta se houver uma parede entre os dois.
+		if distancia_andando(npc.global_position) > distancia_arranhao:
+			continue
+		alvo = npc
 		virar_para(alvo.global_position - global_position)
 		var anim = "arranhao_" + direcao
 		alvo.atordoar(sprite.sprite_frames.get_frame_count(anim) / sprite.sprite_frames.get_animation_speed(anim))
 		sprite.play(anim)
-	else:
-		var lento = not GameManager.house.fora_de_casa(global_position)
-		andar_ate(alvo.global_position, (velocidade if lento else velocidade_fora) * delta)
+		return true
+	return false
 
 # segue o caminho da navegação: lá fora contorna a casa e entra pela porta da frente
 func andar_ate(destino: Vector2, passo: float) -> void:
 	if agente.target_position.distance_to(destino) > 8.0:
 		agente.target_position = destino
 	var proximo = agente.get_next_path_position()
-	if agente.is_navigation_finished():
+	if agente.is_navigation_finished() and (not perseguindo or global_position.distance_to(destino) <= 8.0):
 		proximo = destino
 	if proximo.distance_to(global_position) > 1.0:
 		virar_para(proximo - global_position)
@@ -96,7 +118,7 @@ func distancia_andando(ate: Vector2) -> float:
 	var caminho = NavigationServer2D.map_get_path(agente.get_navigation_map(), global_position, ate, true, agente.navigation_layers)
 	if caminho.is_empty() or caminho[-1].distance_to(ate) > distancia_arranhao:
 		return INF
-	var total = 0.0
+	var total = global_position.distance_to(caminho[0]) + caminho[-1].distance_to(ate)
 	for i in range(1, caminho.size()):
 		total += caminho[i - 1].distance_to(caminho[i])
 	return total
@@ -145,7 +167,7 @@ func animar(delta: float) -> void:
 		sprite.stop()
 
 func arranhando() -> bool:
-	return sprite.animation.begins_with("arranhao")
+	return perseguindo and sprite.animation.begins_with("arranhao")
 
 func andando_atras() -> bool:
 	return perseguindo and not arranhando()
@@ -205,6 +227,21 @@ func soltar_nuvens() -> void:
 func arranhao() -> bool:
 	if ocupado():
 		return false
+	var mais_perto = npc_mais_perto()
+	if mais_perto == null:
+		return false
+	alvo = mais_perto
+	perseguindo = true
+	golpeou = false
+	tempo_perseguindo = 0.0
+	rever_alvo = 0.3
+	# se já estava voltando, a casa continua sendo a de antes
+	if not voltando:
+		casa = global_position
+	voltando = false
+	return true
+
+func npc_mais_perto() -> Npc:
 	var mais_perto: Npc = null
 	var menor = alcance_arranhao
 	for npc in get_tree().get_nodes_in_group("npc"):
@@ -212,20 +249,10 @@ func arranhao() -> bool:
 		if distancia <= menor:
 			menor = distancia
 			mais_perto = npc
-	if mais_perto == null:
-		return false
-	alvo = mais_perto
-	perseguindo = true
-	golpeou = false
-	tempo_perseguindo = 0.0
-	# se já estava voltando, a casa continua sendo a de antes
-	if not voltando:
-		casa = global_position
-	voltando = false
-	return true
+	return mais_perto
 
 func _on_quadro_mudou() -> void:
-	if arranhando() and sprite.frame == quadro_arranhao and is_instance_valid(alvo):
+	if arranhando() and not golpeou and sprite.frame == quadro_arranhao and is_instance_valid(alvo) and alvo.is_in_group("npc"):
 		onomatopeia("SCRATCH!", Color(1, 0.35, 0.35))
 		GameManager.som.tocar("zumbi_scratch")
 		alvo.tomar_susto("arranhao", medo_arranhao, self)

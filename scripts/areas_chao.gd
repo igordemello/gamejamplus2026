@@ -129,38 +129,69 @@ func _draw() -> void:
 		MARCA.desenhar_corrente_caminho(self, pe, mouse_mundo, pe + Vector2(0, -55), mouse_mundo, cor, tempo, 0.8)
 		var raio = MARCA.RAIO * (1.0 + 0.06 * sin(tempo * 6.0))
 		draw_polyline(GameManager.house.contorno_livre(mouse_mundo, MARCA.RAIO * 1.06, 0.5, 0.0, TAU, raio), cor, 4.0, true)
-	var pulso = 0.85 + 0.15 * sin(tempo * 3.0)
+	var pulso = 0.5 + 0.5 * sin(tempo * 2.6)
 	for item in areas:
 		var area: Dictionary = item[0]
-		var forca: float = item[1] * pulso
+		var cor = Color.WHITE.lerp(Color(0.72, 0.72, 0.72), pulso)
+		cor.a = item[1] * lerpf(0.15, 0.11, pulso)
 		if area.has("comodo"):
-			desenhar_comodo(area.comodo, forca)
-		elif area.has("atravessa"):
-			draw_circle(area.centro, area.raio, Color(1, 1, 1, 0.05 * forca))
-			draw_arc(area.centro, area.raio, 0.0, TAU, 96, Color(1, 1, 1, 0.3 * forca), 2.0)
+			desenhar_comodo(area.comodo, cor)
 		elif area.has("raio"):
-			desenhar_vista(area, forca)
+			desenhar_vista(area, cor)
 
 # {"centro", "raio"} e, num cone, "direcao" e "abertura": até onde a parede deixa (o susto não passa dela);
 # {"atravessa": true} é o círculo inteiro
-func desenhar_vista(area: Dictionary, forca: float) -> void:
+func desenhar_vista(area: Dictionary, cor: Color) -> void:
 	var house = GameManager.house
 	var cone = area.has("direcao")
 	var meio = area.direcao.angle() if cone else 0.0
 	var abertura = area.abertura if cone else TAU
-	var pontos = house.contorno_livre(area.centro, area.raio, 1.0, meio - abertura / 2.0, meio + abertura / 2.0)
-	House.pintar_contorno(self, area.centro, pontos, Color(1, 1, 1, 0.05 * forca))
-	if cone:
-		pontos.insert(0, area.centro)
-		pontos.append(area.centro)
-	draw_polyline(pontos, Color(1, 1, 1, 0.3 * forca), 2.0)
+	var atravessa = area.get("atravessa", false)
+	var raios = PackedFloat32Array() if atravessa else house.livres(area.centro, area.raio)
+	# Interpola as amostras da visibilidade para não desenhar quinas a cada raio.
+	# A última faixa perde opacidade até sumir, sem linha de contorno.
+	var amostras = maxi(2, ceili(abertura / TAU * 360.0))
+	var vertices = PackedVector2Array([area.centro])
+	var cores = PackedColorArray([Color(cor, 0.0) if cone else cor])
+	var indices = PackedInt32Array()
+	for i in range(amostras + 1):
+		var angulo = meio - abertura / 2.0 + abertura * i / amostras
+		var raio: float = area.raio if atravessa else raio_interpolado(raios, angulo)
+		var direcao = Vector2.from_angle(angulo)
+		var cor_interna = cor
+		if cone:
+			var distancia_lateral = sin(minf(abertura * mini(i, amostras - i) / amostras, PI / 2.0)) * raio
+			cor_interna.a *= smoothstep(0.0, 9.0, distancia_lateral)
+		var miolo = minf(raio * 0.4, 6.0)
+		var borda = maxf(raio - 9.0, miolo)
+		for r in [miolo, borda, raio]:
+			vertices.append(area.centro + direcao * r)
+		cores.append(cor_interna)
+		cores.append(cor_interna)
+		cores.append(Color(cor, 0.0))
+		if i == 0:
+			continue
+		var a = 1 + (i - 1) * 3
+		var b = a + 3
+		indices.append_array(PackedInt32Array([0, a, b, a, a + 1, b, b, a + 1, b + 1,
+			a + 1, a + 2, b + 1, b + 1, a + 2, b + 2]))
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), indices, vertices, cores)
 
-func desenhar_comodo(nome: String, forca: float) -> void:
+func raio_interpolado(raios: PackedFloat32Array, angulo: float) -> float:
+	var amostra = fposmod(angulo, TAU) * raios.size() / TAU
+	var i = floori(amostra) % raios.size()
+	var seguinte = (i + 1) % raios.size()
+	# Uma média suave limitada a poucos pixels conserva os cortes das paredes.
+	var a = lerpf(raios[i], (raios[posmod(i - 1, raios.size())] + raios[seguinte]) * 0.5, 0.25)
+	var b = lerpf(raios[seguinte], (raios[i] + raios[(i + 2) % raios.size()]) * 0.5, 0.25)
+	a = clampf(a, raios[i] - 5.0, raios[i])
+	b = clampf(b, raios[seguinte] - 5.0, raios[seguinte])
+	return lerpf(a, b, amostra - floorf(amostra))
+
+func desenhar_comodo(nome: String, cor: Color) -> void:
 	for regiao in GameManager.house.regionsHouse:
 		if regiao.name == nome:
 			var pontos = PackedVector2Array()
 			for ponto in regiao.navigation_polygon.get_outline(0):
 				pontos.append(regiao.to_global(ponto))
-			draw_colored_polygon(pontos, Color(1, 1, 1, 0.05 * forca))
-			pontos.append(pontos[0])
-			draw_polyline(pontos, Color(1, 1, 1, 0.3 * forca), 2.0)
+			draw_colored_polygon(pontos, cor)

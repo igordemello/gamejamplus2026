@@ -318,6 +318,22 @@ texture = ExtResource("17_8bkbn")
 centered = false
 offset = Vector2(0, -115)
 
+[node name="fogo_lareira" type="CPUParticles2D" parent="ysort/moveis/lareira" unique_id=815584450]
+material = ExtResource("71_brilho")
+position = Vector2(52, -28)
+amount = 30
+lifetime = 0.7
+emission_shape = 3
+emission_rect_extents = Vector2(13, 2)
+direction = Vector2(0, -1)
+spread = 12.0
+gravity = Vector2(0, -60)
+initial_velocity_min = 10.0
+initial_velocity_max = 40.0
+scale_amount_min = 4.0
+scale_amount_max = 6.0
+color_ramp = SubResource("Gradient_fogo")
+
 [node name="mesa_escritorio" type="Sprite2D" parent="ysort/moveis" unique_id=406286221 groups=["movel"]]
 texture_filter = 1
 position = Vector2(1248, 233)
@@ -649,22 +665,6 @@ script = ExtResource("69_varal")
 fim = Vector2(590, 0)
 caida = 45.0
 lampadas = 16
-
-[node name="fogo_lareira" type="CPUParticles2D" parent="." unique_id=815584450]
-material = ExtResource("71_brilho")
-position = Vector2(881, 94)
-amount = 30
-lifetime = 0.7
-emission_shape = 3
-emission_rect_extents = Vector2(13, 2)
-direction = Vector2(0, -1)
-spread = 12.0
-gravity = Vector2(0, -60)
-initial_velocity_min = 10.0
-initial_velocity_max = 40.0
-scale_amount_min = 4.0
-scale_amount_max = 6.0
-color_ramp = SubResource("Gradient_fogo")
 
 [node name="luzes" type="Node2D" parent="." unique_id=802874722]
 

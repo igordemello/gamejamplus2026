@@ -128,7 +128,7 @@ func _process(delta: float) -> void:
 
 # vaso e interruptor só pegam o clique sem mira e sem o menu de ações aberto (aí o clique é dele)
 func clique_livre() -> bool:
-	return not mirando and not ui.get_node("menu_acoes").visible
+	return not mirando and not ui.get_node("menu_acoes").visible and not tutorial.bloqueia_mapa()
 
 # no endless, susto que subiu nível, fuga e infarto valem pontos
 func pontuar(motivo: String) -> void:

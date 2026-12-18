@@ -36,10 +36,10 @@ region = Rect2(216, 10, 38, 46)
 script = ExtResource("2_acao")
 nome = "Arranhão"
 icone = SubResource("AtlasTexture_icone_arranhao")
-descricao = "Vai bem devagar até quem estiver mais perto e arranha."
+descricao = "Persegue quem estiver mais perto e arranha a primeira pessoa que alcançar."
 recarga = 15.0
 metodo = &"arranhao"
-resumo = "Anda até a pessoa mais perto e dá um arranhão"
+resumo = "Arranha a primeira pessoa que alcançar"
 propriedade_medo = &"medo_arranhao"
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_costas_andando0"]
@@ -566,7 +566,7 @@ passeia = true
 texture_filter = 1
 scale = Vector2(2.58, 2.58)
 sprite_frames = SubResource("SpriteFrames_zumbi")
-animation = &"arranhao_esquerda"
+animation = &"andar_frente"
 offset = Vector2(0, -24)
 
 [node name="NavigationAgent2D" type="NavigationAgent2D" parent="." unique_id=120780350]

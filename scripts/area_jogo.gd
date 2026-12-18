@@ -163,9 +163,26 @@ func _draw() -> void:
 	if poder.ativo():
 		desenhar_mira(poder.dica(), poder.no_mapa_ok)
 		return
-	if mira_fantasma == null:
+	if not is_instance_valid(mira_fantasma):
 		return
-	desenhar_mira("Clique pra escolher o lugar" if mira_ok else "Aqui não dá", mira_ok)
+	if mira_acao.vetor_mira and mira_ok:
+		desenhar_vetor_mira()
+	desenhar_mira(mira_acao.dica_mira if mira_ok else "Aqui não dá", mira_ok)
+
+# O vetor representa uma direção, então fica visível por cima do cenário e das paredes.
+func desenhar_vetor_mira() -> void:
+	var centro = get_global_transform_with_canvas().affine_inverse() * mira_fantasma.get_global_transform_with_canvas().origin
+	var vetor = get_local_mouse_position() - centro
+	if vetor.length() <= 8.0:
+		return
+	var direcao = vetor.normalized()
+	var ponta = centro + vetor.limit_length(240.0)
+	var tamanho = minf(18.0, vetor.length() * 0.4)
+	var base = ponta - direcao * tamanho
+	var lado = direcao.orthogonal() * tamanho * 0.5
+	var cor = Color(0.95, 0.95, 0.95, 0.75)
+	draw_line(centro, base, cor, 4.0, true)
+	draw_colored_polygon(PackedVector2Array([ponta, base + lado, base - lado]), cor)
 
 func desenhar_mira(texto: String, valido: bool) -> void:
 	var mouse = get_local_mouse_position()

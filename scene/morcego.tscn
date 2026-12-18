@@ -30,6 +30,17 @@ resumo = "Gruda em quem está colado e suga até morrer"
 propriedade_medo = &"medo_mordida"
 preco = 1
 
+[sub_resource type="Resource" id="Resource_direcionar"]
+script = ExtResource("2_acao")
+nome = "Direcionar voo"
+descricao = "Mire e clique pra mudar a direção do voo. O morcego continua voando e quicando nas paredes."
+recarga = 30.0
+metodo = &"direcionar_voo"
+resumo = "Escolha a direção do voo"
+mira = true
+dica_mira = "Clique pra direcionar o voo"
+vetor_mira = true
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_8h54h"]
 atlas = ExtResource("4_a3jf4")
 region = Rect2(0, 0, 64, 64)
@@ -69,7 +80,7 @@ animations = [{
 [node name="Morcego" type="Node2D" unique_id=494321899]
 script = ExtResource("1_4norb")
 custo = 3
-acoes = Array[ExtResource("2_acao")]([SubResource("Resource_bater_asas"), SubResource("Resource_mordida")])
+acoes = Array[ExtResource("2_acao")]([SubResource("Resource_bater_asas"), SubResource("Resource_mordida"), SubResource("Resource_direcionar")])
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=990475690]
 texture_filter = 1

@@ -13,6 +13,8 @@ class_name Acao
 @export var propriedade_medo: StringName
 # escolhe o lugar no mapa antes de acontecer: o método recebe a posição
 @export var mira: bool = false
+@export var dica_mira: String = "Clique pra escolher o lugar"
+@export var vetor_mira: bool = false
 # susto em área: quanto mais gente pegar, mais forte fica (Fantasma.medo_em_grupo)
 @export var em_grupo: bool = false
 # 0 = vem liberada; com preço, começa trancada e libera segurando no menu de ações (em moedas de morte)

@@ -35,6 +35,9 @@ var ultimo_bom: Vector2 = Vector2.INF
 func _ready() -> void:
 	# só as gotas, desenhadas por ele mesmo; o sprite tem o material próprio
 	material = SEM_LUZ
+	for acao in acoes:
+		if acao.metodo == &"direcionar_voo":
+			acao.icone = icone_mover()
 
 func _process(delta: float) -> void:
 	super(delta)
@@ -118,7 +121,22 @@ func parede_adiante(desvio: Vector2) -> bool:
 	return false
 
 func area_de(acao: Acao) -> Dictionary:
+	if acao.metodo == &"direcionar_voo":
+		return {}
 	return area_raio(raio_mordida if acao.metodo == &"mordida_sanguinaria" else raio_bater_asas)
+
+func mira_valida(acao: Acao, onde: Vector2) -> bool:
+	if acao.metodo == &"direcionar_voo":
+		return not mordendo and global_position.distance_to(onde) > 8.0
+	return super(acao, onde)
+
+func direcionar_voo(onde: Vector2) -> bool:
+	if mordendo or global_position.distance_to(onde) <= 8.0:
+		return false
+	direcao = global_position.direction_to(onde)
+	ancora = global_position
+	tempo_ancora = 0.0
+	return true
 
 func ocupado() -> bool:
 	return mordendo

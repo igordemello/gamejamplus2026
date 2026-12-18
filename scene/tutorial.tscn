@@ -5,6 +5,12 @@
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_papel"]
 bg_color = Color(0.86, 0.84, 0.76, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_trilho"]
+bg_color = Color(0.35, 0.33, 0.29, 0.28)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progresso"]
+bg_color = Color(0.18, 0.16, 0.13, 1)
+
 [node name="tutorial" type="CanvasLayer"]
 layer = 3
 visible = false
@@ -23,60 +29,102 @@ color = Color(0, 0, 0, 0)
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -500.0
+offset_left = -530.0
 offset_top = 16.0
-offset_right = 500.0
-offset_bottom = 130.0
+offset_right = 530.0
+offset_bottom = 192.0
 grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_papel")
 
 [node name="margem" type="MarginContainer" parent="painel"]
 layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 32
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 12
 
-[node name="linha" type="HBoxContainer" parent="painel/margem"]
+[node name="coluna" type="VBoxContainer" parent="painel/margem"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 5
 
-[node name="texto" type="Label" parent="painel/margem/linha"]
+[node name="cabecalho" type="HBoxContainer" parent="painel/margem/coluna"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="contagem" type="Label" parent="painel/margem/coluna/cabecalho"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(700, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36, 0.34, 0.3, 1)
+theme_override_font_sizes/font_size = 22
+text = "Tutorial 1/11"
+
+[node name="progresso" type="ProgressBar" parent="painel/margem/coluna/cabecalho"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 5)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_trilho")
+theme_override_styles/fill = SubResource("StyleBoxFlat_progresso")
+show_percentage = false
+max_value = 11.0
+value = 1.0
+
+[node name="linha" type="HBoxContainer" parent="painel/margem/coluna"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="instrucao" type="VBoxContainer" parent="painel/margem/coluna/linha"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="titulo" type="Label" parent="painel/margem/coluna/linha/instrucao"]
+unique_name_in_owner = true
+layout_mode = 2
 theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(0.08, 0.08, 0.08, 1)
+text = "A festa vai acabar!"
+
+[node name="texto" type="Label" parent="painel/margem/coluna/linha/instrucao"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(740, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 29
 theme_override_colors/font_color = Color(0.08, 0.08, 0.08, 1)
 text = "Texto do passo"
 autowrap_mode = 3
 
-[node name="botoes" type="VBoxContainer" parent="painel/margem/linha"]
+[node name="estado" type="Label" parent="painel/margem/coluna/linha/instrucao"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.28, 0.15, 1)
+theme_override_font_sizes/font_size = 23
+text = "Faça a ação para continuar"
+autowrap_mode = 3
+
+[node name="botoes" type="VBoxContainer" parent="painel/margem/coluna/linha"]
+layout_mode = 2
+alignment = 1
 theme_override_constants/separation = 8
 
-[node name="proximo" type="Button" parent="painel/margem/linha/botoes"]
+[node name="proximo" type="Button" parent="painel/margem/coluna/linha/botoes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 44)
+custom_minimum_size = Vector2(220, 52)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "Próximo"
+theme_override_font_sizes/font_size = 25
+text = "Continuar"
 
-[node name="pular" type="Button" parent="painel/margem/linha/botoes"]
+[node name="pular" type="Button" parent="painel/margem/coluna/linha/botoes"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Pular tutorial"
-
-[node name="contagem" type="Label" parent="painel"]
-top_level = true
-offset_left = 14.0
-offset_top = 2.0
-offset_right = 54.0
-offset_bottom = 25.0
 theme_override_colors/font_color = Color(0.36, 0.34, 0.3, 1)
-theme_override_font_sizes/font_size = 22
-text = "Tutorial 1/14"
+theme_override_colors/font_hover_color = Color(0.08, 0.08, 0.08, 1)
+theme_override_colors/font_pressed_color = Color(0.08, 0.08, 0.08, 1)
+theme_override_font_sizes/font_size = 20
+flat = true
+text = "Sair do guia"
 
 [node name="seta" type="Node2D" parent="."]

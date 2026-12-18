@@ -516,6 +516,8 @@ func tomar_susto(susto: String, pontosDeSusto: int, fantasma: Fantasma = null) -
 		pontos_recebidos *= 1.0 - escudo * sanidade / sanidade_maxima
 		pontos_recebidos *= cansaco(susto)
 		sanidade = maxf(sanidade - pontosDeSusto * Fantasma.SANIDADE_POR_TIER.get(fantasma.tier, 0.3) / resistencia, 0.0)
+		if susto != "invocacao":
+			house.tutorial.registrar_susto_de_habilidade()
 	if nivel_medo >= 5:
 		pontos_recebidos *= medo_fugindo
 
