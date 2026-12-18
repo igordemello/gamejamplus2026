@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/dialogo_hub.gd" id="1_dialogo"]
+
+[node name="dialogo" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_dialogo")
+
+[node name="lugar_carta" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1400.0
+offset_top = 730.0
+offset_right = 1400.0
+offset_bottom = 730.0
+mouse_filter = 2
+
+[node name="caixa" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 240.0
+offset_top = -290.0
+offset_right = -240.0
+offset_bottom = -56.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="fundo" type="PanelContainer" parent="caixa"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"PainelOpaco"
+
+[node name="margem" type="MarginContainer" parent="caixa/fundo"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 52
+theme_override_constants/margin_top = 46
+theme_override_constants/margin_right = 52
+theme_override_constants/margin_bottom = 30
+
+[node name="texto" type="Label" parent="caixa/fundo/margem"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.86, 0.84, 0.76, 1)
+theme_override_font_sizes/font_size = 34
+text = "..."
+autowrap_mode = 3
+visible_characters_behavior = 1
+
+[node name="placa" type="PanelContainer" parent="caixa"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = -58.0
+offset_right = 140.0
+offset_bottom = 6.0
+mouse_filter = 2
+theme_type_variation = &"PainelOpaco"
+
+[node name="margem" type="MarginContainer" parent="caixa/placa"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 2
+
+[node name="nome" type="Label" parent="caixa/placa/margem"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.84, 0.76, 1)
+theme_override_font_sizes/font_size = 44
+text = "Nome"
+
+[node name="seta" type="Control" parent="caixa"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -72.0
+offset_top = -52.0
+offset_right = -46.0
+offset_bottom = -34.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2

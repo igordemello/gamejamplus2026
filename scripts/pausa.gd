@@ -1,7 +1,6 @@
 extends CanvasLayer
 
-# no hub ela não tem "Como jogar" nem "Voltar ao hub": tem a seleção de fases (o hub ouve o sinal) e os créditos
-signal abrir_fases
+# no hub ela não tem "Como jogar" nem "Voltar ao hub": tem os créditos (a seleção de fases é a conversa com a caveira)
 @export var no_hub: bool = false
 
 @onready var botoes: VBoxContainer = %botoes
@@ -14,7 +13,6 @@ func _ready() -> void:
 	%como_jogar.pressed.connect(_on_como_jogar)
 	%configuracoes.pressed.connect(_on_configuracoes)
 	%menu.pressed.connect(_on_menu)
-	%fases.pressed.connect(_on_fases)
 	%creditos.pressed.connect(_on_creditos)
 	%sair.pressed.connect(get_tree().quit)
 
@@ -30,7 +28,6 @@ func pausar() -> void:
 	get_tree().paused = true
 	%como_jogar.visible = not no_hub and GameManager.house.tem_tutorial
 	%menu.visible = not no_hub
-	%fases.visible = no_hub
 	%creditos.visible = no_hub
 	botoes.show()
 	config.hide()
@@ -53,10 +50,6 @@ func _on_menu() -> void:
 	# se pausou segurando um fantasma ou uma carta, o jogo ficou em câmera lenta
 	GameManager.tempo_normal()
 	get_tree().change_scene_to_file("res://scene/hub.tscn")
-
-func _on_fases() -> void:
-	despausar()
-	abrir_fases.emit()
 
 func _on_creditos() -> void:
 	despausar()

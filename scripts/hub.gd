@@ -1,30 +1,42 @@
 extends Node2D
 
-# o hub: a sala do pentagrama, onde o jogo começa. quando o jogo abre, a câmera fica perto do pentagrama
-# com o botão Jogar flutuando em cima dele (a sombra dele cai no meio do pentagrama); apertou, o pentagrama
+# o hub: a sala do pentagrama, onde o jogo começa. quando o jogo abre, a câmera fica perto do pentagrama, que
+# se desenha com as velas surgindo em volta, e o botão Jogar se forma de faíscas flutuando em cima dele
+# (a sombra dele cai no meio do pentagrama); apertou, o pentagrama
 # estoura, a câmera se afasta até a vista inteira e os fantasmas vão aparecendo. aí a câmera é a das fases (camera.gd):
-# rodinha dá zoom e o botão direito arrasta. a pausa (Esc) tem a seleção de fases e a config
+# rodinha dá zoom e o botão direito arrasta. clicar num fantasma abre a conversa com ele (a caveira leva pra
+# seleção de fases). a pausa (Esc) tem a config e os créditos
 
 # zoom perto do pentagrama, antes do Jogar
 @export var zoom_perto: float = 2.6
 # na intro a câmera fica um pouco acima do pentagrama, pra ele ficar embaixo do Jogar (em px do mundo)
 @export var desvio_intro: Vector2 = Vector2(0, -25)
+# a intro: quanto o escuro leva pra clarear e o pentagrama pra se desenhar (o Jogar se forma em
+# ui/jogar/invocacao, que tem a duração dele)
+@export var duracao_fade: float = 1.2
+@export var duracao_desenho: float = 1.6
 # quanto a câmera leva pra se afastar
 @export var duracao_saida: float = 1.6
 # os fantasmas aparecem quando o estouro chega neles: px por segundo (no chão ele é achatado pela metade)
 @export var velocidade_estouro: float = 700.0
+# na conversa o fantasma sobe esse tanto na tela (px de tela), pra caixa de baixo não cobrir ele
+@export var subida_conversa: float = 150.0
 
 @onready var camera: Camera2D = $camera
 @onready var pentagrama: Node2D = $pentagrama
 @onready var simbolo: Sprite2D = $pentagrama/simbolo
 @onready var brilho_chao: Sprite2D = $pentagrama/brilho
 @onready var luz: PointLight2D = $pentagrama/luz
+@onready var brasas: CPUParticles2D = $pentagrama/brasas
 @onready var sombra: Node2D = $pentagrama/sombra_jogar
 @onready var jogar: Button = $ui/jogar
 @onready var halo: TextureRect = $ui/jogar/halo
+@onready var invocacao: Control = $ui/jogar/invocacao
+@onready var fade: ColorRect = $ui/fade
 @onready var clarao: ColorRect = $ui/clarao
 @onready var logo: TextureRect = $ui/logo
 @onready var selecao: Control = $ui/selecao_fases
+@onready var dialogo: Control = $ui/dialogo
 @onready var pos: ColorRect = $pos/tela
 
 var na_intro: bool = false
@@ -34,6 +46,8 @@ var hover: float = 0.0
 # o pentagrama acende forte no Jogar e vai voltando pra 1
 var forca: float = 1.0
 var tremida: float = 0.0
+# o pulinho do Jogar quando acaba de se formar
+var pulo: float = 0.0
 # a câmera na intro e na saída: os tweens mexem nesses dois e o _process aplica, com a respiração e a tremida por cima
 var centro: Vector2
 var zoom_atual: float
@@ -42,12 +56,16 @@ var cor_simbolo: Color
 var alfa_brilho: float
 var energia_luz: float
 var alfa_halo: float
+var alfa_logo: float
 var alfa_sombra: float
 var escala_sombra: Vector2
 var posicao_sombra: Vector2
 # onde o Jogar fica parado (ele boia em volta disso)
 var topo_jogar: float
 var base_jogar: float
+# o sorteado do meio do pentagrama (fala o diálogo do meio) e o que está embaixo do mouse
+var do_meio: Node2D
+var em_cima: Node2D
 
 func _ready() -> void:
 	GameManager.house = null
@@ -57,14 +75,16 @@ func _ready() -> void:
 	alfa_brilho = brilho_chao.modulate.a
 	energia_luz = luz.energy
 	alfa_halo = halo.modulate.a
+	alfa_logo = logo.modulate.a
 	alfa_sombra = sombra.modulate.a
 	escala_sombra = sombra.scale
 	posicao_sombra = sombra.position
 	topo_jogar = jogar.offset_top
 	base_jogar = jogar.offset_bottom
-	$pausa.abrir_fases.connect(selecao.abrir)
+	dialogo.fechou.connect(_on_dialogo_fechou)
 	jogar.pressed.connect(sair_do_pentagrama)
 	jogar.mouse_entered.connect(GameManager.som.tocar_ui.bind("hover_ui"))
+	invocacao.pronto.connect(jogar_pronto)
 	sortear_meio()
 	na_intro = GameManager.intro_hub
 	if na_intro:
@@ -75,11 +95,7 @@ func _ready() -> void:
 		zoom_atual = zoom_perto
 		for fantasma in fantasmas():
 			fantasma.esconder()
-		jogar.grab_focus()
-		# a logo do estúdio aparece devagar no canto
-		var alfa_logo = logo.modulate.a
-		logo.modulate.a = 0.0
-		create_tween().tween_property(logo, "modulate:a", alfa_logo, 1.5).set_delay(0.6)
+		comecar_intro()
 	else:
 		jogar.hide()
 		sombra.hide()
@@ -95,11 +111,11 @@ func fantasmas() -> Array:
 # ele troca de lugar com o que está no meio na cena
 func sortear_meio() -> void:
 	var meio = pentagrama.global_position
-	var do_meio = fantasmas().reduce(func(a, b): return a if a.meio().distance_to(meio) < b.meio().distance_to(meio) else b)
-	var sorteado = fantasmas().filter(func(f): return f.pode_ir_pro_meio).pick_random()
-	var troca = sorteado.meio() - do_meio.meio()
-	do_meio.position += troca
-	sorteado.position -= troca
+	var estava = fantasmas().reduce(func(a, b): return a if a.meio().distance_to(meio) < b.meio().distance_to(meio) else b)
+	do_meio = fantasmas().filter(func(f): return f.pode_ir_pro_meio).pick_random()
+	var troca = do_meio.meio() - estava.meio()
+	estava.position += troca
+	do_meio.position -= troca
 
 func _process(delta: float) -> void:
 	tempo += delta
@@ -118,10 +134,25 @@ func _process(delta: float) -> void:
 		jogar.offset_top = topo_jogar + boia
 		jogar.offset_bottom = base_jogar + boia
 		jogar.pivot_offset = jogar.size / 2.0
-		jogar.scale = Vector2.ONE * (1.0 + 0.12 * hover + 0.05 * batida)
+		jogar.scale = Vector2.ONE * (1.0 + 0.12 * hover + 0.05 * batida + pulo)
 		jogar.rotation = sin(tempo * 1.7) * 0.025 * (1.0 - hover)
-		halo.modulate.a = alfa_halo * (0.7 + 0.3 * batida) + 0.3 * hover
+		halo.modulate.a = (alfa_halo * (0.7 + 0.3 * batida) + 0.3 * hover) * invocacao.progresso
 		mover_sombra(boia)
+
+	# o fantasma embaixo do mouse ganha contorno e a mãozinha (com a câmera já do jogador e nada aberto);
+	# conversando, quem fala fica com o contorno
+	var achado: Node2D = null
+	if camera.is_processing() and not dialogo.aberto and not selecao.visible:
+		for fantasma in fantasmas():
+			if fantasma.visible and fantasma.mouse_em_cima() and (achado == null or fantasma.global_position.y > achado.global_position.y):
+				achado = fantasma
+	if achado != em_cima:
+		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if achado else Input.CURSOR_ARROW)
+		if achado:
+			GameManager.som.tocar_ui("hover_ui")
+	em_cima = achado
+	for fantasma in fantasmas():
+		fantasma.destacado = fantasma == em_cima or (dialogo.aberto and fantasma == dialogo.fantasma)
 
 	# câmera da intro: perto do pentagrama ela respira e chega um pouco mais perto com o mouse no Jogar
 	if not camera.is_processing():
@@ -130,6 +161,32 @@ func _process(delta: float) -> void:
 		camera.zoom = Vector2.ONE * zoom_atual * respiro
 		camera.position = centro
 		camera.offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * tremida / camera.zoom.x
+
+func _unhandled_input(event: InputEvent) -> void:
+	if em_cima and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		conversar(em_cima)
+		get_viewport().set_input_as_handled()
+
+# a câmera chega no fantasma (como na ficha dos NPCs) e a conversa abre. ele fica no meio da metade da tela
+# onde couber, um pouco acima pra caixa de baixo não cobrir, e a carta vai pra outra metade
+func conversar(fantasma: Node2D) -> void:
+	var centro = fantasma.meio() - fantasma.global_position + Vector2(0.0, subida_conversa / camera.zoom_foco)
+	var tela = get_viewport_rect().size
+	var x_tela = tela.x / 2.0 + (fantasma.meio().x - camera.posicao_foco(fantasma, centro, 1.0).x) * camera.zoom_foco
+	var lado = 1.0 if x_tela < tela.x * 0.55 else -1.0
+	camera.focar(fantasma, centro, lado)
+	em_cima = null
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+	dialogo.abrir(fantasma, fantasma == do_meio, lado)
+
+# a câmera volta pra onde estava; leu a conversa da caveira até o fim, abre a seleção de fases
+func _on_dialogo_fechou(fantasma: Node2D, ate_o_fim: bool) -> void:
+	camera.soltar_foco()
+	if ate_o_fim and fantasma.abre_fases:
+		selecao.abrir()
+
+func _exit_tree() -> void:
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 
 # a sombra do Jogar no chão: segue o tamanho e o giro dele; quanto mais alto ele boia, maior e mais fraca.
 # as chamas das velas tremendo fazem ela balançar e piscar
@@ -142,7 +199,71 @@ func mover_sombra(boia: float) -> void:
 	sombra.scale = escala_sombra * jogar.scale * (1.0 + 0.06 * altura)
 	sombra.skew = -jogar.rotation * 2.0 + chamas * 0.25
 	sombra.position = posicao_sombra + Vector2(chamas * 6.0, 0.0)
-	sombra.modulate.a = alfa_sombra * (1.0 - 0.25 * altura) * (1.0 + chamas * 0.4)
+	sombra.modulate.a = alfa_sombra * (1.0 - 0.25 * altura) * (1.0 + chamas * 0.4) * invocacao.progresso
+
+# a intro, em ordem: o escuro clareia mostrando só o chão; o pentagrama se desenha e trava no último quadro,
+# com as velas surgindo em volta enquanto isso; acende, o Jogar se forma de faíscas e a logo aparece
+func comecar_intro() -> void:
+	fade.show()
+	simbolo.hide()
+	brasas.emitting = false
+	forca = 0.0
+	for vela in $ysort/velas.get_children():
+		vela.hide()
+	logo.hide()
+	jogar.hide()
+	# só dá pra apertar depois de formado
+	jogar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	jogar.focus_mode = Control.FOCUS_NONE
+	invocacao.mostrar(0.0)
+	var tween = create_tween()
+	tween.tween_property(fade, "modulate:a", 0.0, duracao_fade).from(1.0)
+	tween.tween_callback(fade.hide)
+	tween.tween_interval(0.3)
+	tween.tween_callback(desenhar_pentagrama)
+	tween.tween_interval(duracao_desenho)
+	tween.tween_callback(pentagrama_pronto)
+	tween.tween_interval(0.35)
+	tween.tween_callback(jogar.show)
+	tween.tween_callback(invocacao.invocar)
+	tween.tween_callback(GameManager.som.tocar.bind("vush"))
+
+# toca os quadros do pentagrama acendendo aos poucos, e as velas surgem dando a volta, uma atrás da outra
+func desenhar_pentagrama() -> void:
+	GameManager.som.tocar("ritual")
+	simbolo.show()
+	var tween = create_tween().set_parallel()
+	tween.tween_property(simbolo, "frame", simbolo.hframes - 1, duracao_desenho).from(0)
+	tween.tween_property(self, "forca", 1.0, duracao_desenho).from(0.3)
+	var velas = velas_em_roda()
+	for i in velas.size():
+		tween.tween_callback(velas[i].surgir).set_delay(duracao_desenho * (i + 0.5) / velas.size())
+
+# desenhou: acende num tranco e começa a soltar brasas
+func pentagrama_pronto() -> void:
+	forca = 2.2
+	create_tween().tween_property(self, "forca", 1.0, 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	pos.chutar(2.0)
+	tremida = 5.0
+	brasas.emitting = true
+
+# o Jogar se formou: dá um pulinho, fica clicável e a logo do estúdio aparece devagar no canto
+func jogar_pronto() -> void:
+	GameManager.som.tocar_ui("carta_liberada")
+	pulo = 0.25
+	create_tween().tween_property(self, "pulo", 0.0, 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	jogar.mouse_filter = Control.MOUSE_FILTER_STOP
+	jogar.focus_mode = Control.FOCUS_ALL
+	jogar.grab_focus()
+	logo.show()
+	logo.modulate.a = 0.0
+	create_tween().tween_property(logo, "modulate:a", alfa_logo, 1.5).set_delay(0.3)
+
+# as velas na ordem de dar a volta no pentagrama
+func velas_em_roda() -> Array:
+	var velas = $ysort/velas.get_children()
+	velas.sort_custom(func(a, b): return (a.global_position - pentagrama.global_position).angle() < (b.global_position - pentagrama.global_position).angle())
+	return velas
 
 # tum-tum: duas batidas e um respiro, de 0 a 1
 func batimento(t: float) -> float:
@@ -186,8 +307,7 @@ func sair_do_pentagrama() -> void:
 		get_tree().create_timer(0.15 + distancia / velocidade_estouro).timeout.connect(fantasma.aparecer)
 
 	# as velas labaredam uma atrás da outra, dando a volta no pentagrama
-	var velas = $ysort/velas.get_children()
-	velas.sort_custom(func(a, b): return (a.global_position - pentagrama.global_position).angle() < (b.global_position - pentagrama.global_position).angle())
+	var velas = velas_em_roda()
 	for i in velas.size():
 		get_tree().create_timer(0.05 * i).timeout.connect(velas[i].aticar)
 

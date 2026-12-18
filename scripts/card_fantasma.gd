@@ -225,6 +225,12 @@ func criar_habilidade(acao: Acao, fantasma: Fantasma, altura: float, apertada: b
 	# nome legível: o endless duplica a carta, e nome automático (@HBoxContainer@...) não duplica
 	$habilidades.add_child(linha, true)
 
+# a linha perde o cadeado e volta a cor (liberou na fase, ou a carta da conversa no hub)
+func destrancar(linha: Control) -> void:
+	linha.get_node("cadeado").hide()
+	linha.get_node("resumo").modulate.a = 1.0
+	linha.get_node("medo").modulate.a = 1.0
+
 # no endless tudo já vem liberado: o jogador escolhe o time antes de ter qualquer morte
 func travada() -> bool:
 	return not GameManager.endless and GameManager.mortes < mortes_para_liberar
@@ -233,11 +239,8 @@ func _process(_delta: float) -> void:
 	# liberou num fantasma desta fase: a linha perde o cadeado (os próximos já vêm com ela)
 	for chave in trancadas.keys():
 		if GameManager.house.liberadas.has(chave):
-			var linha: Control = trancadas[chave]
+			destrancar(trancadas[chave])
 			trancadas.erase(chave)
-			linha.get_node("cadeado").hide()
-			linha.get_node("resumo").modulate.a = 1.0
-			linha.get_node("medo").modulate.a = 1.0
 	var trancada = travada()
 	disabled = trancada or saldo() < custo or restantes <= 0
 	# sem sustos ou sem usos a carta escurece (a travada já tem o escuro por cima);

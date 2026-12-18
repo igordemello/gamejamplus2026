@@ -1,7 +1,9 @@
 extends SceneTree
 
-# o hub: intro perto do pentagrama com o Jogar e a sombra dele, a saída (câmera afasta, fantasmas aparecem),
-# os fantasmas parados no lugar da cena, a pausa com a seleção de fases, e a volta de uma fase sem intro
+# o hub: a intro em ordem (escuro clareando, pentagrama se desenhando com as velas surgindo, o Jogar se formando
+# de faíscas e a logo), perto do pentagrama com o Jogar e a sombra dele, a saída (câmera afasta, fantasmas aparecem),
+# os fantasmas parados no lugar da cena, a conversa com eles (a da caveira abre a seleção de fases), a pausa
+# e a volta de uma fase sem intro
 
 var falhas: Array = []
 
@@ -27,12 +29,29 @@ func _initialize() -> void:
 	var jogar: Button = hub.get_node("ui/jogar")
 	var fantasmas = hub.fantasmas()
 	checar(fantasmas.size() >= 10 and fantasmas.all(func(f): return f.sprite.sprite_frames and not f.is_in_group("fantasma")), "%d fantasmas, a cena de cada um sem o script do jogo" % fantasmas.size())
+
+	# a intro em ordem
+	var fade = hub.get_node("ui/fade")
+	var simbolo = hub.get_node("pentagrama/simbolo")
+	var velas = hub.get_node("ysort/velas").get_children()
+	var logo = hub.get_node("ui/logo")
+	var invocacao = hub.get_node("ui/jogar/invocacao")
+	checar(fade.visible and fade.modulate.a > 0.9 and not simbolo.visible and velas.all(func(v): return not v.visible) and not jogar.visible and not logo.visible, "a intro começa no escuro, só com o chão")
+	await esperar(int((hub.duracao_fade + 0.3 + hub.duracao_desenho / 2.0) * 60))
+	var surgidas = velas.filter(func(v): return v.visible).size()
+	checar(not fade.visible and simbolo.visible and simbolo.frame > 0 and simbolo.frame < simbolo.hframes - 1 and surgidas > 0 and surgidas < velas.size() and not jogar.visible, "o pentagrama se desenha e as velas vão surgindo (quadro %d, %d velas)" % [simbolo.frame, surgidas])
+	await esperar(int((hub.duracao_desenho / 2.0 + 0.35 + invocacao.duracao / 2.0) * 60))
+	checar(simbolo.frame == simbolo.hframes - 1 and velas.all(func(v): return v.visible) and hub.brasas.emitting, "trava no último quadro, com todas as velas e as brasas")
+	checar(jogar.visible and invocacao.progresso > 0.0 and invocacao.progresso < 1.0 and invocacao.faiscas.size() > 0 and jogar.mouse_filter == Control.MOUSE_FILTER_IGNORE and not logo.visible, "o Jogar se forma de faíscas, ainda sem dar pra apertar (%.2f)" % invocacao.progresso)
+	await esperar(int(invocacao.duracao / 2.0 * 60) + 10)
+	checar(invocacao.progresso == 1.0 and jogar.mouse_filter == Control.MOUSE_FILTER_STOP and logo.visible, "formado, o Jogar fica clicável e a logo aparece")
+	await esperar(60)
+
 	checar(jogar.visible and absf(camera.zoom.x / hub.zoom_perto - 1.0) < 0.05 and camera.position.distance_to(hub.pentagrama.global_position + hub.desvio_intro) < 1.0, "começa perto do pentagrama com o Jogar")
 	checar(fantasmas.all(func(f): return not f.visible), "os fantasmas ficam escondidos na intro")
 	var do_meio = fantasmas.reduce(func(a, b): return a if a.meio().distance_to(hub.pentagrama.global_position) < b.meio().distance_to(hub.pentagrama.global_position) else b)
 	checar(do_meio.pode_ir_pro_meio and do_meio.meio().distance_to(hub.pentagrama.global_position) < 20.0, "o do meio do pentagrama é sorteado, nunca cavaleiro nem caveira (%s)" % do_meio.name)
 	checar(fantasmas.filter(func(f): return f.como_gente).size() == 2 and hub.get_node("ysort/fantasmas/zumbi").get_child(0).get_class() == "Node2D", "a possuída e o zumbi têm a sombra dos NPCs")
-	var logo = hub.get_node("ui/logo")
 	checar(logo.visible and logo.get_global_rect().end.x > 1800.0 and logo.size.x < 300.0, "a logo fica pequena no canto da intro")
 	var sombra = hub.get_node("pentagrama/sombra_jogar")
 	checar(sombra.visible and jogar.get_global_rect().get_center().y < hub.get_viewport_rect().size.y / 2.0, "o Jogar flutua acima do meio da tela, com a sombra no pentagrama")
@@ -67,17 +86,56 @@ func _initialize() -> void:
 	await process_frame
 	checar(camera.zoom.x > camera.zoom_min + 0.3 and camera.position.x > antes.x and camera.position == camera.limitar(camera.position, camera.zoom.x), "a rodinha dá zoom e o botão direito arrasta (zoom %.2f)" % camera.zoom.x)
 
-	# pausa do hub: seleção de fases e créditos, sem "Como jogar" nem "Voltar ao hub"
+	# pausa do hub: só os créditos, sem "Como jogar", "Voltar ao hub" nem seleção de fases
 	var pausa = hub.get_node("pausa")
 	pausa.pausar()
-	checar(pausa.get_node("%fases").visible and pausa.get_node("%creditos").visible and not pausa.get_node("%como_jogar").visible and not pausa.get_node("%menu").visible, "a pausa do hub tem a seleção de fases e os créditos")
-	pausa.get_node("%fases").pressed.emit()
-	await process_frame
+	checar(pausa.get_node_or_null("%fases") == null and pausa.get_node("%creditos").visible and not pausa.get_node("%como_jogar").visible and not pausa.get_node("%menu").visible, "a pausa do hub tem os créditos e não tem mais a seleção de fases")
+	pausa.despausar()
+
+	# conversa: a câmera chega no fantasma, a carta dele aparece do outro lado e as falas passam letra por letra
+	var dialogo = hub.get_node("ui/dialogo")
 	var selecao = hub.get_node("ui/selecao_fases")
-	checar(not paused and not pausa.visible and selecao.visible, "Seleção de fase despausa e abre a seleção")
+	var falante = hub.do_meio
+	falante.dialogos_meio.assign([PackedStringArray(["Primeira fala", "Segunda"])])
+	hub.conversar(falante)
+	await esperar(60)
+	var carta = dialogo.carta
+	var tela = hub.get_viewport_rect().size
+	var na_tela = (falante.meio() - camera.get_screen_center_position()) * camera.zoom + tela / 2.0
+	checar(dialogo.visible and camera.focando and absf(camera.zoom.x - camera.zoom_foco) < 0.05 and na_tela.y < tela.y - 290.0, "clicar no fantasma dá zoom nele, acima da caixa")
+	checar(carta != null and carta.cena.resource_path == falante.scene_file_path and (na_tela.x < tela.x / 2.0) == (dialogo.lugar_carta.position.x > tela.x / 2.0), "a carta dele aparece na outra metade da tela (%s)" % dialogo.nome.text)
+	var cadeados = carta.trancadas.values().filter(func(l): return l.get_node("cadeado").visible)
+	checar(not carta.get_node("trava").visible and cadeados.is_empty() and not carta.is_processing(), "a carta vem sem trava e sem cadeado nas habilidades")
+	checar(falante.destacado and dialogo.texto.text == "Primeira fala" and dialogo.seta.visible, "o do meio do pentagrama fala o diálogo do meio, com contorno")
+	var passa = InputEventAction.new()
+	passa.action = "ui_accept"
+	passa.pressed = true
+	root.push_input(passa, true)
+	await esperar(5)
+	checar(dialogo.texto.text == "Segunda" and dialogo.texto.visible_characters < 6 and not dialogo.seta.visible, "espaço passa a fala e ela vem letra por letra")
+	root.push_input(passa, true)
+	await process_frame
+	checar(dialogo.texto.visible_characters == dialogo.texto.text.length() and dialogo.aberto, "no meio da fala, mostra ela inteira")
+	root.push_input(passa, true)
+	await esperar(60)
+	checar(not dialogo.visible and not camera.focando and not selecao.visible, "a última fala fecha a conversa e a câmera volta, sem abrir a seleção")
+
+	# a da caveira leva pra seleção de fases (só lendo até o fim: Esc no meio só fecha)
+	var caveira = hub.get_node("ysort/fantasmas/caveira")
 	var esc = InputEventKey.new()
 	esc.keycode = KEY_ESCAPE
 	esc.pressed = true
+	hub.conversar(caveira)
+	await esperar(10)
+	root.push_input(esc, true)
+	await esperar(30)
+	checar(not dialogo.visible and not selecao.visible and not pausa.visible and not paused, "Esc no meio da conversa fecha ela, sem seleção nem pausa")
+	hub.conversar(caveira)
+	await esperar(30)
+	checar(dialogo.texto.text == "..." and dialogo.nome.text == "Caveira", "sem texto escrito a fala é \"...\" (%s)" % dialogo.nome.text)
+	root.push_input(passa, true)
+	await esperar(30)
+	checar(not dialogo.visible and selecao.visible, "a conversa da caveira abre a seleção de fases")
 	root.push_input(esc, true)
 	await process_frame
 	checar(not selecao.visible and not pausa.visible and not paused, "Esc fecha a seleção sem abrir a pausa")

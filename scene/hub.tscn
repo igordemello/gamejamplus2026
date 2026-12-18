@@ -17,6 +17,9 @@
 [ext_resource type="PackedScene" path="res://scene/pausa.tscn" id="12_pausa"]
 [ext_resource type="PackedScene" path="res://scene/ui/selecao_fases.tscn" id="13_selecao"]
 [ext_resource type="Texture2D" uid="uid://dgga41s70frf2" path="res://assets/UI/logo branca sem fundo.png" id="14_logo"]
+[ext_resource type="PackedScene" path="res://scene/ui/dialogo_hub.tscn" id="15_dialogo"]
+[ext_resource type="Shader" uid="uid://2i07wc03qi2q" path="res://assets/invocar.gdshader" id="16_invocar"]
+[ext_resource type="Script" uid="uid://bnvsbd0ymxn8w" path="res://scripts/invocar_texto.gd" id="17_invocar_texto"]
 [ext_resource type="PackedScene" uid="uid://cbgvi56ugb03g" path="res://scene/morcego.tscn" id="f0_morcego"]
 [ext_resource type="PackedScene" path="res://scene/cavaleiro.tscn" id="f1_cavaleiro"]
 [ext_resource type="PackedScene" uid="uid://smibflxwsbi4" path="res://scene/crianca.tscn" id="f2_crianca"]
@@ -27,10 +30,6 @@
 [ext_resource type="PackedScene" path="res://scene/caveira.tscn" id="f7_caveira"]
 [ext_resource type="PackedScene" uid="uid://b0ynon8qssiww" path="res://scene/palhaco.tscn" id="f8_palhaco"]
 [ext_resource type="PackedScene" path="res://scene/possuida.tscn" id="f9_possuida"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_simbolo"]
-atlas = ExtResource("5_penta")
-region = Rect2(704, 0, 64, 64)
 
 [sub_resource type="Gradient" id="Gradient_brasas"]
 offsets = PackedFloat32Array(0, 0.5, 1)
@@ -57,6 +56,13 @@ shader_parameter/tamanho = Vector2(1175, 531)
 shader_parameter/pixel = 4.0
 shader_parameter/degraus = 4.0
 shader_parameter/borda = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_invocar"]
+shader = ExtResource("16_invocar")
+shader_parameter/progresso = 1.0
+shader_parameter/bloco = 6.0
+shader_parameter/borda = 0.18
+shader_parameter/cor_borda = Color(1, 0.45, 0.2, 1)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_logo"]
 atlas = ExtResource("14_logo")
@@ -98,8 +104,10 @@ modulate = Color(1, 1, 1, 0.42745098)
 texture_filter = 1
 material = ExtResource("6_brilho")
 scale = Vector2(7, 7)
-texture = SubResource("AtlasTexture_simbolo")
+texture = ExtResource("5_penta")
 offset = Vector2(0, -10)
+hframes = 12
+frame = 11
 
 [node name="sombra_jogar" type="Node2D" parent="pentagrama" unique_id=1894521977]
 modulate = Color(1, 1, 1, 0.55)
@@ -234,6 +242,9 @@ script = ExtResource("9_fantasma")
 voa = true
 pode_ir_pro_meio = true
 como_gente = false
+dialogos = Array[PackedStringArray]([PackedStringArray("Puff!! Puff!!!", "O que foi? Tu acha que eu sei falar? EU SOU UM MORCEGO P@#R@!")])
+dialogos_meio = Array[PackedStringArray]([PackedStringArray("Otários, tão achando que se me sacrificarem pra essa merda de ritual que ninguém explicou o motivo vão virar o batman")])
+abre_fases = false
 
 [node name="cavaleiro" parent="ysort/fantasmas" unique_id=2109898036 instance=ExtResource("f1_cavaleiro")]
 position = Vector2(684, 497)
@@ -241,6 +252,9 @@ script = ExtResource("9_fantasma")
 voa = false
 pode_ir_pro_meio = false
 como_gente = false
+dialogos = Array[PackedStringArray]([PackedStringArray("Não sei, pergunta pro cara que ta me imitando na direita")])
+dialogos_meio = null
+abre_fases = false
 
 [node name="cavaleiro2" parent="ysort/fantasmas" unique_id=1336008344 instance=ExtResource("f1_cavaleiro")]
 position = Vector2(1234, 497)
@@ -248,6 +262,9 @@ script = ExtResource("9_fantasma")
 voa = false
 pode_ir_pro_meio = false
 como_gente = false
+dialogos = Array[PackedStringArray]([PackedStringArray("Não sei, pergunta pro cara que ta me imitando na esquerda")])
+dialogos_meio = null
+abre_fases = false
 
 [node name="crianca" parent="ysort/fantasmas" unique_id=1633669153 instance=ExtResource("f2_crianca")]
 position = Vector2(670, 874)
@@ -255,6 +272,9 @@ script = ExtResource("9_fantasma")
 voa = false
 pode_ir_pro_meio = true
 como_gente = false
+dialogos = Array[PackedStringArray]([PackedStringArray("Eu só queria uma bala, você tem?", "Não? Tem.... certeza...?", "Bons sonhos então....")])
+dialogos_meio = Array[PackedStringArray]([PackedStringArray("EU SOU SÓ UMA CRIANÇA")])
+abre_fases = false
 
 [node name="lagrimas" parent="ysort/fantasmas/crianca" index="1" unique_id=1204665808]
 visible = false
@@ -265,6 +285,9 @@ script = ExtResource("9_fantasma")
 voa = true
 pode_ir_pro_meio = true
 como_gente = false
+dialogos = Array[PackedStringArray]([PackedStringArray("Que tédio, querem meu garfo emprestado pra poder acabar logo com isso não?")])
+dialogos_meio = Array[PackedStringArray]([PackedStringArray("EU VOU CUTUCAR TODOS VOCÊS SE NÃO PARAREM COM ESSA BRINCADEIRA SEM GRAÇA AGORA")])
+abre_fases = false
 
 [node name="geleia" parent="ysort/fantasmas" unique_id=2128658580 instance=ExtResource("f4_geleia")]
 position = Vector2(943, 889)
@@ -272,6 +295,9 @@ script = ExtResource("9_fantasma")
 voa = false
 pode_ir_pro_meio = true
 como_gente = false
+dialogos = Array[PackedStringArray]([PackedStringArray("Ela entendeu tudo errado, eu queria mostrar minha skill de lambida, não era nada libidinoso")])
+dialogos_meio = Array[PackedStringArray]([PackedStringArray("Geleia no ceú, lambida na terra. ESTOU PRONTO PARA IR!!")])
+abre_fases = false
 
 [node name="zumbi" parent="ysort/fantasmas" unique_id=1359661480 instance=ExtResource("f5_zumbi")]
 position = Vector2(1247, 901)
@@ -279,6 +305,9 @@ script = ExtResource("9_fantasma")
 voa = false
 pode_ir_pro_meio = true
 como_gente = true
+dialogos = Array[PackedStringArray]([PackedStringArray("Esse cérebro parece tão rosinha, que delícia", "Ah, é o meu")])
+dialogos_meio = Array[PackedStringArray]([PackedStringArray("Eu já estou morto mesmo, não sei que insistência é essa em sacrificar quem ja foi sacrificado.... Enfim o capitalismo")])
+abre_fases = false
 
 [node name="AnimatedSprite2D" parent="ysort/fantasmas/zumbi" index="0" unique_id=1521644950]
 animation = &"andar_frente"
@@ -289,6 +318,9 @@ script = ExtResource("9_fantasma")
 voa = false
 pode_ir_pro_meio = true
 como_gente = false
+dialogos = Array[PackedStringArray]([PackedStringArray("Sim, eu sei falar, não só latir. Mas você quer um latidinho?", "Au Au Au, DogLovers")])
+dialogos_meio = Array[PackedStringArray]([PackedStringArray("Tão perdendo o tempo, um cachorro é inútil pro seu objetivo")])
+abre_fases = false
 
 [node name="caveira" parent="ysort/fantasmas" unique_id=130740025 instance=ExtResource("f7_caveira")]
 position = Vector2(962, 498)
@@ -296,6 +328,9 @@ script = ExtResource("9_fantasma")
 voa = false
 pode_ir_pro_meio = false
 como_gente = false
+dialogos = Array[PackedStringArray]([PackedStringArray("Ahh, até que enfim veio falar com a pessoa certa", "Estava me perguntando quanto tempo você iria falar com a plebe", "Falta você cumprir sua parte no acordo para o ritual, tire esses humanos de merda dos meus locais para que possamos cumprir o ritual.")])
+dialogos_meio = null
+abre_fases = true
 
 [node name="palhaco" parent="ysort/fantasmas" unique_id=423496139 instance=ExtResource("f8_palhaco")]
 position = Vector2(569, 668)
@@ -303,6 +338,9 @@ script = ExtResource("9_fantasma")
 voa = true
 pode_ir_pro_meio = true
 como_gente = false
+dialogos = Array[PackedStringArray]([PackedStringArray("O que é o que é ta me girando agora, tem aura e quer me sacrificar?", "Nah, você descobre sozinho")])
+dialogos_meio = Array[PackedStringArray]([PackedStringArray("Eles definitivamente não sabem o que está passando na mente do palhaço pra me colocar aqui. Boa sorte!")])
+abre_fases = false
 
 [node name="possuida" parent="ysort/fantasmas" unique_id=1301043847 instance=ExtResource("f9_possuida")]
 position = Vector2(1406, 782)
@@ -310,6 +348,9 @@ script = ExtResource("9_fantasma")
 voa = false
 pode_ir_pro_meio = true
 como_gente = true
+dialogos = Array[PackedStringArray]([PackedStringArray("Eu existo, eu realmente tenho uma história", "Podemos sentar pra conversar e eu te conto um pouco sobre tudo que eu passei", "Piada, é isso daí que eu falo para os otários que eu domino, bobinho")])
+dialogos_meio = Array[PackedStringArray]([PackedStringArray("Será que sou eu mesmo que estou sendo sacrificado?", "Ou estou apenas manipulando alguém e você não percebeu?", "E se for algum parente seu senhor caveira? E você apenas não é capaz de enxergar.", "Receio que vá se arrepender disso.")])
+abre_fases = false
 
 [node name="noite" type="CanvasModulate" parent="." unique_id=1080406632]
 color = Color(0.38, 0.33, 0.55, 1)
@@ -330,6 +371,7 @@ script = ExtResource("10_camera")
 area = NodePath("../vista")
 zoom_max = 3.0
 passo_zoom = 0.2
+zoom_foco = 2.2
 
 [node name="pos" parent="." unique_id=874860011 instance=ExtResource("11_pos")]
 
@@ -337,6 +379,7 @@ passo_zoom = 0.2
 layer = 2
 
 [node name="jogar" type="Button" parent="ui" unique_id=2128708242]
+material = SubResource("ShaderMaterial_invocar")
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -375,6 +418,17 @@ mouse_filter = 2
 texture = ExtResource("7_luz")
 expand_mode = 1
 
+[node name="invocacao" type="Control" parent="ui/jogar" unique_id=1603927441]
+material = ExtResource("6_brilho")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("17_invocar_texto")
+
 [node name="logo" type="TextureRect" parent="ui" unique_id=1739204816]
 modulate = Color(0.86, 0.84, 0.76, 0.55)
 texture_filter = 4
@@ -403,6 +457,18 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(1, 0.85, 0.8, 1)
+
+[node name="fade" type="ColorRect" parent="ui" unique_id=1785402963]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="dialogo" parent="ui" unique_id=1284730591 instance=ExtResource("15_dialogo")]
 
 [node name="selecao_fases" parent="ui" unique_id=1693448869 instance=ExtResource("13_selecao")]
 
