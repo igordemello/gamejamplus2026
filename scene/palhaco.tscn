@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" uid="uid://bsxgttly3od4p" path="res://assets/palhaço/palhaço-Sheet-export.png" id="4_balao"]
 [ext_resource type="Texture2D" uid="uid://b7odo06frhmt6" path="res://assets/palhaço.png" id="5_41elj"]
 
+[ext_resource type="Texture2D" path="res://assets/UI/contar_piada_palhaço.png" id="6_piada"]
+
 [sub_resource type="Resource" id="Resource_musica"]
 script = ExtResource("2_acao")
 nome = "Música de Circo"
@@ -30,15 +32,17 @@ metodo = &"balao"
 resumo = "A cabeça incha e assusta a pessoa mais perto do cômodo"
 propriedade_medo = &"medo_balao"
 
-[sub_resource type="Resource" id="Resource_repartir"]
+[sub_resource type="Resource" id="Resource_piada"]
 script = ExtResource("2_acao")
-nome = "Se Repartir ao Meio"
-descricao = "Racha ao meio: assusta todo mundo do cômodo e engole a pessoa mais perto, que leva mais susto e fica presa 5 s."
+nome = "Contar uma piada"
+icone = ExtResource("6_piada")
+descricao = "Escolha outro fantasma. O palhaço se aproxima e aumenta o dano de susto dele em 50% por 40 segundos."
 recarga = 45.0
-metodo = &"repartir"
-resumo = "Racha ao meio, assusta o cômodo e engole o mais perto"
-propriedade_medo = &"medo_repartir"
-em_grupo = true
+metodo = &"contar_piada"
+resumo = "Dá +50% de dano de susto a outro fantasma por 40 s"
+propriedade_medo = &"multiplicador_piada"
+mira = true
+dica_mira = "Clique em outro fantasma"
 preco = 1
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_balao0"]
@@ -112,7 +116,7 @@ custo = 11
 tier = 3
 tipo = 1
 comodo_spawn = "quarto"
-acoes = Array[ExtResource("2_acao")]([SubResource("Resource_musica"), SubResource("Resource_balao"), SubResource("Resource_repartir")])
+acoes = Array[ExtResource("2_acao")]([SubResource("Resource_musica"), SubResource("Resource_balao"), SubResource("Resource_piada")])
 raio_clique = 45.0
 mortes_para_liberar = 2
 pode_mover = true

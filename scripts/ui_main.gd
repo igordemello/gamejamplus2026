@@ -3,7 +3,6 @@ extends CanvasLayer
 # objetivo em andamento (tom de papel), feito (branco) e falhou (apagado)
 const COR_LINHA = [Color(0.86, 0.84, 0.76), Color.WHITE, Color(0.5, 0.5, 0.5)]
 const MOEDA = preload("res://scripts/moeda_voando.gd")
-const SOM = preload("res://scripts/interruptor.gd")
 # rastro e faíscas de cada moeda
 const COR_MOEDA_SUSTO = Color(0.75, 0.95, 1.0)
 const COR_MOEDA_MORTE = Color(1.0, 0.75, 0.25)
@@ -70,11 +69,6 @@ var sustos_antes: int = 0
 var mortes_antes: int = 0
 var tween_sustos: Tween
 var tween_mortes: Tween
-# o tilintar sobe de tom com moedas chegando em sequência
-var combo_moedas: int = 0
-var ultima_moeda: int = 0
-var som_ganhar: AudioStreamWAV
-var som_gastar: AudioStreamWAV
 var tempo_real: float = 0.0
 # tela escura em volta de alguém (infarto)
 @onready var foco: ColorRect = $foco
@@ -95,9 +89,6 @@ func _ready() -> void:
 	sincronizar_saldos()
 	sustos_antes = GameManager.total_sustos
 	mortes_antes = GameManager.mortes
-	# tilintar de moeda (duas notas subindo) e o de gastar (descendo); sem arquivo ainda, ver LISTA_SFX.md
-	som_ganhar = SOM.gerar_som(0.32, func(t): return 0.35 * signf(sin(t * TAU * (988.0 if t < 0.07 else 1319.0))) * exp(-maxf(t - 0.07, 0.0) * 14.0))
-	som_gastar = SOM.gerar_som(0.26, func(t): return 0.3 * signf(sin(t * TAU * (1319.0 if t < 0.06 else 784.0))) * exp(-t * 12.0))
 	var h = get_parent()
 	$contadores/estatisticas/mortes.tooltip_text = "Mortes\nCom %d chega o policial, com %d o padre e com %d o cientista." % [h.mortes_para("policial"), h.mortes_para("padre"), h.mortes_para("cientista")]
 
@@ -346,12 +337,6 @@ func ganhar_moedas(de: Vector2, sustos: int, mortes: int = 0, forca: float = 0.0
 
 func chegou_moeda(s: Saldo, valor: int = 1) -> void:
 	s.voando -= valor
-	var agora = Time.get_ticks_msec()
-	# no endless a escada de tons vai mais alto (chegam muitas seguidas)
-	var teto = 18 if no_endless() else 10
-	combo_moedas = mini(combo_moedas + 1, teto) if agora - ultima_moeda < 400 else 0
-	ultima_moeda = agora
-	tocar_moeda(som_ganhar, -14.0, (0.7 if s.morte else 1.0) * (1.0 + (0.045 if no_endless() else 0.06) * combo_moedas))
 
 # só pra festa (marco de moedas no endless): moedas sem valor caindo de cima da tela até o saldo
 func chuva_moedas(quantas: int, morte: bool = false, cor = null) -> void:
@@ -387,7 +372,6 @@ func gastar_moedas(morte: bool, quantas: int, ate: Vector2) -> void:
 		moeda.lado = randf_range(-30.0, 30.0)
 		moeda.duracao_voo = 0.4
 		moeda.lado_chegada = 30.0
-	tocar_moeda(som_gastar, -16.0, 0.8 if morte else 1.0)
 
 # tentou pagar sem ter: o saldo treme e fica vermelho
 func sem_moedas(morte: bool) -> void:
@@ -402,15 +386,6 @@ func soltar_moeda(morte: bool, de: Vector2, ate: Vector2, atraso: float) -> Node
 	moeda.atraso = atraso
 	add_child(moeda)
 	return moeda
-
-func tocar_moeda(som: AudioStream, volume: float, tom: float) -> void:
-	var player = AudioStreamPlayer.new()
-	player.stream = som
-	player.volume_db = volume
-	player.pitch_scale = tom
-	add_child(player)
-	player.play()
-	player.finished.connect(player.queue_free)
 
 # texto grande que bate na tela (posição de tela), fica um pouco e some subindo
 func letreiro(texto: String, de: Vector2) -> void:

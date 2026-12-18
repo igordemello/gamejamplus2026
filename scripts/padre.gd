@@ -15,8 +15,6 @@ var luz_circulo: float = 0.0
 var onda: float = -1.0
 # cruzinhas subindo de quem foi aliviado: [posição, idade]
 var cruzes: Array = []
-static var som_coro: AudioStreamWAV
-static var som_sino: AudioStreamWAV
 
 func _ready() -> void:
 	super()
@@ -26,9 +24,6 @@ func _ready() -> void:
 	house.efeitos_chao.add_child(circulo)
 	circulo.global_position = Vector2.ZERO
 	tree_exiting.connect(circulo.queue_free)
-	if som_coro == null:
-		som_coro = SOM.gerar_som(1.8, onda_coro)
-		som_sino = SOM.gerar_som(2.2, onda_sino)
 
 func _process(delta: float) -> void:
 	super(delta)
@@ -54,9 +49,6 @@ func procurar_alvo() -> Node2D:
 func alvo_valido(quem: Node2D) -> bool:
 	return is_instance_valid(quem) and quem.is_in_group("npc") and not quem.is_in_group("inimigo") and quem.current_estado != Estado.Foge
 
-func preparar() -> void:
-	tocar_gerado(som_coro, -12.0)
-
 func usar(_quem: Node2D) -> bool:
 	for npc in get_tree().get_nodes_in_group("npc"):
 		if npc == self or not no_circulo(npc.global_position):
@@ -69,15 +61,11 @@ func usar(_quem: Node2D) -> bool:
 		Onomatopeia.soltar("-%d" % alivio, npc.global_position + Vector2(randf_range(-20.0, 20.0), -175.0), Color(1, 0.92, 0.65), 2.5)
 	Onomatopeia.soltar("AMEM!", global_position + Vector2(0, -225), cor_aura.lerp(Color.WHITE, 0.35), 5.0)
 	onda = 0.0
-	tocar_gerado(som_sino, -16.0, 2.0)
 	GameManager.hitstop(0.05)
 	house.camera.tremer(3.0)
 	house.camera.chutar(0.02)
 	house.pos.chutar(2.0)
 	return true
-
-func som_de_chegada() -> void:
-	tocar_gerado(som_sino, -8.0)
 
 # no chão: o círculo se desenhando no preparo (o anel corre em volta e as cruzes acendem uma a uma)
 # e a onda do amém abrindo
@@ -127,19 +115,3 @@ func _desenhar_acima() -> void:
 static func desenhar_cruz(no: CanvasItem, centro: Vector2, cor: Color, tamanho: float) -> void:
 	no.draw_rect(Rect2(centro + Vector2(-2, -8) * tamanho, Vector2(4, 16) * tamanho), cor)
 	no.draw_rect(Rect2(centro + Vector2(-6, -4) * tamanho, Vector2(12, 4) * tamanho), cor)
-
-# acorde de "aaah" com vibrato, entrando devagar
-static func onda_coro(t: float) -> float:
-	var volume = minf(t / 0.35, 1.0) * clampf((1.8 - t) / 0.6, 0.0, 1.0)
-	var soma = 0.0
-	for f in [220.0, 277.2, 329.6, 440.0]:
-		var fase = TAU * f * t + 0.25 * sin(TAU * 5.0 * t + f)
-		soma += sin(fase) + 0.35 * sin(2.0 * fase)
-	return soma * 0.1 * volume
-
-# sino de igreja: parciais desafinadas, cada uma sumindo no seu tempo
-static func onda_sino(t: float) -> float:
-	var soma = 0.0
-	for p in [[0.5, 1.2], [1.0, 2.0], [1.19, 2.6], [1.5, 3.2], [2.0, 4.0], [2.74, 5.5]]:
-		soma += sin(TAU * 330.0 * p[0] * t) * exp(-t * p[1])
-	return soma * 0.16 * minf(t / 0.005, 1.0)

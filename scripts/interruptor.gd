@@ -1,7 +1,7 @@
 extends Node2D
 
 # interruptor de luz na parede: segurando, a luz do cômodo fica piscando e todo mundo lá dentro leva susto.
-# é o primo do objeto levitável (susto sem fantasma, nunca expulsa ninguém). os sons ainda são feitos na hora: trocar por mp3 quando tiver
+# é o primo do objeto levitável (susto sem fantasma, nunca expulsa ninguém). SFX pendentes: LISTA_SFX.md.
 
 const AMARELO = Color(1.0, 0.85, 0.2)
 const PAPEL = Color(0.86, 0.84, 0.76)
@@ -30,8 +30,6 @@ const TAMANHO = Vector2(18, 24)
 # o timer da pane, ao lado dele com o mouse em cima (em pixels de tela, não muda com o zoom)
 @export var tamanho_fonte: int = 24
 
-static var som_clique: AudioStreamWAV
-static var som_zumbido: AudioStreamWAV
 # degradê retangular: cheio no meio e sumindo na borda, esticado em cima do cômodo pro escuro e pro relâmpago
 static var sombra: GradientTexture2D
 
@@ -60,8 +58,6 @@ var segundo_mostrado: int = 0
 # onde o degradê é desenhado: o cômodo com folga, pra parede ficar no meio do sumiço
 var area: Rect2
 var efeito_comodo: Node2D
-var estalo: AudioStreamPlayer
-var zumbido: AudioStreamPlayer
 
 func _ready() -> void:
 	add_to_group("interruptor")
@@ -74,18 +70,6 @@ func _ready() -> void:
 	efeito_comodo.texture_filter = texture_filter
 	efeito_comodo.draw.connect(desenhar_comodo)
 	camada_efeitos.add_child(efeito_comodo)
-	if som_clique == null:
-		som_clique = gerar_som(0.06, func(t): return (randf() * 2.0 - 1.0) * exp(-t * 300.0) * 0.7 + sin(t * TAU * 1800.0) * exp(-t * 180.0) * 0.5)
-		# 100 Hz de lâmpada falhando, com chiado; 0,2 s fecha 20 ondas, então o loop não estala
-		som_zumbido = gerar_som(0.2, func(t): return 0.25 * signf(sin(t * TAU * 100.0)) + 0.2 * sin(t * TAU * 200.0) + (randf() * 2.0 - 1.0) * 0.1, true)
-	estalo = AudioStreamPlayer.new()
-	estalo.stream = som_clique
-	estalo.volume_db = -10.0
-	add_child(estalo)
-	zumbido = AudioStreamPlayer.new()
-	zumbido.stream = som_zumbido
-	zumbido.volume_db = -24.0
-	add_child(zumbido)
 	var pontos = comodo.navigation_polygon.get_outline(0)
 	area = Rect2(comodo.to_global(pontos[0]), Vector2.ZERO)
 	for ponto in pontos:
@@ -142,8 +126,6 @@ func _process(delta: float) -> void:
 		if apagada and clarao < 0.3:
 			for luz in luzes_do_comodo():
 				luz.apagar(0.05)
-		zumbido.pitch_scale = 1.0 + 0.5 * carga
-		zumbido.volume_db = -24.0 + (8.0 if apagada else 0.0)
 		GameManager.house.camera.tremer(1.5 * carga)
 		# perto de pifar solta faísca bem mais
 		var perigo = clampf((desgaste / tempo_max - 0.65) / 0.35, 0.0, 1.0)
@@ -181,15 +163,12 @@ func _input(event: InputEvent) -> void:
 func pifado() -> bool:
 	return pane > 0.0
 
-# segurou demais: queima, apaga o zumbido e fica sem funcionar por tempo_pane
+# segurou demais: queima e fica sem funcionar por tempo_pane
 func pifar() -> void:
 	segurando = false
 	desgaste = 0.0
 	pane = tempo_pane
 	amasso = 1.0
-	zumbido.stop()
-	estalo.pitch_scale = 0.45
-	estalo.play()
 	Onomatopeia.soltar("PIFOU!", global_position + Vector2(0, -52), Color(1, 0.5, 0.2), 4.0)
 	for i in 22:
 		soltar_faisca(2.5)
@@ -200,28 +179,24 @@ func pifar() -> void:
 	house.camera.chutar(0.03)
 	house.pos.chutar(4.0)
 
-# clicou num pifado: tranco de lado, estalo abafado e fumacinha (o timer já está à mostra no hover)
+# clicou num pifado: tranco de lado e fumacinha (o timer já está à mostra no hover)
 func negar() -> void:
 	negado = 1.0
 	timer = maxf(timer, 0.6)
 	pulo_timer = 1.0
-	estalo.pitch_scale = 0.35
-	estalo.play()
 	soltar_faisca(0.6)
 	for i in 3:
 		soltar_fumaca()
 
-# a pane acabou: estalinho e faíscas avisando que voltou
+# a pane acabou: faíscas avisando que voltou
 func voltou() -> void:
-	estalo.pitch_scale = 1.4
-	estalo.play()
 	for i in 6:
 		soltar_faisca(1.0)
 
 func mouse_em_cima() -> bool:
 	return Rect2(-TAMANHO / 2.0 - Vector2(6, 6), TAMANHO + Vector2(12, 12)).has_point(get_local_mouse_position())
 
-# clicou: a luz do cômodo corta na hora, com estalo, faísca e tranco
+# clicou: a luz do cômodo corta na hora, com faísca e tranco
 func ligar() -> void:
 	segurando = true
 	primeiro_susto = true
@@ -229,9 +204,6 @@ func ligar() -> void:
 	tempo_susto = 0.0
 	amasso = 1.0
 	escuro = 1.0
-	estalo.pitch_scale = 1.0
-	estalo.play()
-	zumbido.play()
 	Onomatopeia.soltar("CLICK!", global_position + Vector2(0, -34), PAPEL, 2.5)
 	for i in 8:
 		soltar_faisca(1.5)
@@ -243,9 +215,6 @@ func ligar() -> void:
 func desligar() -> void:
 	segurando = false
 	amasso = 1.0
-	estalo.pitch_scale = 0.8
-	estalo.play()
-	zumbido.stop()
 
 # a cada intervalo: relâmpago no cômodo e susto em quem está lá dentro
 func assustar() -> void:
@@ -309,41 +278,18 @@ func _draw() -> void:
 	if timer > 0.01:
 		desenhar_timer(placa)
 
-# quanto falta pra voltar, ao lado dele: um relógio que vai fechando e os segundos, sempre do mesmo
-# tamanho na tela (desfaz o zoom da câmera). entra crescendo e o número pula a cada segundo
+# quanto falta pra voltar, sempre do mesmo tamanho na tela (desfaz o zoom da câmera).
+# entra crescendo e o número pula a cada segundo.
 func desenhar_timer(placa: Rect2) -> void:
 	var entrada = ease(timer, -2.0)
 	var s = (0.7 + 0.3 * entrada) / get_global_transform_with_canvas().get_scale().x
-	var base = Vector2(placa.end.x + 6.0, 0.0)
-	draw_set_transform(base, 0.0, Vector2.ONE * s)
 	var fonte = ThemeDB.get_project_theme().default_font
 	var texto = "%ds" % ceili(pane)
 	var largura = fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho_fonte).x
-	var raio = 13.0
-	var caixa = Rect2(0.0, -21.0, raio * 2.0 + largura + 22.0, 42.0)
-	draw_rect(caixa, Color(0.05, 0.04, 0.06, 0.9 * entrada))
-	var centro = Vector2(raio + 8.0, 0.0)
-	draw_circle(centro, raio, Color(1, 0.45, 0.35, 0.18 * entrada))
-	var falta = pane / tempo_pane
-	draw_arc(centro, raio, -PI / 2.0, -PI / 2.0 + TAU * falta, 32, Color(1, 0.45, 0.35, entrada), 3.0, true)
-	draw_line(centro, centro + Vector2.from_angle(-PI / 2.0 + TAU * falta) * (raio - 4.0), Color(PAPEL, entrada), 2.0, true)
-	draw_set_transform(base + (centro + Vector2(raio + 6.0, 0.0)) * s, 0.0, Vector2.ONE * s * (1.0 + 0.3 * pulo_timer))
+	var base = Vector2(placa.end.x + 6.0, 0.0)
+	var pulso = 1.0 + 0.3 * pulo_timer
+	draw_set_transform(base, 0.0, Vector2.ONE * s)
+	draw_rect(Rect2(0.0, -16.0 * pulso, largura * pulso + 16.0, 32.0 * pulso), Color(0.05, 0.04, 0.06, 0.9 * entrada))
+	draw_set_transform(base + Vector2(8.0, 0.0) * s, 0.0, Vector2.ONE * s * pulso)
 	draw_string(fonte, Vector2(0.0, tamanho_fonte * 0.35), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho_fonte, Color(PAPEL, entrada))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
-
-# som de placeholder: amostras de onda(t) em 16 bits
-static func gerar_som(duracao: float, onda: Callable, repetir: bool = false) -> AudioStreamWAV:
-	var taxa = 22050
-	var amostras = int(duracao * taxa)
-	var dados = PackedByteArray()
-	dados.resize(amostras * 2)
-	for i in amostras:
-		dados.encode_s16(i * 2, int(clampf(onda.call(i / float(taxa)), -1.0, 1.0) * 32767.0))
-	var som = AudioStreamWAV.new()
-	som.format = AudioStreamWAV.FORMAT_16_BITS
-	som.mix_rate = taxa
-	som.data = dados
-	if repetir:
-		som.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		som.loop_end = amostras
-	return som

@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dtu3rtcl8iegv" path="res://scripts/acao.gd" id="2_acao"]
 [ext_resource type="Texture2D" uid="uid://podf650q6wdv" path="res://assets/bat-Sheet.png" id="4_a3jf4"]
 [ext_resource type="Texture2D" path="res://assets/UI/mordida sanguinaria.png" id="5_mordida"]
+[ext_resource type="Texture2D" path="res://assets/UI/mover.png" id="6_mover"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_icone_bater"]
 atlas = ExtResource("4_a3jf4")
@@ -33,6 +34,7 @@ preco = 1
 [sub_resource type="Resource" id="Resource_direcionar"]
 script = ExtResource("2_acao")
 nome = "Direcionar voo"
+icone = ExtResource("6_mover")
 descricao = "Mire e clique pra mudar a direção do voo. O morcego continua voando e quicando nas paredes."
 recarga = 30.0
 metodo = &"direcionar_voo"

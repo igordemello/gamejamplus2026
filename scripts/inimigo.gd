@@ -6,8 +6,6 @@ class_name Inimigo
 # vai até ele, se prepara (o aviso pro jogador: o alvo fica na mira) e solta. a recarga fica no selo
 # em cima da cabeça. cada inimigo (policial.gd, padre.gd, cientista.gd) diz o alvo, o preparo e o golpe
 
-# gerar_som, pros sons que ainda não têm arquivo
-const SOM = preload("res://scripts/interruptor.gd")
 const BRILHO = preload("res://assets/brilho.tres")
 const AURA = preload("res://assets/aura_inimigo.gdshader")
 # todo inimigo tem o mesmo contorno vermelho fraquinho
@@ -228,16 +226,6 @@ static func centro_de(quem: Node2D) -> Vector2:
 # de onde sai o que ele joga: a mão, do lado que ele olha
 func mao() -> Vector2:
 	return centro_de(self) + Vector2(-14.0 if sprite.flip_h else 14.0, 6.0)
-
-# som gerado no código, até ter o arquivo (fica na casa: pausa com o jogo)
-func tocar_gerado(som: AudioStream, volume: float = -10.0, tom: float = 1.0) -> void:
-	var player = AudioStreamPlayer.new()
-	player.stream = som
-	player.volume_db = volume
-	player.pitch_scale = tom
-	house.add_child(player)
-	player.play()
-	player.finished.connect(player.queue_free)
 
 # entrou pela porta: letreiro, a luz da porta piscando nas cores dele, e vai olhar onde foi a última morte
 func chegar() -> void:

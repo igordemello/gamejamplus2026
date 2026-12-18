@@ -8,7 +8,6 @@ const MARCA = preload("res://scripts/marca_atracao.gd")
 @export var tempo_prisao: float = 20.0
 
 var sirene: PointLight2D
-static var som_apito: AudioStreamWAV
 
 func _ready() -> void:
 	add_to_group("policial")
@@ -22,8 +21,6 @@ func _ready() -> void:
 	sirene.energy = 1.4
 	sirene.position = Vector2(0, -104)
 	add_child(sirene)
-	if som_apito == null:
-		som_apito = SOM.gerar_som(0.8, onda_apito)
 
 func _process(delta: float) -> void:
 	super(delta)
@@ -47,7 +44,6 @@ func alvo_valido(quem: Node2D) -> bool:
 	return fantasma_livre(quem) and not quem.preso()
 
 func preparar() -> void:
-	tocar_gerado(som_apito, -14.0)
 	Onomatopeia.soltar("PIIII!", global_position + Vector2(18, -200), Color(0.85, 0.92, 1.0), 4.0)
 	house.camera.tremer(2.0)
 
@@ -74,9 +70,3 @@ func usar(fantasma: Node2D) -> bool:
 
 func som_de_chegada() -> void:
 	GameManager.som.tocar("sirene", 6.0, 2.5)
-
-# apito de juiz: agudo, com o trinado da bolinha e um pouco de sopro
-static func onda_apito(t: float) -> float:
-	var volume = minf(t / 0.02, 1.0) * clampf((0.8 - t) / 0.15, 0.0, 1.0)
-	var trinado = 0.6 + 0.4 * sin(t * TAU * 32.0)
-	return (sin(TAU * 2900.0 * t + 1.5 * sin(TAU * 7.0 * t)) * trinado + (randf() * 2.0 - 1.0) * 0.08) * volume * 0.5

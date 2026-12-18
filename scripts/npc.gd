@@ -526,6 +526,7 @@ func tomar_susto(susto: String, pontosDeSusto: int, fantasma: Fantasma = null, i
 	var multiplicador_nivel = 1.0 / (1.0 + (nivel_medo - 1) * reducao_por_nivel)
 	var pontos_recebidos = pontosDeSusto * multiplicador_nivel * house.intensidade_susto(global_position) / resistencia
 	if fantasma:
+		pontos_recebidos *= fantasma.multiplicador_susto
 		pontos_recebidos *= MEDO_CATEGORIA[categoria(fantasma.tipo)]
 		pontos_recebidos *= 1.0 - escudo * sanidade / sanidade_maxima
 		pontos_recebidos *= cansaco(susto)

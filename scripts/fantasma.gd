@@ -4,6 +4,7 @@ class_name Fantasma
 const CONTORNO = preload("res://assets/contorno.tres")
 const FUMACA = preload("res://scene/fumaca.tscn")
 const EFEITO_GRUPO = preload("res://scripts/efeito_grupo.gd")
+const ICONE_MOVER = preload("res://assets/UI/mover.png")
 # susto em área: cada pessoa a mais soma isso ao medo de todas, até o máximo
 const BONUS_POR_PESSOA = 0.25
 const BONUS_MAXIMO = 2.0
@@ -72,7 +73,7 @@ var possuido: Npc
 # quem não alcança o próprio alvo sozinho precisa disso, senão fica dependendo de quem passa por perto
 @export var pode_mover: bool = false
 @export var recarga_mover: float = 30.0
-# ganha a ação "Teleportar": some e aparece num ponto livre desse grupo (Marker2D com ponto_spawn.gd; a caveira
+# ganha a ação "Mover": some e aparece num ponto livre desse grupo (Marker2D com ponto_spawn.gd; a caveira
 # tem um por cômodo, grupo "caveira"). é o ponto fixo do cavaleiro com o Mover do diabrete
 @export var pontos_teleporte: StringName = &""
 @export var recarga_teleporte: float = 45.0
@@ -98,6 +99,11 @@ var escala_raiz: Vector2 = Vector2.ZERO
 # brilho de ectoplasma em volta, pulsando devagar (no escuro é por ele que se acha o fantasma)
 var luz: PointLight2D
 var tempo_luz: float = randf() * TAU
+# O bônus da piada é individual e uma nova aplicação renova o efeito.
+var multiplicador_susto: float = 1.0
+var tempo_buff_piada: float = 0.0
+var tween_buff_piada: Tween
+var rotulo_buff_piada: Label
 # o mouse está em cima (decidido no _process): depois de entrar, o raio fica maior pra sair
 var no_hover: bool = false
 # o mouse está no ícone dele na lista de fantasmas
@@ -105,7 +111,7 @@ var destacado: bool = false
 # criadas ao entrar na casa, não na cena: assim não aparecem na carta, que lista as ações próprias dele
 var acao_mover: Acao
 var acao_teleporte: Acao
-# sumindo pra reaparecer em outro lugar (Mover, Teleportar): conta como ocupado
+# sumindo pra reaparecer em outro lugar com Mover: conta como ocupado
 var sumindo: bool = false
 var destino_passeio: Vector2 = Vector2.INF
 var espera_passeio: float = randf_range(1.0, 3.0)
@@ -133,18 +139,18 @@ func _enter_tree() -> void:
 		acao_mover.recarga = recarga_mover
 		acao_mover.metodo = &"mover_para"
 		acao_mover.mira = true
-		acao_mover.icone = icone_mover()
+		acao_mover.icone = ICONE_MOVER
 		acoes = acoes.duplicate()
 		acoes.append(acao_mover)
 	if pontos_teleporte != &"" and acao_teleporte == null:
 		acao_teleporte = Acao.new()
-		acao_teleporte.nome = "Teleportar"
+		acao_teleporte.nome = "Mover"
 		acao_teleporte.descricao = "Some numa labareda e aparece num dos pontos marcados (um em cada cômodo)."
 		acao_teleporte.recarga = recarga_teleporte
 		acao_teleporte.metodo = &"teleportar"
 		acao_teleporte.mira = true
 		acao_teleporte.dica_mira = "Clique num ponto livre"
-		acao_teleporte.icone = icone_teleporte()
+		acao_teleporte.icone = ICONE_MOVER
 		acoes = acoes.duplicate()
 		acoes.append(acao_teleporte)
 	if luz == null:
@@ -195,10 +201,51 @@ func piscar(vezes: int, duracao: float) -> void:
 
 # mede do meio do desenho, porque alguns fantasmas têm a origem nos pés. com ele em destaque o raio
 # é maior: o fantasma cresce 8% e o centro do desenho anda, e sem folga o hover ficava piscando na borda
-func mouse_em_cima() -> bool:
+func centro_desenho() -> Vector2:
 	var sprite: AnimatedSprite2D = $AnimatedSprite2D
-	var centro = sprite.global_position + sprite.offset * sprite.global_scale
-	return centro.distance_to(get_global_mouse_position()) <= raio_clique * (1.25 if no_hover else 1.0)
+	return sprite.global_position + sprite.offset * sprite.global_scale
+
+func contem_ponto(ponto: Vector2) -> bool:
+	return centro_desenho().distance_to(ponto) <= raio_clique * (1.25 if no_hover else 1.0)
+
+func mouse_em_cima() -> bool:
+	return contem_ponto(get_global_mouse_position())
+
+# O tween usa tempo de jogo e continua contando mesmo se o fantasma estiver preso.
+func receber_buff_piada(multiplicador: float, duracao: float) -> void:
+	if tween_buff_piada:
+		tween_buff_piada.kill()
+	if rotulo_buff_piada == null:
+		rotulo_buff_piada = Label.new()
+		rotulo_buff_piada.name = "buff_piada"
+		rotulo_buff_piada.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rotulo_buff_piada.z_index = 3
+		rotulo_buff_piada.material = preload("res://assets/sem_luz.tres")
+		rotulo_buff_piada.add_theme_font_size_override("font_size", 20)
+		rotulo_buff_piada.add_theme_color_override("font_color", Color(0.65, 1.0, 0.72))
+		rotulo_buff_piada.add_theme_color_override("font_outline_color", Color(0.06, 0.09, 0.06))
+		rotulo_buff_piada.add_theme_constant_override("outline_size", 5)
+		add_child(rotulo_buff_piada)
+	multiplicador_susto = multiplicador
+	rotulo_buff_piada.show()
+	atualizar_buff_piada(duracao)
+	tween_buff_piada = create_tween()
+	tween_buff_piada.tween_method(atualizar_buff_piada, duracao, 0.0, duracao)
+
+func atualizar_buff_piada(restante: float) -> void:
+	tempo_buff_piada = restante
+	if restante <= 0.0:
+		multiplicador_susto = 1.0
+		rotulo_buff_piada.hide()
+		return
+	rotulo_buff_piada.text = "x%s - %ds" % [str(multiplicador_susto), ceili(restante)]
+	var sprite: AnimatedSprite2D = $AnimatedSprite2D
+	var textura = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	var tam = textura.get_size()
+	var retangulo = Rect2(sprite.offset - (tam / 2.0 if sprite.centered else Vector2.ZERO), tam)
+	var desenho: Rect2 = sprite.transform * retangulo
+	rotulo_buff_piada.size = rotulo_buff_piada.get_minimum_size()
+	rotulo_buff_piada.position = Vector2(desenho.get_center().x - rotulo_buff_piada.size.x / 2.0, desenho.position.y - rotulo_buff_piada.size.y - 6.0)
 
 func liberada(acao: Acao) -> bool:
 	return acao.preco <= 0 or GameManager.house.liberadas.has(chave_de(scene_file_path, acao))
@@ -400,62 +447,6 @@ func sumir_e_aparecer(onde: Vector2, texto: String, cor: Color) -> void:
 		sumindo = false
 		aparecer())
 
-static var textura_mover: ImageTexture
-
-# seta em quatro direções, em pixel (é a única ação sem arte própria)
-static func icone_mover() -> ImageTexture:
-	if textura_mover == null:
-		textura_mover = icone_pixel([
-		"......##......",
-		".....####.....",
-		"....######....",
-		"......##......",
-		"..#...##...#..",
-		".##...##...##.",
-		"##############",
-		"##############",
-		".##...##...##.",
-		"..#...##...#..",
-		"......##......",
-		"....######....",
-		".....####.....",
-		"......##......",
-		], {"#": Color(0.86, 0.84, 0.76)})
-	return textura_mover
-
-static var textura_teleporte: ImageTexture
-
-# portal em espiral com faíscas, em pixel (como o Mover, não tem arte própria)
-static func icone_teleporte() -> ImageTexture:
-	if textura_teleporte == null:
-		textura_teleporte = icone_pixel([
-		"*............*",
-		"....######....",
-		"..##......##..",
-		".#...####...#.",
-		".#..#....#..#.",
-		"#..#..##..#..#",
-		"#..#.#oo#.#..#",
-		"#..#.#oo..#..#",
-		"#..#..#...#..#",
-		".#..#....#..#.",
-		".#...####...#.",
-		"..##.......#..",
-		"....#######...",
-		"*............*",
-		], {"#": Color(0.86, 0.84, 0.76), "o": Color(0.85, 0.5, 1), "*": Color(0.85, 0.5, 1)})
-	return textura_teleporte
-
-# ícone a partir de linhas de texto: cada letra de `cores` vira um pixel daquela cor (4x)
-static func icone_pixel(desenho: Array, cores: Dictionary) -> ImageTexture:
-	var imagem = Image.create(desenho[0].length(), desenho.size(), false, Image.FORMAT_RGBA8)
-	for y in desenho.size():
-		for x in desenho[y].length():
-			if cores.has(desenho[y][x]):
-				imagem.set_pixel(x, y, cores[desenho[y][x]])
-	imagem.resize(imagem.get_width() * 4, imagem.get_height() * 4, Image.INTERPOLATE_NEAREST)
-	return ImageTexture.create_from_image(imagem)
-
 # chamado quando é solto da loja: cresce com um pulinho e aparece
 func aparecer() -> void:
 	if escala_raiz == Vector2.ZERO:
@@ -614,14 +605,14 @@ func liberar_recarga(metodo: StringName) -> void:
 		if acao.metodo == metodo:
 			recarga_restante[acao] = 0.0
 
-# anda um passo até o destino seguindo a malha de navegação da casa (camada 1, a dos NPCs),
+# anda um passo até o destino seguindo a malha de navegação (por padrão, a camada 1 da casa),
 # então não atravessa parede. recalcula o caminho quando o destino muda mais de 8 px
 # (ou quando ficou um quadro sem andar, porque aí o caminho guardado é de outra viagem)
-func andar_pelo_caminho(destino: Vector2, passo: float) -> void:
+func andar_pelo_caminho(destino: Vector2, passo: float, camadas: int = 1) -> void:
 	var quadro = Engine.get_physics_frames()
 	if caminho.is_empty() or quadro - quadro_caminho > 1 or destino_caminho.distance_to(destino) > 8.0:
 		destino_caminho = destino
-		caminho = NavigationServer2D.map_get_path(get_world_2d().navigation_map, global_position, destino, true, 1)
+		caminho = NavigationServer2D.map_get_path(get_world_2d().navigation_map, global_position, destino, true, camadas)
 		indice_caminho = 0
 	while indice_caminho < caminho.size() and global_position.distance_to(caminho[indice_caminho]) < 1.0:
 		indice_caminho += 1

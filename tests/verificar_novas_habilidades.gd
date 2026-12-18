@@ -126,7 +126,7 @@ func _initialize() -> void:
 	checar(not cavaleiro.levitando() and cavaleiro.sprite.animation == &"parada", "acabou: as peças voltam pro lugar")
 	checar(house.intensidade_susto(perto) == 1.0, "e o susto volta a valer 1")
 
-	# ---------- palhaço: se repartir ao meio
+	# ---------- palhaço: Contar uma piada
 	var quarto = house.get_node("level/comodos/quarto")
 	var contorno = quarto.navigation_polygon.get_outline(0)
 	var soma = Vector2.ZERO
@@ -137,28 +137,12 @@ func _initialize() -> void:
 		npc.atordoar(20.0)
 		npc.global_position = house.ponto_na_casa(meio + Vector2(0, 900))
 	var palhaco = await colocar("res://scene/palhaco.tscn", meio)
-	var repartir = palhaco.acoes[2]
-	checar(repartir.recarga == 45.0 and repartir.em_grupo and repartir.icone != null, "repartir: recarga 45, em grupo e com ícone")
-	a.global_position = meio + Vector2(40, 10)
-	b.global_position = house.ponto_na_casa(meio + Vector2(-110, 0))
-	checar(house.comodo_em(b.global_position) == "quarto" and house.comodo_em(c.global_position) != "quarto", "(b no quarto, c fora)")
-	san_a = a.sanidade
-	san_b = b.sanidade
+	var piada = palhaco.acoes[2]
+	checar(piada.nome == "Contar uma piada" and piada.mira and piada.recarga == 45.0 and piada.texto_medo(palhaco) == "x1.5", "piada: mira, recarga e multiplicador")
+	# O fluxo completo de aproximação, alvo, duração e dano fica em verificar_piada.gd.
+	palhaco.queue_free()
+	await esperar(2)
 	var san_c = c.sanidade
-	palhaco.executar(repartir)
-	for i in 120:
-		await process_frame
-		if palhaco.tempo_engolindo > 0.0:
-			break
-	checar(palhaco.engolido == a and a.global_position.distance_to(palhaco.global_position) < 10.0, "o mais perto é puxado pra dentro")
-	checar(b.sanidade < san_b and c.sanidade == san_c, "assusta o cômodo todo e só ele")
-	checar(san_a - a.sanidade > san_b - b.sanidade, "o engolido leva mais susto")
-	await esperar(240)
-	checar(palhaco.engolido == a and a.tempo_stun > 0.0, "fica preso uns segundos")
-	await esperar(150)
-	checar(palhaco.engolido == null and not palhaco.repartido and palhaco.sprite.visible, "depois de 5 s cospe e fecha")
-	checar(a.tempo_stun <= 0.0 and a.global_position.distance_to(palhaco.global_position) > 20.0, "e a pessoa sai solta")
-	checar(palhaco.recarga_restante.get(repartir, 0.0) > 30.0, "a recarga é de 45 s")
 
 	# ---------- assassinada: grito e enforcamento
 	for npc in get_nodes_in_group("npc"):
@@ -228,7 +212,6 @@ func _initialize() -> void:
 	await esperar(2)
 	checar(estava_suspenso and b.suspenso_por == null and b.altura_suspensao == 0.0 and b.escala_cabeca_suspensa == 1.0 and b.desenho_suspenso == null, "ao remover a Assassinada, a vítima sai da suspensão com a cabeça normal")
 
-<<<<<<< Updated upstream
 	# ---------- criança: choro e retorno ao idle
 	for npc in get_nodes_in_group("npc"):
 		npc.atordoar(10.0)
@@ -258,7 +241,7 @@ func _initialize() -> void:
 		await process_frame
 		inclinou = inclinou or absf(crianca.sprite.rotation) > 0.01
 	checar(crianca.global_position.distance_to(meio) > 10.0 and inclinou and crianca.sprite.animation == &"parada" and not crianca.sprite.flip_h, "passeia levitando, inclina e vira o corpo")
-=======
+
 	# ---------- caveira
 	var modelo_caveira = load("res://scene/caveira.tscn").instantiate()
 	var liberadas_caveira = modelo_caveira.acoes.filter(func(x): return x.preco <= 0).map(func(x): return x.metodo)
@@ -277,7 +260,7 @@ func _initialize() -> void:
 	var caveira = await colocar("res://scene/caveira.tscn", lareira.global_position)
 	lareira.ocupante = caveira
 	var teleporte = caveira.acao_teleporte
-	checar(teleporte != null and caveira.acoes[-1] == teleporte and teleporte.mira and is_equal_approx(teleporte.recarga, 45.0), "caveira ganha o Teleportar (com mira, recarga 45)")
+	checar(teleporte != null and caveira.acoes[-1] == teleporte and teleporte.mira and is_equal_approx(teleporte.recarga, 45.0), "caveira ganha o Mover (com mira, recarga 45)")
 	var destino = house.get_node("level/pontos_caveira/caveira_cozinha")
 	checar(caveira.mira_valida(teleporte, destino.global_position + Vector2(20, 10)) and not caveira.mira_valida(teleporte, lareira.global_position) and not caveira.mira_valida(teleporte, house.ponto_fuga.global_position), "a mira só vale perto de um ponto livre")
 	caveira.executar_mira(teleporte, destino.global_position + Vector2(20, 10))
@@ -308,7 +291,6 @@ func _initialize() -> void:
 		if not caveira.voltando:
 			break
 	checar(not caveira.voltando and caveira.global_position.distance_to(destino.global_position) < 3.0, "chegou de volta no ponto")
->>>>>>> Stashed changes
 
 	print("FALHAS: %d" % falhas)
 	quit(falhas)
