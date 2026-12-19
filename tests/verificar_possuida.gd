@@ -37,7 +37,7 @@ func _initialize() -> void:
 	var npcs = get_nodes_in_group("npc").filter(func(n): return not n.marcado)
 
 	# ---------- carta
-	checar(card.custo == 12 and not card.paga_morte and card.mortes_para_liberar == 2 and card.restantes == 1 and card.tier == 3 and card.tipo == 1, "carta: 12 moedas de susto, libera com 2 mortes, um uso, tier 3, poltergeist")
+	checar(card.custo == 12 and not card.paga_morte and card.mortes_para_liberar == 2 and card.restantes == 1 and card.tier == 3 and card.tipo == 2, "carta: 12 moedas de susto, libera com 2 mortes, um uso, tier 3, espectro")
 	checar(card.requisito().contains("50 de sanidade"), "requisito na carta: " + card.requisito())
 
 	# ---------- só nasce em cima de quem tem sanidade baixa (marcado também: a marca passa pra outro)
