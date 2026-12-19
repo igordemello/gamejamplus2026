@@ -155,9 +155,9 @@ func mordida_sanguinaria() -> bool:
 	vitima = alvo
 	goles_dados = 0
 	proximo_gole = 0.25
-	# na frente da pessoa, batendo as asas rápido e com a luz vermelha
+	# na frente da pessoa, de presas à mostra e com a luz vermelha
 	z_index = 1
-	sprite.speed_scale = 2.0
+	sprite.play("mordida")
 	luz.color = Color(1, 0.25, 0.2)
 	vitima.atordoar(proximo_gole + goles * tempo_gole)
 	onomatopeia("NHAC!", Color(0.9, 0.2, 0.2))
@@ -199,7 +199,6 @@ func morrer() -> void:
 		tween_pulinho.kill()
 	if escala_sprite != Vector2.ZERO:
 		sprite.scale = escala_sprite
-	sprite.speed_scale = 1.0
 	onomatopeia("BURP!", Color(0.9, 0.2, 0.2))
 	var tween = create_tween()
 	tween.tween_property(sprite, "scale", sprite.scale * 1.35, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

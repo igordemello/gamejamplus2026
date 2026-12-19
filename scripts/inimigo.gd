@@ -196,10 +196,6 @@ func preparar() -> void:
 func usar(_quem: Node2D) -> bool:
 	return false
 
-# o ícone do selo, em pixels ("#" aceso)
-func icone() -> Array:
-	return []
-
 func som_de_chegada() -> void:
 	pass
 
@@ -282,17 +278,6 @@ func _desenhar_selo() -> void:
 		var tam = textura_icone.get_size()
 		var tinta = Color(1, 1, 1, alfa) if pronto else Color(0.45, 0.45, 0.5, alfa)
 		selo.draw_texture_rect(textura_icone, Rect2(-tam / 2.0, tam), false, tinta)
-		return
-	var desenho = icone()
-	if desenho.is_empty():
-		return
-	var px = 2.0
-	var canto = -Vector2(desenho[0].length(), desenho.size()) * px / 2.0
-	var cor_icone = Color(PAPEL, alfa) if pronto else Color(0.45, 0.45, 0.5, alfa)
-	for y in desenho.size():
-		for x in desenho[y].length():
-			if desenho[y][x] == "#":
-				selo.draw_rect(Rect2(canto + Vector2(x, y) * px, Vector2(px, px)), cor_icone)
 
 # por cima de todo mundo: as faíscas da aura subindo e a mira no alvo
 func _desenhar_acima() -> void:
