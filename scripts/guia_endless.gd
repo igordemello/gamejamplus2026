@@ -54,7 +54,7 @@ func montar_paginas(e) -> void:
 	var quando = str(mortes[0]) if mortes.size() == 1 else ", ".join(mortes.slice(0, -1).map(str)) + " e " + str(mortes[-1])
 	paginas = [
 		["A festa não acaba",
-			"Na Infinitude não tem vitória: segure a festa o máximo que der e faça a maior pontuação. O recorde de cada mapa fica salvo no seu save.",
+			"Na Infinitude não tem vitória: segure a festa o máximo que der e faça a maior pontuação. O recorde de cada mapa fica salvo no seu save, mesmo se sair pelo menu de pausa.",
 			"você esvazia a casa, cumpre um objetivo e ganha um rank no fim da noite."],
 		["Monte seu time",
 			"Antes de começar, escolha %d fantasmas: só eles ficam na loja, e todos já vêm liberados. As cartas não acabam, mas cada compra deixa a próxima mais cara, e cada habilidade liberada encarece as outras." % e.get_node("montar_time").tamanho_time,

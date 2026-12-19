@@ -23,7 +23,7 @@
 [ext_resource type="PackedScene" uid="uid://cbgvi56ugb03g" path="res://scene/morcego.tscn" id="f0_morcego"]
 [ext_resource type="PackedScene" path="res://scene/cavaleiro.tscn" id="f1_cavaleiro"]
 [ext_resource type="PackedScene" uid="uid://smibflxwsbi4" path="res://scene/crianca.tscn" id="f2_crianca"]
-[ext_resource type="PackedScene" path="res://scene/diabrete.tscn" id="f3_diabrete"]
+[ext_resource type="PackedScene" uid="uid://xjhtrxw2x5nv" path="res://scene/diabrete.tscn" id="f3_diabrete"]
 [ext_resource type="PackedScene" uid="uid://bwpf1jpd3uryp" path="res://scene/geleia.tscn" id="f4_geleia"]
 [ext_resource type="PackedScene" uid="uid://cx2f26uhoalyf" path="res://scene/zumbi.tscn" id="f5_zumbi"]
 [ext_resource type="PackedScene" path="res://scene/cao.tscn" id="f6_cao"]
@@ -90,6 +90,13 @@ texture = ExtResource("2_4ssj5")
 centered = false
 offset = Vector2(0, -532)
 metadata/_edit_lock_ = true
+
+[node name="parede_superior" type="Sprite2D" parent="fundo" unique_id=196893566]
+texture_filter = 1
+position = Vector2(379, 905)
+texture = ExtResource("8_a1xe4")
+centered = false
+offset = Vector2(0, -536)
 
 [node name="pentagrama" type="Node2D" parent="." unique_id=1981702518]
 position = Vector2(959, 684)
@@ -195,14 +202,6 @@ y_sort_enabled = true
 [node name="paredes" type="Node2D" parent="ysort" unique_id=175474286]
 y_sort_enabled = true
 
-[node name="parede_superior" type="Sprite2D" parent="ysort/paredes" unique_id=196893566]
-texture_filter = 1
-position = Vector2(379, 464)
-texture = ExtResource("8_a1xe4")
-centered = false
-offset = Vector2(0, -95)
-metadata/_edit_lock_ = true
-
 [node name="parede_inferior" type="Sprite2D" parent="ysort/paredes" unique_id=1900723762]
 texture_filter = 1
 position = Vector2(364, 1019)
@@ -295,9 +294,6 @@ pode_ir_pro_meio = true
 como_gente = true
 abre_fases = false
 
-[node name="AnimatedSprite2D" parent="ysort/fantasmas/zumbi" index="0" unique_id=1521644950]
-animation = &"andar_frente"
-
 [node name="cao" parent="ysort/fantasmas" unique_id=247500759 instance=ExtResource("f6_cao")]
 position = Vector2(510, 730)
 script = ExtResource("9_fantasma")
@@ -330,7 +326,7 @@ pode_ir_pro_meio = true
 como_gente = true
 abre_fases = false
 
-[node name="assassinada" parent="ysort/fantasmas" instance=ExtResource("f10_assassinada")]
+[node name="assassinada" parent="ysort/fantasmas" unique_id=1430181668 instance=ExtResource("f10_assassinada")]
 position = Vector2(1090, 923)
 script = ExtResource("9_fantasma")
 voa = true

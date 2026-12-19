@@ -17,7 +17,6 @@ extends Node
 
 # pontos por motivo, vezes o multiplicador e o combo
 const PONTOS = {"susto": 100, "fuga": 1000, "morte": 3000}
-const SOM = preload("res://scripts/interruptor.gd")
 const COR_OURO = Color(1.0, 0.82, 0.3)
 const COR_MORTE = Color(1.0, 0.6, 0.2)
 const COR_RENDA = Color(0.6, 1.0, 0.8)
@@ -91,10 +90,6 @@ var pulso_mult: float = 0.0
 var clarao: float = 0.0
 var saturacao_flash: float = 0.0
 var tempo_real: float = 0.0
-# sons gerados no código (placeholder, ver LISTA_SFX.md)
-var som_critico: AudioStreamWAV
-var som_marco: AudioStreamWAV
-var som_combo: AudioStreamWAV
 
 func _ready() -> void:
 	if not GameManager.endless:
@@ -103,13 +98,6 @@ func _ready() -> void:
 	$montar_time.pronto.connect(comecar_partida)
 	$montar_time.ajuda.connect(abrir_guia)
 	%barra.draw.connect(desenhar_barra)
-	# ka-ching (duas notas e um chiado), fanfarra subindo e a varrida do bônus de combo
-	som_critico = SOM.gerar_som(0.5, func(t): return 0.3 * signf(sin(t * TAU * (1568.0 if t < 0.07 else 2093.0))) * exp(-maxf(t - 0.07, 0.0) * 7.0) + randf_range(-1.0, 1.0) * 0.12 * exp(-t * 18.0))
-	som_marco = SOM.gerar_som(0.9, func(t):
-		var notas = [523.0, 659.0, 784.0, 1047.0, 1319.0]
-		var i = mini(int(t / 0.08), notas.size() - 1)
-		return 0.25 * signf(sin(t * TAU * notas[i])) * exp(-(t - i * 0.08) * (3.0 if i == notas.size() - 1 else 10.0)))
-	som_combo = SOM.gerar_som(0.4, func(t): return 0.25 * signf(sin(TAU * (600.0 * t + 1500.0 * t * t))) * exp(-t * 5.0))
 
 # a casa chama no _ready dela: placar no lugar dos objetivos e a tela de montar o time (scene/montar_time.tscn), com o jogo pausado
 func comecar(casa) -> void:
@@ -225,7 +213,7 @@ func ganhar_moedas(de: Vector2, sustos: int, mortes: int) -> void:
 	if critico:
 		festa_critico(de)
 
-# o ganho saiu multiplicado: letreiro, clarão dourado, tela saturada, tremida e o ka-ching
+# o ganho saiu multiplicado: letreiro, clarão dourado, tela saturada e tremida
 func festa_critico(de: Vector2) -> void:
 	house.ui.letreiro("CRÍTICO! x%d" % mult_critico, de + Vector2(0, -90))
 	clarao = 1.0
@@ -234,7 +222,6 @@ func festa_critico(de: Vector2) -> void:
 	house.camera.tremer(9.0)
 	house.camera.chutar(0.06)
 	house.pos.chutar(7.0)
-	tocar(som_critico, -10.0, randf_range(0.95, 1.08))
 
 # 250, 1K, 2.5K, 10K, 25K, 100K...
 func valor_marco(i: int) -> int:
@@ -254,7 +241,6 @@ func conferir_marcos() -> void:
 	saturacao_flash = 1.0
 	house.camera.tremer(6.0)
 	house.pos.chutar(5.0)
-	tocar(som_marco, -9.0, 1.0 + 0.03 * mini(marco, 10))
 
 # o combo esfria no tempo do jogo (na câmera lenta ele espera); acabando grande, paga o bônus
 func atualizar_combo(delta: float) -> void:
@@ -272,7 +258,6 @@ func acabar_combo() -> void:
 		house.ui.ganhar_moedas(centro, bonus, 0, 2.0 + minf(combo / 10.0, 2.0), cor_combo())
 		saturacao_flash = maxf(saturacao_flash, 0.6)
 		house.pos.chutar(4.0)
-		tocar(som_combo, -11.0, 1.0 + 0.02 * mini(combo, 25))
 		creditar(bonus, 0)
 	combo = 0
 
@@ -396,15 +381,6 @@ func desenhar_barra() -> void:
 	barra.draw_rect(Rect2(Vector2.ZERO, barra.size), Color(0.05, 0.04, 0.06, 0.85))
 	barra.draw_rect(Rect2(Vector2(2, 2), Vector2((barra.size.x - 4.0) * k, barra.size.y - 4.0)), cor_combo())
 
-func tocar(som: AudioStream, volume: float, tom: float) -> void:
-	var player = AudioStreamPlayer.new()
-	player.stream = som
-	player.volume_db = volume
-	player.pitch_scale = tom
-	add_child(player)
-	player.play()
-	player.finished.connect(player.queue_free)
-
 func atualizar_placar(na_casa: int) -> void:
 	%pontos.text = GameManager.numero(roundf(pontos_mostrados))
 	%multiplicador.text = "Multiplicador " + GameManager.multiplicador(multiplicador)
@@ -427,9 +403,12 @@ func fim() -> void:
 	%clarao.color.a = 0.0
 	house.ui.letreiro("A FESTA LOTOU!", tela() * Vector2(0.42, 0.3))
 	var antes = recorde()
-	GameManager.salvar_recorde_endless(house.scene_file_path, pontos)
+	salvar_recorde()
 	await get_tree().create_timer(1.5, false).timeout
 	house.get_node("vitoria").mostrar_endless(pontos, onda, contagem.fuga, GameManager.mortes, tempo_jogo, pontos > antes, maxi(antes, pontos))
+
+func salvar_recorde() -> void:
+	GameManager.salvar_recorde_endless(house.scene_file_path, pontos)
 
 func recorde() -> int:
 	return GameManager.recorde_da_fase(house.scene_file_path)

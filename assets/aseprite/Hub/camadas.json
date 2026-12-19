@@ -1,6 +1,6 @@
-{"md5": "7240aebd03c6d7f66bebfb66074b278b", "largura": 1900, "altura": 1400, "camadas": [
+{"md5": "2757b77d49db9514c9751761428a5d16", "largura": 1900, "altura": 1400, "camadas": [
 {"grupo": "fundo", "nome": "chao", "x": 371, "y": 433, "w": 1175, "h": 532},
 {"grupo": "paredes_por_baixo", "nome": "paredes_laterais", "x": 364, "y": 369, "w": 1191, "h": 556},
-{"grupo": "ysort", "nome": "parede_superior", "x": 379, "y": 369, "w": 1160, "h": 95},
+{"grupo": "ysort", "nome": "parede_superior", "x": 379, "y": 369, "w": 1160, "h": 536},
 {"grupo": "ysort", "nome": "parede_inferior", "x": 364, "y": 925, "w": 1191, "h": 94}
 ]}

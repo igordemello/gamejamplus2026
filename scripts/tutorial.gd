@@ -1,5 +1,8 @@
 extends CanvasLayer
 
+const TEXTURA_SETA = preload("res://assets/UI/seta_tutorial.png")
+const ESCALA_SETA = 3.0
+
 @export var objeto_levitavel: Sprite2D
 
 # O tutorial acompanha ações reais da partida. Os passos práticos avançam quando o jogador
@@ -236,7 +239,7 @@ func _process(delta: float) -> void:
 func atualizar_estado(passo: Dictionary) -> void:
 	if passo.has("trancar"):
 		if is_instance_valid(npc_trancado) and segurando_vaso():
-			estado.text = "Continue segurando · medo %d%%" % int(npc_trancado.barra_susto)
+			estado.text = "Continue segurando - medo %d%%" % int(npc_trancado.barra_susto)
 		elif segurando_vaso():
 			estado.text = "Continue segurando até a barra encher"
 		else:
@@ -434,10 +437,8 @@ func desenhar_seta() -> void:
 		ponto = no.get_global_transform_with_canvas() * Vector2(no.size.x / 2.0, no.size.y)
 		sentido = -1.0
 	var ponta = ponto.clamp(Vector2(24, 14), tela - Vector2(24, 14)) - Vector2(0, sentido * (8.0 + absf(sin(tempo * 4.5)) * 18.0))
-	var forma = PackedVector2Array([Vector2(0, 0), Vector2(-30, -36), Vector2(-13, -36), Vector2(-13, -76),
-		Vector2(13, -76), Vector2(13, -36), Vector2(30, -36)])
-	for i in forma.size():
-		forma[i] = forma[i] * Vector2(1, sentido) + ponta
-	seta.draw_colored_polygon(forma, Color(1, 0.85, 0.2))
-	forma.append(forma[0])
-	seta.draw_polyline(forma, Color(0.55, 0.3, 0.05), 3.0)
+	# a textura aponta pra cima e tem a ponta no centro do topo.
+	var tamanho = TEXTURA_SETA.get_size() * ESCALA_SETA
+	seta.draw_set_transform(ponta.round(), 0.0, Vector2(1.0, -sentido))
+	seta.draw_texture_rect(TEXTURA_SETA, Rect2(Vector2(-tamanho.x / 2.0, 0.0), tamanho), false)
+	seta.draw_set_transform_matrix(Transform2D.IDENTITY)

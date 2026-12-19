@@ -14,16 +14,6 @@ var proximo_rastro: float = 0.0
 # estouro na mão quando engole (1 e cai) e as faíscas dele: [posição, velocidade, vida]
 var estouro: float = 0.0
 var faiscas: Array = []
-static var som_carga: AudioStreamWAV
-static var som_vwoom: AudioStreamWAV
-static var som_bips: AudioStreamWAV
-
-func _ready() -> void:
-	super()
-	if som_carga == null:
-		som_carga = SOM.gerar_som(1.0, onda_carga)
-		som_vwoom = SOM.gerar_som(1.3, onda_vwoom)
-		som_bips = SOM.gerar_som(0.5, onda_bips)
 
 func _process(delta: float) -> void:
 	super(delta)
@@ -61,9 +51,6 @@ func procurar_alvo() -> Node2D:
 func alvo_valido(quem: Node2D) -> bool:
 	return fantasma_livre(quem)
 
-func preparar() -> void:
-	tocar_gerado(som_carga, -14.0)
-
 func usar(fantasma: Node2D) -> bool:
 	capturado = fantasma
 	usando = true
@@ -73,7 +60,6 @@ func usar(fantasma: Node2D) -> bool:
 	fantasma.remove_from_group("fantasma")
 	fantasma.congelar(true)
 	Onomatopeia.soltar("VWOOOMM!", boca + Vector2(0, -150), cor_aura.lerp(Color.WHITE, 0.3), 5.0)
-	tocar_gerado(som_vwoom, -8.0)
 	GameManager.hitstop(0.06)
 	house.camera.tremer(5.0)
 	house.camera.chutar(0.04)
@@ -110,9 +96,6 @@ func engolir() -> void:
 	var som = GameManager.som.tocar("vush")
 	if som:
 		som.pitch_scale = 0.6
-
-func som_de_chegada() -> void:
-	tocar_gerado(som_bips, -12.0)
 
 # cópia clara do fantasma ficando pra trás enquanto ele é puxado
 func soltar_rastro() -> void:
@@ -170,24 +153,3 @@ func desenhar_raio(de: Vector2, ate: Vector2) -> void:
 		acima.draw_rect(Rect2(ponto.round() - Vector2(2, 2), Vector2(4, 4)), Color(cor_aura.lerp(Color.WHITE, 0.4), 0.9))
 	acima.draw_circle(de, 7.0 + sin(tempo_fx * 50.0) * 2.0, Color(cor_aura, 0.85))
 	acima.draw_circle(ate, 24.0 + sin(tempo_fx * 30.0) * 3.0, Color(cor_aura, 0.15))
-
-# carga subindo, com estalos
-static func onda_carga(t: float) -> float:
-	var k = log(1400.0 / 180.0)
-	var fase = TAU * 180.0 * (exp(k * t) - 1.0) / k
-	var estalo = (randf() * 2.0 - 1.0) if randf() < 0.02 else 0.0
-	return (sin(fase) * 0.35 + estalo * 0.5) * minf(t / 0.6, 1.0) * clampf((1.0 - t) / 0.05, 0.0, 1.0)
-
-# o VWOOOMM: grave descendo, ondulando, com chiado de sucção
-static func onda_vwoom(t: float) -> float:
-	var k = log(70.0 / 420.0)
-	var fase = TAU * 420.0 * (exp(k * t / 1.3) - 1.0) / (k / 1.3)
-	var corpo = sin(fase) + 0.5 * sin(2.0 * fase) + 0.25 * sin(3.0 * fase)
-	var volume = minf(t / 0.03, 1.0) * clampf((1.3 - t) / 0.4, 0.0, 1.0) * (0.75 + 0.25 * sin(TAU * 9.0 * t))
-	return (corpo * 0.3 + (randf() * 2.0 - 1.0) * 0.12) * volume
-
-# bip bip biiip
-static func onda_bips(t: float) -> float:
-	var f = 1750.0 if t > 0.3 else 1300.0
-	var ligado = 1.0 if fmod(t, 0.15) < 0.08 or t > 0.3 else 0.0
-	return signf(sin(TAU * f * t)) * 0.18 * ligado * clampf((0.5 - t) / 0.05, 0.0, 1.0)

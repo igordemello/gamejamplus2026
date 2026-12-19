@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://bh02vgl1cqea2" path="res://scene/card_fantasma.tscn" id="10_card"]
 [ext_resource type="Texture2D" uid="uid://podf650q6wdv" path="res://assets/bat-Sheet.png" id="11_morc"]
 [ext_resource type="PackedScene" uid="uid://bwpf1jpd3uryp" path="res://scene/geleia.tscn" id="12_geleia"]
-[ext_resource type="Texture2D" uid="uid://l0dnqk313ml6" path="res://assets/mordida-Sheet.png" id="13_mordida"]
+[ext_resource type="Texture2D" uid="uid://bs3budn3jdc33" path="res://assets/NOVA geleia/geleia roixa.png" id="13_geleia_tex"]
 [ext_resource type="PackedScene" uid="uid://smibflxwsbi4" path="res://scene/crianca.tscn" id="40_crianca"]
 [ext_resource type="PackedScene" path="res://scene/cavaleiro.tscn" id="41_cavaleiro"]
 [ext_resource type="PackedScene" path="res://scene/cao.tscn" id="42_cao"]
@@ -30,8 +30,8 @@ atlas = ExtResource("11_morc")
 region = Rect2(5, 0, 56, 56)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_geleia0"]
-atlas = ExtResource("13_mordida")
-region = Rect2(148, 10, 40, 40)
+atlas = ExtResource("13_geleia_tex")
+region = Rect2(8, 13, 50, 37)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_icone_crianca"]
 atlas = ExtResource("44_crianca_tex")

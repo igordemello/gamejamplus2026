@@ -35,9 +35,6 @@ var ultimo_bom: Vector2 = Vector2.INF
 func _ready() -> void:
 	# só as gotas, desenhadas por ele mesmo; o sprite tem o material próprio
 	material = SEM_LUZ
-	for acao in acoes:
-		if acao.metodo == &"direcionar_voo":
-			acao.icone = icone_mover()
 
 func _process(delta: float) -> void:
 	super(delta)

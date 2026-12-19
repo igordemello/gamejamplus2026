@@ -128,3 +128,4 @@ flat = true
 text = "Sair do guia"
 
 [node name="seta" type="Node2D" parent="."]
+texture_filter = 1
