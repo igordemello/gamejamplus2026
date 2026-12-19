@@ -213,7 +213,7 @@ func ganhar_moedas(de: Vector2, sustos: int, mortes: int) -> void:
 	if critico:
 		festa_critico(de)
 
-# o ganho saiu multiplicado: letreiro, clarão dourado, tela saturada e tremida
+# o ganho saiu multiplicado: letreiro, clarão dourado, tela saturada, tremida e o ka-ching
 func festa_critico(de: Vector2) -> void:
 	house.ui.letreiro("CRÍTICO! x%d" % mult_critico, de + Vector2(0, -90))
 	clarao = 1.0
@@ -222,6 +222,8 @@ func festa_critico(de: Vector2) -> void:
 	house.camera.tremer(9.0)
 	house.camera.chutar(0.06)
 	house.pos.chutar(7.0)
+	# baixinho e curto: o sino da caixa some em meio segundo, sem o rabo
+	GameManager.som.tocar("endless_critico", 0.55, 0.3, randf_range(0.95, 1.08))
 
 # 250, 1K, 2.5K, 10K, 25K, 100K...
 func valor_marco(i: int) -> int:
@@ -241,6 +243,7 @@ func conferir_marcos() -> void:
 	saturacao_flash = 1.0
 	house.camera.tremer(6.0)
 	house.pos.chutar(5.0)
+	GameManager.som.tocar("endless_marco", 0.0, 0.2, 1.0 + 0.03 * mini(marco, 10))
 
 # o combo esfria no tempo do jogo (na câmera lenta ele espera); acabando grande, paga o bônus
 func atualizar_combo(delta: float) -> void:
@@ -258,6 +261,7 @@ func acabar_combo() -> void:
 		house.ui.ganhar_moedas(centro, bonus, 0, 2.0 + minf(combo / 10.0, 2.0), cor_combo())
 		saturacao_flash = maxf(saturacao_flash, 0.6)
 		house.pos.chutar(4.0)
+		GameManager.som.tocar("endless_combo", 0.0, 0.2, 1.0 + 0.02 * mini(combo, 25))
 		creditar(bonus, 0)
 	combo = 0
 

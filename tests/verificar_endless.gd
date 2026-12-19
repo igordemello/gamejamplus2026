@@ -16,6 +16,10 @@ func checar(ok: bool, texto: String) -> void:
 func _initialize() -> void:
 	call_deferred("rodar")
 
+# o som foi pedido ao som.gd e o arquivo dele carrega
+func tocou(gm, nome: String) -> bool:
+	return gm.som.ultima_vez.has(nome) and load(gm.som.PASTA + gm.som.SONS[nome][0]) != null
+
 func esperar(quadros: int) -> void:
 	for i in quadros:
 		await physics_frame
@@ -141,12 +145,15 @@ func rodar() -> void:
 	endless.critico_por_combo = 0.0
 	gm.sustos = 0
 	ui.sincronizar_saldos()
+	for nome in ["moeda", "endless_critico", "endless_combo", "endless_marco"]:
+		gm.som.ultima_vez.erase(nome)
 	var npc = get_nodes_in_group("npc")[0]
 	npc.tomar_susto("teste", 100)
 	checar(endless.pontos == 100 and gm.sustos == m and endless.combo == 1, "susto que sobe nível dá 100 pontos e %d moedas (%d, %d)" % [m, endless.pontos, gm.sustos])
 	checar(ui.saldo_susto.voando == m and ui.saldo_susto.mostrado == 0, "as moedas voam levando o valor: o saldo ainda não somou")
 	await esperar(100)
 	checar(ui.saldo_susto.voando == 0 and ui.saldo_susto.mostrado == m and ui.saldo_susto.valor.text == str(m), "chegaram e o saldo correu até o valor (%s)" % ui.saldo_susto.valor.text)
+	checar(tocou(gm, "moeda"), "as moedas chegando tocam o moeda.mp3")
 	# combo: o segundo susto seguido vale mais
 	var outro = get_nodes_in_group("npc")[1]
 	outro.tomar_susto("teste", 100)
@@ -160,6 +167,7 @@ func rodar() -> void:
 	var terceiro = get_nodes_in_group("npc")[2]
 	terceiro.tomar_susto("teste", 100)
 	checar(gm.sustos - antes == roundi(m * endless.mult_combo() * endless.mult_critico) and endless.clarao > 0.5, "crítico multiplica por %d e acende a tela (+%d)" % [endless.mult_critico, gm.sustos - antes])
+	checar(tocou(gm, "endless_critico"), "o crítico toca o ka-ching (endless critico.mp3)")
 	endless.chance_critico = 0.0
 	# combo que acaba grande paga bônus
 	endless.combo = 6
@@ -167,9 +175,11 @@ func rodar() -> void:
 	antes = gm.sustos
 	await esperar(3)
 	checar(endless.combo == 0 and gm.sustos - antes == roundi(36 * m * endless.multiplicador / 2.0), "combo x6 acabando paga o bônus (+%d)" % (gm.sustos - antes))
+	checar(tocou(gm, "endless_combo"), "o bônus de combo toca o endless combo.mp3")
 	# com o susto rendendo menos, completa até o primeiro marco
 	endless.creditar(maxi(endless.valor_marco(0) - endless.ganho_total, 0), 0)
 	checar(endless.marco >= 1, "passou do marco de %d moedas (%d ganhas)" % [endless.valor_marco(0), endless.ganho_total])
+	checar(tocou(gm, "endless_marco"), "o marco toca a fanfarra (endless marco.mp3)")
 	# habilidade trancada: preço inflado que cresce
 	checar(endless.preco_habilidade(1) == endless.escala_precos, "habilidade custa %d moedas de morte" % endless.escala_precos)
 	endless.liberou_habilidade(10, Vector2.ZERO)

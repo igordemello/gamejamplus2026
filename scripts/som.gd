@@ -53,11 +53,19 @@ const SONS = {
 	"carta_liberada": ["desbloquear carta.mp3", -2.0, 0.21],
 	"objetivo": ["objetivo concluido.mp3", -4.0, 0.0],
 	"vitoria": ["som vitoria.mp3", -5.0, 0.04],
+	# moedas (o tilintar sobe de tom em sequência) e a economia da Infinitude (Pixabay, licença livre)
+	"moeda": ["moeda.mp3", -12.0, 0.03],
+	"moeda_gastar": ["moeda gastar.mp3", -10.0, 0.02],
+	"endless_critico": ["endless critico.mp3", -28.0, 0.07],
+	"endless_marco": ["endless marco.mp3", -12.0, 0.05],
+	"endless_combo": ["endless combo.mp3", -15.0, 0.05],
 }
 
 const SUSTOS = ["susto1", "susto2", "susto3", "susto4", "susto5", "susto6"]
 # o mesmo som não toca mais que isso junto, nem duas vezes no mesmo instante (bafo em 8 npcs, duas cartas liberando)
 const MAX_JUNTOS = 2
+# quem pode passar disso: as moedas chegam em fila (no endless, dezenas de uma vez)
+const MAX_POR_SOM = {"moeda": 4}
 const INTERVALO_MINIMO = 60
 # gritos diferentes também não saem todos de uma vez
 const INTERVALO_GRITOS = 250
@@ -76,10 +84,10 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 
 # som do mundo: fica na cena, então pausa com o jogo e some na troca de cena.
-# com duracao, para sozinho nesse tempo, sumindo nos últimos segundos (fade)
-func tocar(nome: String, duracao: float = 0.0, fade: float = 0.2) -> AudioStreamPlayer:
+# com duracao, para sozinho nesse tempo, sumindo nos últimos segundos (fade); tom muda o pitch_scale
+func tocar(nome: String, duracao: float = 0.0, fade: float = 0.2, tom: float = 1.0) -> AudioStreamPlayer:
 	var cena = get_tree().current_scene
-	return criar(nome, cena if cena else self, duracao, fade)
+	return criar(nome, cena if cena else self, duracao, fade, tom)
 
 func tocar_ui(nome: String) -> AudioStreamPlayer:
 	return criar(nome, self, 0.0, 0.0)
@@ -133,9 +141,9 @@ func tocar_musica(nome: String) -> void:
 	musica_atual.play()
 	musica_atual.create_tween().set_ignore_time_scale().tween_property(musica_atual, "volume_linear", volume, FADE_MUSICA)
 
-func criar(nome: String, pai: Node, duracao: float, fade: float) -> AudioStreamPlayer:
+func criar(nome: String, pai: Node, duracao: float, fade: float, tom: float = 1.0) -> AudioStreamPlayer:
 	var agora = Time.get_ticks_msec()
-	if ativos.get(nome, 0) >= MAX_JUNTOS or agora - ultima_vez.get(nome, -INTERVALO_MINIMO) < INTERVALO_MINIMO:
+	if ativos.get(nome, 0) >= MAX_POR_SOM.get(nome, MAX_JUNTOS) or agora - ultima_vez.get(nome, -INTERVALO_MINIMO) < INTERVALO_MINIMO:
 		return null
 	ultima_vez[nome] = agora
 	var stream: AudioStream = load(PASTA + SONS[nome][0])
@@ -145,6 +153,7 @@ func criar(nome: String, pai: Node, duracao: float, fade: float) -> AudioStreamP
 	var player = AudioStreamPlayer.new()
 	player.stream = stream
 	player.volume_db = SONS[nome][1]
+	player.pitch_scale = tom
 	player.finished.connect(player.queue_free)
 	ativos[nome] = ativos.get(nome, 0) + 1
 	player.tree_exited.connect(func(): ativos[nome] -= 1)

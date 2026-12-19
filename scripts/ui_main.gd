@@ -67,6 +67,9 @@ var retratos: Dictionary = {}
 @onready var modelo_retrato: TextureRect = $objetivos/margem/coluna/recorte/corpo/retratos/modelo_retrato
 var sustos_antes: int = 0
 var mortes_antes: int = 0
+# o tilintar sobe de tom com moedas chegando em sequência
+var combo_moedas: int = 0
+var ultima_moeda: int = 0
 var tween_sustos: Tween
 var tween_mortes: Tween
 var tempo_real: float = 0.0
@@ -337,6 +340,13 @@ func ganhar_moedas(de: Vector2, sustos: int, mortes: int = 0, forca: float = 0.0
 
 func chegou_moeda(s: Saldo, valor: int = 1) -> void:
 	s.voando -= valor
+	var agora = Time.get_ticks_msec()
+	# no endless a escada de tons vai mais alto (chegam muitas seguidas)
+	var teto = 18 if no_endless() else 10
+	combo_moedas = mini(combo_moedas + 1, teto) if agora - ultima_moeda < 400 else 0
+	ultima_moeda = agora
+	# o arquivo tem um rabo baixinho: corta em 0,4 s pra liberar o player (são no máximo 4 juntos)
+	GameManager.som.tocar("moeda", 0.4, 0.1, (0.7 if s.morte else 1.0) * (1.0 + (0.045 if no_endless() else 0.06) * combo_moedas))
 
 # só pra festa (marco de moedas no endless): moedas sem valor caindo de cima da tela até o saldo
 func chuva_moedas(quantas: int, morte: bool = false, cor = null) -> void:
@@ -372,6 +382,7 @@ func gastar_moedas(morte: bool, quantas: int, ate: Vector2) -> void:
 		moeda.lado = randf_range(-30.0, 30.0)
 		moeda.duracao_voo = 0.4
 		moeda.lado_chegada = 30.0
+	GameManager.som.tocar("moeda_gastar", 0.0, 0.2, 0.8 if morte else 1.0)
 
 # tentou pagar sem ter: o saldo treme e fica vermelho
 func sem_moedas(morte: bool) -> void:

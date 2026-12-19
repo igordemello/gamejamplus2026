@@ -10,6 +10,10 @@ func checar(certo: bool, texto: String) -> void:
 	if not certo:
 		falhas += 1
 
+# o som foi pedido ao som.gd e o arquivo dele carrega
+func tocou(gm, nome: String) -> bool:
+	return gm.som.ultima_vez.has(nome) and load(gm.som.PASTA + gm.som.SONS[nome][0]) != null
+
 func esperar(quadros: int) -> void:
 	for i in quadros:
 		await process_frame
@@ -43,6 +47,7 @@ func _initialize() -> void:
 	# ---------- subir de nível: a moeda voa e só conta quando chega
 	var npc = get_nodes_in_group("npc")[0]
 	var antes = gm.sustos
+	gm.som.ultima_vez.erase("moeda")
 	npc.subir_nivel()
 	await esperar(2)
 	checar(gm.sustos == antes + 1 and gm.total_sustos == 1, "subiu de nível: +1 moeda de susto e +1 na estatística")
@@ -50,6 +55,7 @@ func _initialize() -> void:
 	checar(ui.get_children().any(func(n): return n.get_script() == ui.MOEDA), "tem moeda voando na tela")
 	await esperar(80)
 	checar(ui.saldo_susto.voando == 0 and ui.saldo_susto.valor.text == str(antes + 1), "chegou: o saldo soma")
+	checar(tocou(gm, "moeda"), "chegou: tocou o tilintar (moeda.mp3)")
 	checar(not ui.get_children().any(func(n): return n.get_script() == ui.MOEDA), "a moeda some depois do estouro")
 
 	# ---------- infarto: moeda de morte (e as de susto)
@@ -80,8 +86,10 @@ func _initialize() -> void:
 	gm.sustos = caveira.custo + 5
 	await esperar(2)
 	checar(not caveira.disabled, "com moeda de susto compra")
+	gm.som.ultima_vez.erase("moeda_gastar")
 	caveira.comprou()
 	await esperar(2)
+	checar(tocou(gm, "moeda_gastar"), "comprar toca as moedas saindo (moeda gastar.mp3)")
 	checar(gm.sustos == 5 and gm.moedas_morte == 50 and ui.saldo_susto.vermelho > 0.0, "cobrou em moeda de susto e o saldo pisca vermelho")
 	# uma carta que pague com morte (Fantasma.paga_com_morte) cobra a outra moeda
 	caveira.paga_morte = true
