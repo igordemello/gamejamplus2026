@@ -33,18 +33,6 @@ func _process(delta: float) -> void:
 		faisca[2] -= real
 	faiscas = faiscas.filter(func(faisca): return faisca[2] > 0.0)
 
-# frasco
-func icone() -> Array:
-	return [
-		".#####.",
-		"..#.#..",
-		"..#.#..",
-		".#...#.",
-		"#.....#",
-		"#######",
-		"#######",
-	]
-
 func procurar_alvo() -> Node2D:
 	return fantasma_mais_perto()
 

@@ -27,16 +27,6 @@ func _process(delta: float) -> void:
 	sirene.color = Color(1, 0.15, 0.15) if fmod(Time.get_ticks_msec() / 1000.0, 0.6) < 0.3 else Color(0.2, 0.4, 1)
 	sirene.energy = 1.4 * alfa
 
-# algema
-func icone() -> Array:
-	return [
-		".##...##.",
-		"#..#.#..#",
-		"#..###..#",
-		"#..#.#..#",
-		".##...##.",
-	]
-
 func procurar_alvo() -> Node2D:
 	return fantasma_mais_perto()
 

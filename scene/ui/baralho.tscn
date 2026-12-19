@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://cbgvi56ugb03g" path="res://scene/morcego.tscn" id="8_66jkb"]
 [ext_resource type="PackedScene" uid="uid://bh02vgl1cqea2" path="res://scene/card_fantasma.tscn" id="10_card"]
-[ext_resource type="Texture2D" uid="uid://podf650q6wdv" path="res://assets/bat-Sheet.png" id="11_morc"]
+[ext_resource type="Texture2D" path="res://assets/NOVO morcego/morcego_spritesheet.png" id="11_morc"]
 [ext_resource type="PackedScene" uid="uid://bwpf1jpd3uryp" path="res://scene/geleia.tscn" id="12_geleia"]
 [ext_resource type="Texture2D" uid="uid://bs3budn3jdc33" path="res://assets/NOVA geleia/geleia roixa.png" id="13_geleia_tex"]
 [ext_resource type="PackedScene" uid="uid://smibflxwsbi4" path="res://scene/crianca.tscn" id="40_crianca"]
@@ -27,7 +27,7 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_morc0"]
 atlas = ExtResource("11_morc")
-region = Rect2(5, 0, 56, 56)
+region = Rect2(2, 16, 61, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_geleia0"]
 atlas = ExtResource("13_geleia_tex")

@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://bvro6fjibueab" path="res://scene/npc.tscn" id="1_npc"]
 [ext_resource type="SpriteFrames" uid="uid://ryiviy1w12ku" path="res://assets/npc/cientista.tres" id="2_visual"]
 [ext_resource type="Script" path="res://scripts/cientista.gd" id="3_script"]
+[ext_resource type="Texture2D" uid="uid://cqu70ec8j2woa" path="res://assets/UI/habilidadeCientista32x32.png" id="4_icone"]
 
 [node name="cientista" instance=ExtResource("1_npc")]
 collision_layer = 2
@@ -10,6 +11,7 @@ script = ExtResource("3_script")
 visual = ExtResource("2_visual")
 nome_tipo = "Cientista"
 resistencia = 2.0
+textura_icone = ExtResource("4_icone")
 cor_aura = Color(0.6, 1, 0.3, 1)
 recarga = 120.0
 alcance = 170.0
