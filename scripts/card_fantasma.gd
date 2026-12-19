@@ -146,7 +146,7 @@ func _ready() -> void:
 	$trava.visible = estava_travada
 	arte_base = $arte.position
 
-# a parada do fantasma, ou a mais longa se a parada for um quadro só (cavaleiro, palhaço).
+# a parada do fantasma, ou a mais longa se a parada for um quadro só (cavaleiro).
 # todos os quadros saem recortados no mesmo retângulo (o que algum deles usa), senão o fantasma muda de tamanho
 func montar_animacao(frames: SpriteFrames, anim: StringName) -> void:
 	if frames.get_frame_count(anim) < 2:
@@ -174,6 +174,11 @@ func montar_animacao(frames: SpriteFrames, anim: StringName) -> void:
 		recorte.region = Rect2(regiao.position + Vector2(usado.position), usado.size) if usado.has_area() else regiao
 		quadros.append(recorte)
 		duracoes.append(frames.get_frame_duration(anim, i) / frames.get_animation_speed(anim))
+	if frames.get_animation_loop_mode(anim) == SpriteFrames.LOOP_PINGPONG:
+		# Volta pelos quadros intermediários, sem repetir os das extremidades.
+		for i in range(quadros.size() - 2, 0, -1):
+			quadros.append(quadros[i])
+			duracoes.append(duracoes[i])
 
 # o quadro da animação depois de t segundos, em loop
 func quadro(t: float) -> Texture2D:

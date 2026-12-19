@@ -19,6 +19,11 @@ extends Fantasma
 @export var velocidade_piada: float = 220.0
 @export var distancia_piada: float = 90.0
 @export var tempo_max_piada: float = 30.0
+# tempo em que a piadoca vai e volta depois de entregar o bônus
+@export var duracao_animacao_piada: float = 1.3
+
+# quadro em que a cabeça estoura na folha nova do balão
+const QUADRO_ESTOURO_BALAO = 15
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var notas: Node2D = $notas
@@ -38,6 +43,7 @@ var som_inflando: AudioStreamPlayer
 var alvo_piada: Fantasma
 var indo_contar_piada: bool = false
 var tempo_aproximacao: float = 0.0
+var tempo_animacao_piada: float = 0.0
 
 func _ready() -> void:
 	escala_sprite = sprite.scale
@@ -68,6 +74,11 @@ func _process(delta: float) -> void:
 	elif indo_contar_piada or destino_passeio != Vector2.INF:
 		giro = sin(tempo_balanco * 5.0) * 0.12
 	sprite.rotation = lerpf(sprite.rotation, giro, minf(10.0 * delta, 1.0))
+
+	if tempo_animacao_piada > 0.0:
+		tempo_animacao_piada = maxf(tempo_animacao_piada - delta, 0.0)
+		if tempo_animacao_piada == 0.0 and sprite.animation == &"piadoca":
+			sprite.play("parado")
 
 	if tempo_musica > 0.0:
 		tempo_musica -= delta
@@ -105,13 +116,14 @@ func balao() -> bool:
 	if npc == null or global_position.distance_to(npc.global_position) > raio_balao:
 		return false
 	alvo = npc
+	tempo_animacao_piada = 0.0
 	sprite.play("balao")
 	som_inflando = GameManager.som.tocar("balao_inflando")
 	return true
 
-# o susto sai no último quadro, com a boca toda aberta
+# o susto sai no quadro em que a cabeça estoura, antes da sequência de restos no chão
 func _on_quadro_mudou() -> void:
-	if sprite.animation != &"balao" or sprite.frame != sprite.sprite_frames.get_frame_count("balao") - 1:
+	if sprite.animation != &"balao" or sprite.frame != QUADRO_ESTOURO_BALAO:
 		return
 	if is_instance_valid(alvo):
 		onomatopeia("POP!", Color(1, 0.45, 0.55))
@@ -193,6 +205,8 @@ func _physics_process(delta: float) -> void:
 	andar_pelo_caminho(destino, velocidade_piada * delta, 3)
 
 func concluir_piada() -> void:
+	sprite.play("piadoca")
+	tempo_animacao_piada = duracao_animacao_piada
 	onomatopeia("HA HA HA!", Color(1, 0.8, 0.4))
 	alvo_piada.receber_buff_piada(multiplicador_piada, duracao_piada)
 	var acima = alvo_piada.rotulo_buff_piada.get_global_rect().get_center() - Vector2(0, 42.0)

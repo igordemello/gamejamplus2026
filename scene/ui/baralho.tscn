@@ -16,7 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://dc2aiwxoxv0nv" path="res://assets/diabrete/diabrete_spritesheet.png" id="53_diabrete_tex"]
 [ext_resource type="Texture2D" uid="uid://caorr4lm2csj1" path="res://assets/caveira/idleCaveira 64x112.png" id="54_caveira_tex"]
 [ext_resource type="PackedScene" path="res://scene/palhaco.tscn" id="55_palhaco"]
-[ext_resource type="Texture2D" uid="uid://tgih8d8habk3" path="res://assets/palhaço/palhaço.png" id="56_palhaco_tex"]
+[ext_resource type="Texture2D" path="res://assets/palhaço_idle_ping_pong.png" id="56_palhaco_tex"]
 [ext_resource type="PackedScene" uid="uid://cx2f26uhoalyf" path="res://scene/zumbi.tscn" id="58_zumbi"]
 [ext_resource type="Texture2D" uid="uid://ttwtcuvo7y6k" path="res://assets/NOVAS ARTES DO ZUMBI/zumbi_frente_andando_spritesheet.png" id="59_zumbi_tex"]
 [ext_resource type="Script" uid="uid://b6cshrshcjpw4" path="res://scripts/baralho.gd" id="78_baralho"]
@@ -52,6 +52,10 @@ region = Rect2(2, 1, 28, 28)
 [sub_resource type="AtlasTexture" id="AtlasTexture_icone_caveira"]
 atlas = ExtResource("54_caveira_tex")
 region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icone_palhaco"]
+atlas = ExtResource("56_palhaco_tex")
+region = Rect2(10, 20, 80, 108)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_icone_zumbi"]
 atlas = ExtResource("59_zumbi_tex")
@@ -130,7 +134,7 @@ icone = SubResource("AtlasTexture_icone_caveira")
 [node name="card_palhaco" parent="lista" unique_id=1442087356 instance=ExtResource("10_card")]
 layout_mode = 0
 cena = ExtResource("55_palhaco")
-icone = ExtResource("56_palhaco_tex")
+icone = SubResource("AtlasTexture_icone_palhaco")
 
 [node name="card_possuida" parent="lista" unique_id=631413755 instance=ExtResource("10_card")]
 layout_mode = 0

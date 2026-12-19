@@ -2,16 +2,20 @@
 
 [ext_resource type="Script" uid="uid://daef1fdlt2ak0" path="res://scripts/palhaco.gd" id="1_script"]
 [ext_resource type="Script" uid="uid://dtu3rtcl8iegv" path="res://scripts/acao.gd" id="2_acao"]
-[ext_resource type="Texture2D" uid="uid://tgih8d8habk3" path="res://assets/palhaço/palhaço.png" id="3_parado"]
-[ext_resource type="Texture2D" uid="uid://bsxgttly3od4p" path="res://assets/palhaço/palhaço-Sheet-export.png" id="4_balao"]
-[ext_resource type="Texture2D" uid="uid://b7odo06frhmt6" path="res://assets/palhaço.png" id="5_41elj"]
+[ext_resource type="Texture2D" path="res://assets/palhaço_idle_ping_pong.png" id="3_parado"]
+[ext_resource type="Texture2D" path="res://assets/palhaço_balao.png" id="4_balao"]
+[ext_resource type="Texture2D" path="res://assets/palhaço_piadoca_ping_pong.png" id="5_piadoca"]
 
 [ext_resource type="Texture2D" path="res://assets/UI/contar_piada_palhaço.png" id="6_piada"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icone_musica"]
+atlas = ExtResource("3_parado")
+region = Rect2(10, 20, 80, 108)
 
 [sub_resource type="Resource" id="Resource_musica"]
 script = ExtResource("2_acao")
 nome = "Música de Circo"
-icone = ExtResource("3_parado")
+icone = SubResource("AtlasTexture_icone_musica")
 descricao = "Por 8 s, todo susto no cômodo fica 50% mais forte."
 recarga = 14.0
 metodo = &"musica_de_circo"
@@ -21,7 +25,7 @@ preco = 1
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_icone_balao"]
 atlas = ExtResource("4_balao")
-region = Rect2(390, 0, 52, 40)
+region = Rect2(1040, 0, 60, 67)
 
 [sub_resource type="Resource" id="Resource_balao"]
 script = ExtResource("2_acao")
@@ -47,31 +51,131 @@ preco = 1
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_balao0"]
 atlas = ExtResource("4_balao")
-region = Rect2(0, 0, 64, 64)
+region = Rect2(0, 0, 100, 140)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_balao1"]
 atlas = ExtResource("4_balao")
-region = Rect2(64, 0, 64, 64)
+region = Rect2(100, 0, 100, 140)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_balao2"]
 atlas = ExtResource("4_balao")
-region = Rect2(128, 0, 64, 64)
+region = Rect2(200, 0, 100, 140)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_balao3"]
 atlas = ExtResource("4_balao")
-region = Rect2(192, 0, 64, 64)
+region = Rect2(300, 0, 100, 140)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_balao4"]
 atlas = ExtResource("4_balao")
-region = Rect2(256, 0, 64, 64)
+region = Rect2(400, 0, 100, 140)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_balao5"]
 atlas = ExtResource("4_balao")
-region = Rect2(320, 0, 64, 64)
+region = Rect2(500, 0, 100, 140)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_balao6"]
 atlas = ExtResource("4_balao")
-region = Rect2(384, 0, 64, 64)
+region = Rect2(600, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_balao7"]
+atlas = ExtResource("4_balao")
+region = Rect2(700, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_balao8"]
+atlas = ExtResource("4_balao")
+region = Rect2(800, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_balao9"]
+atlas = ExtResource("4_balao")
+region = Rect2(900, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_balao10"]
+atlas = ExtResource("4_balao")
+region = Rect2(1000, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_balao11"]
+atlas = ExtResource("4_balao")
+region = Rect2(1100, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_balao12"]
+atlas = ExtResource("4_balao")
+region = Rect2(1200, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_balao13"]
+atlas = ExtResource("4_balao")
+region = Rect2(1300, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_balao14"]
+atlas = ExtResource("4_balao")
+region = Rect2(1400, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_balao15"]
+atlas = ExtResource("4_balao")
+region = Rect2(1500, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_balao16"]
+atlas = ExtResource("4_balao")
+region = Rect2(1600, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_balao17"]
+atlas = ExtResource("4_balao")
+region = Rect2(1700, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_balao18"]
+atlas = ExtResource("4_balao")
+region = Rect2(1800, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_balao19"]
+atlas = ExtResource("4_balao")
+region = Rect2(1900, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_balao20"]
+atlas = ExtResource("4_balao")
+region = Rect2(2000, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_balao21"]
+atlas = ExtResource("4_balao")
+region = Rect2(2100, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_balao22"]
+atlas = ExtResource("4_balao")
+region = Rect2(2200, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_balao23"]
+atlas = ExtResource("4_balao")
+region = Rect2(2300, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_balao24"]
+atlas = ExtResource("4_balao")
+region = Rect2(2400, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_balao25"]
+atlas = ExtResource("4_balao")
+region = Rect2(2500, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_parado0"]
+atlas = ExtResource("3_parado")
+region = Rect2(0, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_parado1"]
+atlas = ExtResource("3_parado")
+region = Rect2(100, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_parado2"]
+atlas = ExtResource("3_parado")
+region = Rect2(200, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_piadoca0"]
+atlas = ExtResource("5_piadoca")
+region = Rect2(0, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_piadoca1"]
+atlas = ExtResource("5_piadoca")
+region = Rect2(100, 0, 100, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_piadoca2"]
+atlas = ExtResource("5_piadoca")
+region = Rect2(200, 0, 100, 140)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_palhaco"]
 animations = [{
@@ -94,20 +198,97 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_balao5")
 }, {
-"duration": 4.0,
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_balao6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_balao7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_balao8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_balao9")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_balao10")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_balao11")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_balao12")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_balao13")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_balao14")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_balao15")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_balao16")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_balao17")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_balao18")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_balao19")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_balao20")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_balao21")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_balao22")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_balao23")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_balao24")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_balao25")
 }],
 "loop": 0,
 "name": &"balao",
-"speed": 10.0
+"speed": 15.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("5_41elj")
+"texture": SubResource("AtlasTexture_parado0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_parado1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_parado2")
 }],
-"loop": 1,
+"loop": 2,
 "name": &"parado",
 "speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_piadoca0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_piadoca1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_piadoca2")
+}],
+"loop": 2,
+"name": &"piadoca",
+"speed": 6.0
 }]
 
 [node name="Palhaço" type="Node2D" unique_id=425184676]
@@ -129,6 +310,7 @@ scale = Vector2(1.21, 1.21)
 sprite_frames = SubResource("SpriteFrames_palhaco")
 animation = &"parado"
 autoplay = "parado"
+offset = Vector2(0, -10)
 
 [node name="notas" type="Node2D" parent="." unique_id=788595360]
 
