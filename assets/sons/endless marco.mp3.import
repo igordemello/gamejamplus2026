@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dt0wvkvgqcdnv"
+path="res://.godot/imported/endless marco.mp3-6738094cbed602cbefe664627c26b839.mp3str"
+
+[deps]
+
+source_file="res://assets/sons/endless marco.mp3"
+dest_files=["res://.godot/imported/endless marco.mp3-6738094cbed602cbefe664627c26b839.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

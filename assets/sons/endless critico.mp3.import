@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://2gg3xp2083a"
+path="res://.godot/imported/endless critico.mp3-2b0718bca14c5dec37ffe9f021ad1317.mp3str"
+
+[deps]
+
+source_file="res://assets/sons/endless critico.mp3"
+dest_files=["res://.godot/imported/endless critico.mp3-2b0718bca14c5dec37ffe9f021ad1317.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
