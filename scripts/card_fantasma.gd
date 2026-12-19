@@ -146,7 +146,7 @@ func _ready() -> void:
 	$trava.visible = estava_travada
 	arte_base = $arte.position
 
-# a parada do fantasma, ou a mais longa se a parada for um quadro só (geleia, cavaleiro, palhaço).
+# a parada do fantasma, ou a mais longa se a parada for um quadro só (cavaleiro, palhaço).
 # todos os quadros saem recortados no mesmo retângulo (o que algum deles usa), senão o fantasma muda de tamanho
 func montar_animacao(frames: SpriteFrames, anim: StringName) -> void:
 	if frames.get_frame_count(anim) < 2:
